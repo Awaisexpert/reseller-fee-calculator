@@ -69,7 +69,7 @@
     <a href="/about" style="color:#4f46e5;">About Us (New)</a>
     <a href="/compare-reseller-fees" style="color:#4f46e5;">Compare All Fees (New)</a>
     <a href="/2026-marketplace-fee-changes" style="color:#4f46e5;">2026 Fee Changes (New)</a>
-    <a href="/contact.html" style="color:#4f46e5;">Contact Us (New)</a>
+    <a href="/contact" style="color:#4f46e5;">Contact Us (New)</a>
   </div>
 
   <script>
@@ -126,7 +126,10 @@
             <label>Target net profit<input type="number" inputmode="decimal" min="0" step="0.01" value="25.00" data-in="target"></label>
             <label>Profit target type<select data-in="type"><option value="amount">Dollar amount</option><option value="margin">Percentage of listing price</option></select></label>
             <label>Estimated shipping cost<input type="number" inputmode="decimal" min="0" step="0.01" value="5.00" data-in="ship"></label>
+            <label>Buyer-paid shipping (USD)<input type="number" inputmode="decimal" min="0" step="0.01" value="0.00" data-in="buyer"></label>
+            <label>Buyer sales tax (USD)<input type="number" inputmode="decimal" min="0" step="0.01" value="0.00" data-in="tax"></label>
           </div>
+          <p class="fine-print">Buyer-paid shipping and tax affect Whatnot payment processing only; enter the amounts when known.</p>
           <div class="results" data-out aria-live="polite"></div>
           <p class="fine-print">These are planning estimates. Optional promoted listings, refunds, taxes, category charges, and marketplace rate changes are not included.</p>
           <p><a href="/reverse-price-calculator">See the complete reverse price calculator and pricing guide →</a></p>
@@ -140,7 +143,9 @@
             <label>Item cost (USD)<input type="number" inputmode="decimal" min="0" step="0.01" value="10.00" data-in="cost"></label>
             <label>Your shipping cost (USD)<input type="number" inputmode="decimal" min="0" step="0.01" value="5.00" data-in="ship"></label>
             <label>Shipping paid by buyer (USD)<input type="number" inputmode="decimal" min="0" step="0.01" value="0.00" data-in="buyer"></label>
+            <label>Buyer sales tax (USD)<input type="number" inputmode="decimal" min="0" step="0.01" value="0.00" data-in="tax"></label>
           </div>
+          <p class="fine-print">Buyer sales tax is used only in Whatnot's payment-processing estimate.</p>
           <div class="results" data-out aria-live="polite"></div>
           <div data-reco aria-live="polite"></div>
         </section>
@@ -203,7 +208,7 @@
           <a href="/about">About</a>
           <a href="/compare-reseller-fees">Compare reseller fees</a>
           <a href="/2026-marketplace-fee-changes">2026 fee changes</a>
-          <a href="/contact.html">Contact Us</a>
+          <a href="/contact">Contact Us</a>
         </div>
       </section>
     </article>
@@ -252,7 +257,7 @@
             <li><a href="/2026-marketplace-fee-changes">2026 Fee Changes</a></li>
             <li><a href="/methodology">Methodology</a></li>
             <li><a href="/about">About</a></li>
-            <li><a href="/contact.html">Contact Us</a></li>
+            <li><a href="/contact">Contact Us</a></li>
           </ul>
         </nav>
 
@@ -261,6 +266,6 @@
     </div>
   </footer>
   
-  <script src="/app.js?v=202610101734" defer></script>
+  <script src="/app.js?v=20261204" defer></script>
 </body>
 </html>
