@@ -119,16 +119,16 @@ test("Vercel keeps clean URLs and the apex-to-www permanent redirect", () => {
 
 test("public URLs consistently use clean paths without .html extensions", () => {
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
-  assert.doesNotMatch(sitemap, new RegExp("https://www\\.reseller-fee-calculator\\.com/[^<]*\\.html"));
+  assert.doesNotMatch(sitemap, /https:\/\/www\.reseller-fee-calculator\.com\/[^<]*\.html/i);
   for (const file of publicHtmlFiles) {
     const html = readFileSync(join(root, file), "utf8");
-    for (const match of html.matchAll(/\\b(?:href|src)=["']([^"']+)["']/gi)) {
+    for (const match of html.matchAll(/\b(?:href|src)=["']([^"']+)["']/gi)) {
       const url = match[1];
       if (url.startsWith("/") && !url.startsWith("//")) {
-        assert.doesNotMatch(url, /\\.html(?:[?#]|$)/i, file + " must link to clean URLs: " + url);
+        assert.doesNotMatch(url, /\.html(?:[?#]|$)/i, file + " must link to clean URLs: " + url);
       }
     }
-    const canonical = (html.match(/<link\\s+rel=["']canonical["']\\s+href=["']([^"']+)/i) || [])[1] || "";
-    assert.ok(canonical && !/\\.html(?:[?#]|$)/i.test(canonical), file + " canonical must be a clean URL");
+    const canonical = (html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)/i) || [])[1] || "";
+    assert.ok(canonical && !/\.html(?:[?#]|$)/i.test(canonical), file + " canonical must be a clean URL");
   }
 });
