@@ -132,3 +132,25 @@ test("public URLs consistently use clean paths without .html extensions", () => 
     assert.ok(canonical && !/\.html(?:[?#]|$)/i.test(canonical), file + " canonical must be a clean URL");
   }
 });
+
+test("eBay forward fee includes buyer sales tax in the fee base but not seller proceeds", () => {
+  const calculator = loadCalculator();
+  const withoutTax = calculator.forward("eBay", 100, 20, 5, 10, 0);
+  const withTax = calculator.forward("eBay", 100, 20, 5, 10, 8);
+  assert.ok(Math.abs((withTax.fee - withoutTax.fee) - 1.088) < 0.000001);
+  assert.ok(Math.abs((withoutTax.net - withTax.net) - 1.088) < 0.000001);
+});
+
+test("eBay reverse dollar-profit calculation reconciles with forward fees and buyer tax", () => {
+  const calculator = loadCalculator();
+  const result = calculator.reverse("eBay", 20, 30, 5, "amount", 10, 8)[0];
+  const forward = calculator.forward("eBay", result.price, 20, 5, 10, 8);
+  assert.ok(Math.abs(forward.profit - 30) < 0.000001);
+});
+
+test("eBay reverse margin calculation reconciles with forward fees and buyer tax", () => {
+  const calculator = loadCalculator();
+  const result = calculator.reverse("eBay", 20, 25, 5, "margin", 10, 8)[0];
+  const forward = calculator.forward("eBay", result.price, 20, 5, 10, 8);
+  assert.ok(Math.abs(forward.profit / result.price - 0.25) < 0.000001);
+});
