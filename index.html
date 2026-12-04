@@ -33,61 +33,6 @@
 <body>
   <a class="skip" href="#main">Skip to main content</a>
 
-  <!-- LEFT SIDE MENU START -->
-  <style>
-    .side-menu-btn { position: fixed; left: 0; top: 50%; transform: translateY(-50%); background: #4f46e5; color: #fff; border: none; padding: 12px 8px; border-radius: 0 8px 8px 0; cursor: pointer; font-weight: bold; z-index: 100; box-shadow: 2px 0 10px rgba(0,0,0,0.1); }
-    .side-menu { position: fixed; top: 0; left: -300px; width: 280px; height: 100vh; background: #fff; box-shadow: 2px 0 15px rgba(0,0,0,0.2); z-index: 1000; transition: left 0.3s ease; overflow-y: auto; padding: 20px; }
-    .side-menu.open { left: 0; }
-    .side-menu h2 { font-size: 1.2rem; color: #0f172a; margin-bottom: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
-    .side-menu a { display: block; padding: 10px 0; color: #475569; text-decoration: none; border-bottom: 1px solid #f1f5f9; font-weight: 600; }
-    .side-menu a:hover { color: #4f46e5; }
-    .side-menu-close { position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #475569; }
-    .side-menu-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 999; display: none; }
-    .side-menu-overlay.open { display: block; }
-  </style>
-
-  <button class="side-menu-btn" id="openSideMenu" aria-label="Open Pages Menu">☰<br><span style="font-size:10px;">PAGES</span></button>
-  <div class="side-menu-overlay" id="sideMenuOverlay"></div>
-  <div class="side-menu" id="sideMenu">
-    <button class="side-menu-close" id="closeSideMenu" aria-label="Close Menu">&times;</button>
-    <h2>All Tools & Guides</h2>
-    <a href="/">Target Profit Calculator</a>
-    <a href="/ebay-fee-calculator">eBay Calculator</a>
-    <a href="/poshmark-fee-calculator">Poshmark Calculator</a>
-    <a href="/mercari-fee-calculator">Mercari Calculator</a>
-    <a href="/etsy-fee-calculator">Etsy Calculator</a>
-    <a href="/depop-fee-calculator">Depop Calculator</a>
-    <a href="/vinted-fee-calculator">Vinted Calculator</a>
-    <a href="/whatnot-fee-calculator">Whatnot Calculator</a>
-    <a href="/reseller-profit-calculator">Reseller Profit Calculator</a>
-    <a href="/reverse-price-calculator">Reverse Price Calculator</a>
-    <hr style="margin: 15px 0; border: 0; border-top: 1px solid #e2e8f0;">
-    <a href="/how-to-price-for-resale" style="color:#4f46e5;">How to Price for Resale (New)</a>
-    <a href="/reseller-fee-glossary" style="color:#4f46e5;">Fee Glossary (New)</a>
-    <a href="/methodology" style="color:#4f46e5;">Methodology (New)</a>
-    <a href="/about" style="color:#4f46e5;">About Us (New)</a>
-    <a href="/compare-reseller-fees" style="color:#4f46e5;">Compare All Fees (New)</a>
-    <a href="/2026-marketplace-fee-changes" style="color:#4f46e5;">2026 Fee Changes (New)</a>
-    <a href="/contact" style="color:#4f46e5;">Contact Us (New)</a>
-  </div>
-
-  <script>
-    document.addEventListener("DOMContentLoaded", function() {
-      var menu = document.getElementById("sideMenu");
-      var overlay = document.getElementById("sideMenuOverlay");
-      var btnOpen = document.getElementById("openSideMenu");
-      var btnClose = document.getElementById("closeSideMenu");
-
-      function toggleMenu() {
-        menu.classList.toggle("open");
-        overlay.classList.toggle("open");
-      }
-      if(btnOpen) btnOpen.addEventListener("click", toggleMenu);
-      if(btnClose) btnClose.addEventListener("click", toggleMenu);
-      if(overlay) overlay.addEventListener("click", toggleMenu);
-    });
-  </script>
-  <!-- LEFT SIDE MENU END -->
 
   <header class="topbar">
     <div class="wrap nav">
@@ -101,6 +46,7 @@
         <a href="/etsy-fee-calculator">Etsy</a>
         <a href="/depop-fee-calculator">Depop</a>
         <a href="/vinted-fee-calculator">Vinted</a>
+        <a href="/whatnot-fee-calculator">Whatnot</a>
         <a href="/marketplace-fee-guide">Fee guide</a>
       </nav>
     </div>
