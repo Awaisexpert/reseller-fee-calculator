@@ -154,3 +154,16 @@ test("eBay reverse margin calculation reconciles with forward fees and buyer tax
   const forward = calculator.forward("eBay", result.price, 20, 5, 10, 8);
   assert.ok(Math.abs(forward.profit / result.price - 0.25) < 0.000001);
 });
+
+test("homepage has one consistent marketplace navigation and no duplicate floating menu", () => {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  assert.match(html, /<nav id="site-nav"[\s\S]*?href="\/whatnot-fee-calculator">Whatnot<\/a>[\s\S]*?<\/nav>/);
+  assert.doesNotMatch(html, /LEFT SIDE MENU|openSideMenu|sideMenuOverlay/);
+});
+
+test("eBay calculator exposes buyer sales tax and explains the fee basis", () => {
+  const html = readFileSync(join(root, "ebay-fee-calculator.html"), "utf8");
+  assert.match(html, /data-in="tax"/);
+  assert.match(html, /first \$7,500/);
+  assert.match(html, /buyer sales tax/i);
+});
