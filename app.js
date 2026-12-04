@@ -14,11 +14,31 @@
   var money = function (v) { return usd.format(Number.isFinite(v) ? v : 0); };
   var clean = function (v) { return Math.max(0, Number(v) || 0); };
   var round = function (v) { return Math.round((v + Number.EPSILON) * 100) / 100; };
-  var feeLabel = function (p) { if (p === "eBay") return "13.6% fee + $0.30-$0.40"; if (p === "Whatnot") return "8% commission + 2.9% processing + $0.30"; var f = FEES[p]; return parseFloat((f.rate * 100).toFixed(2)) + "% fee" + (f.fixed ? " + " + money(f.fixed) : ""); };
+  var feeLabel = function (p) { if (p === "eBay") return "13.6% up to $7,500, then 2.35% + per-order fee"; if (p === "Whatnot") return "8% commission + 2.9% processing + $0.30"; var f = FEES[p]; return parseFloat((f.rate * 100).toFixed(2)) + "% fee" + (f.fixed ? " + " + money(f.fixed) : ""); };
 
   function reverse(platform, cost, target, shipping, type, buyerShipping, buyerTax) {
     cost = clean(cost); target = clean(target); shipping = clean(shipping); buyerShipping = clean(buyerShipping); buyerTax = clean(buyerTax);
     var expenses = cost + shipping, fee = FEES[platform], out = [];
+    if (platform === "eBay") {
+      var margin = type === "margin" ? Math.min(0.99, target / 100) : 0;
+      var desired = type === "margin" ? 0 : target;
+      var score = function (price) {
+        var orderTotal = price + buyerShipping + buyerTax;
+        var variableFee = 0.136 * Math.min(orderTotal, 7500) + 0.0235 * Math.max(orderTotal - 7500, 0);
+        var fixedFee = orderTotal <= 10 ? 0.30 : 0.40;
+        var profit = price + buyerShipping - expenses - variableFee - fixedFee;
+        return { score: profit - desired - margin * price, fee: variableFee + fixedFee };
+      };
+      var low = 0, high = Math.max(100, expenses + desired + buyerShipping + buyerTax + 100);
+      while (score(high).score < 0 && high < 1e9) high *= 2;
+      if (score(high).score < 0) return out;
+      for (var i = 0; i < 80; i++) {
+        var mid = (low + high) / 2;
+        if (score(mid).score >= 0) high = mid; else low = mid;
+      }
+      var solved = score(high);
+      return [{ price: high, fee: solved.fee, label: feeLabel(platform) }];
+    }
     if (type === "margin") {
       var m = Math.min(0.99, target / 100);
       if (platform === "Poshmark") {
@@ -37,8 +57,7 @@
       }
       var den = 1 - fee.rate - m;
       if (den <= 0) return out;
-      var fx = platform === "eBay" ? 0.30 : fee.fixed, price = (expenses + fx) / den;
-      if (platform === "eBay" && price > 10) { fx = 0.40; price = (expenses + fx) / den; }
+      var fx = fee.fixed, price = (expenses + fx) / den;
       return [{ price: price, fee: price * fee.rate + fx, label: feeLabel(platform) }];
     }
     var base = expenses + target;
@@ -53,17 +72,17 @@
       var whatnotAmountPrice = (base + whatnotFixedAmount) / (1 - 0.08 - 0.029);
       return [{ price: whatnotAmountPrice, fee: whatnotAmountPrice * 0.08 + (whatnotAmountPrice + buyerShipping + buyerTax) * 0.029 + 0.30, label: feeLabel(platform) }];
     }
-    var fx2 = platform === "eBay" ? 0.30 : fee.fixed, p2 = (base + fx2) / (1 - fee.rate);
-    if (platform === "eBay" && p2 > 10) { fx2 = 0.40; p2 = (base + fx2) / (1 - fee.rate); }
+    var fx2 = fee.fixed, p2 = (base + fx2) / (1 - fee.rate);
     return [{ price: p2, fee: p2 * fee.rate + fx2, label: feeLabel(platform) }];
   }
-
   function forward(platform, price, cost, shipping, buyerShipping, buyerTax) {
     price = clean(price); cost = clean(cost); shipping = clean(shipping); buyerShipping = clean(buyerShipping); buyerTax = clean(buyerTax);
     var base = platform === "Poshmark" ? price : price + buyerShipping;
-    var fixed = platform === "eBay" ? (base <= 10 ? 0.30 : 0.40) : FEES[platform].fixed;
-    var fee = platform === "Poshmark" ? (base < 15 ? 2.95 : base * 0.20) : platform === "Whatnot" ? price * 0.08 + (price + buyerShipping + buyerTax) * 0.029 + 0.30 : base * FEES[platform].rate + fixed;
-    var net = (platform === "Poshmark" ? price : base) - fee - shipping;
+    var feeBase = platform === "eBay" ? base + buyerTax : base;
+    var fixed = platform === "eBay" ? (feeBase <= 10 ? 0.30 : 0.40) : FEES[platform].fixed;
+    var ebayVariableFee = 0.136 * Math.min(feeBase, 7500) + 0.0235 * Math.max(feeBase - 7500, 0);
+    var fee = platform === "Poshmark" ? (base < 15 ? 2.95 : base * 0.20) : platform === "Whatnot" ? price * 0.08 + (price + buyerShipping + buyerTax) * 0.029 + 0.30 : platform === "eBay" ? ebayVariableFee + fixed : base * FEES[platform].rate + fixed;
+    var net = base - fee - shipping;
     return { name: platform, fee: fee, net: net, profit: net - cost, margin: price ? ((net - cost) / price) * 100 : 0 };
   }
 
