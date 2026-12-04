@@ -14,10 +14,10 @@
   var money = function (v) { return usd.format(Number.isFinite(v) ? v : 0); };
   var clean = function (v) { return Math.max(0, Number(v) || 0); };
   var round = function (v) { return Math.round((v + Number.EPSILON) * 100) / 100; };
-  var feeLabel = function (p) { if (p === "eBay") return "13.6% fee + $0.30-$0.40"; if (p === "Whatnot") return "10.9% fee + $0.30"; var f = FEES[p]; return parseFloat((f.rate * 100).toFixed(2)) + "% fee" + (f.fixed ? " + " + money(f.fixed) : ""); };
+  var feeLabel = function (p) { if (p === "eBay") return "13.6% fee + $0.30-$0.40"; if (p === "Whatnot") return "8% commission + 2.9% processing + $0.30"; var f = FEES[p]; return parseFloat((f.rate * 100).toFixed(2)) + "% fee" + (f.fixed ? " + " + money(f.fixed) : ""); };
 
-  function reverse(platform, cost, target, shipping, type) {
-    cost = clean(cost); target = clean(target); shipping = clean(shipping);
+  function reverse(platform, cost, target, shipping, type, buyerShipping, buyerTax) {
+    cost = clean(cost); target = clean(target); shipping = clean(shipping); buyerShipping = clean(buyerShipping); buyerTax = clean(buyerTax);
     var expenses = cost + shipping, fee = FEES[platform], out = [];
     if (type === "margin") {
       var m = Math.min(0.99, target / 100);
@@ -27,6 +27,13 @@
         var d = 1 - fee.rate - m, pp = d > 0 ? expenses / d : Infinity;
         if (Number.isFinite(pp) && pp >= 15) out.push({ price: pp, fee: pp * fee.rate, label: "20% fee" });
         return out;
+      }
+      if (platform === "Whatnot") {
+        var whatnotFixed = 0.30 + 0.029 * (buyerShipping + buyerTax);
+        var whatnotDen = 1 - 0.08 - 0.029 - m;
+        if (whatnotDen <= 0) return out;
+        var whatnotPrice = (expenses + whatnotFixed) / whatnotDen;
+        return [{ price: whatnotPrice, fee: whatnotPrice * 0.08 + (whatnotPrice + buyerShipping + buyerTax) * 0.029 + 0.30, label: feeLabel(platform) }];
       }
       var den = 1 - fee.rate - m;
       if (den <= 0) return out;
@@ -41,16 +48,21 @@
       if (pct >= 15) out.push({ price: pct, fee: pct * fee.rate, label: "20% fee" });
       return out;
     }
+    if (platform === "Whatnot") {
+      var whatnotFixedAmount = 0.30 + 0.029 * (buyerShipping + buyerTax);
+      var whatnotAmountPrice = (base + whatnotFixedAmount) / (1 - 0.08 - 0.029);
+      return [{ price: whatnotAmountPrice, fee: whatnotAmountPrice * 0.08 + (whatnotAmountPrice + buyerShipping + buyerTax) * 0.029 + 0.30, label: feeLabel(platform) }];
+    }
     var fx2 = platform === "eBay" ? 0.30 : fee.fixed, p2 = (base + fx2) / (1 - fee.rate);
     if (platform === "eBay" && p2 > 10) { fx2 = 0.40; p2 = (base + fx2) / (1 - fee.rate); }
     return [{ price: p2, fee: p2 * fee.rate + fx2, label: feeLabel(platform) }];
   }
 
-  function forward(platform, price, cost, shipping, buyerShipping) {
-    price = clean(price); cost = clean(cost); shipping = clean(shipping); buyerShipping = clean(buyerShipping);
+  function forward(platform, price, cost, shipping, buyerShipping, buyerTax) {
+    price = clean(price); cost = clean(cost); shipping = clean(shipping); buyerShipping = clean(buyerShipping); buyerTax = clean(buyerTax);
     var base = platform === "Poshmark" ? price : price + buyerShipping;
     var fixed = platform === "eBay" ? (base <= 10 ? 0.30 : 0.40) : FEES[platform].fixed;
-    var fee = platform === "Poshmark" ? (base < 15 ? 2.95 : base * 0.20) : base * FEES[platform].rate + fixed;
+    var fee = platform === "Poshmark" ? (base < 15 ? 2.95 : base * 0.20) : platform === "Whatnot" ? price * 0.08 + (price + buyerShipping + buyerTax) * 0.029 + 0.30 : base * FEES[platform].rate + fixed;
     var net = (platform === "Poshmark" ? price : base) - fee - shipping;
     return { name: platform, fee: fee, net: net, profit: net - cost, margin: price ? ((net - cost) / price) * 100 : 0 };
   }
@@ -61,7 +73,7 @@
   function renderReverse(root) {
     var out = root.querySelector("[data-out]"), type = read(root, "type") || "amount", target = clean(read(root, "target")), html = "";
     ALL.forEach(function (p) {
-      var branches = reverse(p, read(root, "cost"), target, read(root, "ship"), type);
+      var branches = reverse(p, read(root, "cost"), target, read(root, "ship"), type, read(root, "buyer"), read(root, "tax"));
       if (!branches.length) { html += card("<h3>" + p + "</h3><p>This target margin is not achievable with the selected assumptions.</p>"); return; }
       branches.forEach(function (b) {
         html += card("<h3>" + p + '</h3><p>Required listing price</p><p class="value">' + money(round(b.price)) + "</p><p>Estimated fee: " + money(round(b.fee)) + "</p><p>" + b.label + "</p><p>" + (type === "margin" ? target + "% target margin" : money(target) + " target profit") + "</p>");
@@ -73,7 +85,7 @@
   function renderForward(root) {
     var out = root.querySelector("[data-out]"), reco = root.querySelector("[data-reco]");
     var list = (root.getAttribute("data-platforms") || ALL.join(",")).split(",");
-    var rows = list.map(function (p) { return forward(p, read(root, "price"), read(root, "cost"), read(root, "ship"), read(root, "buyer")); });
+    var rows = list.map(function (p) { return forward(p, read(root, "price"), read(root, "cost"), read(root, "ship"), read(root, "buyer"), read(root, "tax")); });
     if (rows.length > 1) rows.sort(function (a, b) { return b.profit - a.profit; });
     out.innerHTML = rows.map(function (r, i) {
       return card("<h3>" + r.name + "</h3>" + (rows.length > 1 && i === 0 ? '<p class="badge">Best estimated profit</p>' : "") + "<p>Estimated fees: " + money(r.fee) + "</p><p>Net payout: " + money(r.net) + '</p><p>Estimated profit: <strong>' + money(r.profit) + "</strong></p><p>Profit margin: " + r.margin.toFixed(1) + "%</p>", rows.length > 1 && i === 0 ? "result-card--best" : "");
