@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { extname, join, posix } from "node:path";
+import { extname, join } from "node:path";
 import vm from "node:vm";
 
 const root = process.cwd();
@@ -103,4 +103,16 @@ test("Whatnot reverse margin calculation agrees with forward profit margin", () 
   const result = calculator.reverse("Whatnot", 10, 25, 5, "margin", 4, 2)[0];
   const forward = calculator.forward("Whatnot", result.price, 10, 5, 4, 2);
   assert.ok(Math.abs(forward.profit / result.price - 0.25) < 0.000001, "expected 25% listing-price margin");
+});
+
+test("Vercel keeps clean URLs and the apex-to-www permanent redirect", () => {
+  const config = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8"));
+  assert.equal(config.cleanUrls, true);
+  assert.equal(config.trailingSlash, false);
+  const redirect = (config.redirects || []).find((item) =>
+    (item.has || []).some((condition) => condition.type === "host" && condition.value === "reseller-fee-calculator.com")
+  );
+  assert.ok(redirect, "apex host redirect must be configured");
+  assert.equal(redirect.statusCode, 308);
+  assert.equal(redirect.destination, "https://www.reseller-fee-calculator.com/:path*");
 });
