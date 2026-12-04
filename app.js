@@ -29,7 +29,7 @@
         return out;
       }
       if (platform === "Whatnot") {
-        var whatnotFixed = 0.30 + 0.029 * (buyerShipping + buyerTax);
+        var whatnotFixed = 0.30 + 0.029 * (buyerShipping + buyerTax) - buyerShipping;
         var whatnotDen = 1 - 0.08 - 0.029 - m;
         if (whatnotDen <= 0) return out;
         var whatnotPrice = (expenses + whatnotFixed) / whatnotDen;
@@ -49,7 +49,7 @@
       return out;
     }
     if (platform === "Whatnot") {
-      var whatnotFixedAmount = 0.30 + 0.029 * (buyerShipping + buyerTax);
+      var whatnotFixedAmount = 0.30 + 0.029 * (buyerShipping + buyerTax) - buyerShipping;
       var whatnotAmountPrice = (base + whatnotFixedAmount) / (1 - 0.08 - 0.029);
       return [{ price: whatnotAmountPrice, fee: whatnotAmountPrice * 0.08 + (whatnotAmountPrice + buyerShipping + buyerTax) * 0.029 + 0.30, label: feeLabel(platform) }];
     }
@@ -119,6 +119,7 @@
   function initMenu() {
     var t = document.querySelector(".nav-toggle"), n = document.getElementById("site-nav");
     if (!t || !n) return;
+    document.documentElement.classList.add("js");
     var set = function (o) { n.classList.toggle("open", o); t.setAttribute("aria-expanded", String(o)); t.textContent = o ? "Close" : "Menu"; };
     t.addEventListener("click", function () { set(!n.classList.contains("open")); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && n.classList.contains("open")) { set(false); t.focus(); } });
