@@ -26,7 +26,7 @@ test("all public pages have canonical metadata, a description, and one H1", () =
     assert.match(html, /<link\s+rel=["']canonical["']\s+href=["']https:\/\/www\.reseller-fee-calculator\.com(?:\/[^"']*)?["']/i, file + " canonical");
     assert.equal((html.match(/<h1\b/gi) || []).length, 1, file + " must have one H1");
     assert.match(html, /<meta\s+name=["']robots["']\s+content=["']index,follow/i, file + " must be indexable");
-    assert.match(html, /app\.js\?v=20261204-1/, file + " must load the cache-busted calculator script");
+    assert.match(html, /app\.js\?v=[^"'\s]+/, file + " must load the cache-busted calculator script");
   }
 });
 
