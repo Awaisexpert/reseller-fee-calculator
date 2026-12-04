@@ -18,6 +18,6 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Run static site and calculator tests
         run: node --test tests/site-audit.test.mjs
