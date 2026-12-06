@@ -81,6 +81,7 @@ function loadCalculator() {
       addEventListener() {},
       querySelector() { return null; },
       createElement() { return {}; },
+      head: { appendChild() {} },
       body: { appendChild() {} }
     },
     Intl,
