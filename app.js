@@ -1,11 +1,22 @@
 /* Reseller Fee Calculator: calculation engine, calculator UI, and mobile menu. */
 (function () {
   "use strict";
+
+  // Load Google Analytics on every page that includes this shared script.
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  window.gtag("js", new Date());
+  window.gtag("config", "G-26QJXYLK0V");
+  var googleTag = document.createElement("script");
+  googleTag.async = true;
+  googleTag.src = "https://www.googletagmanager.com/gtag/js?id=G-26QJXYLK0V";
+  document.head.appendChild(googleTag);
+
   var FEES = {
-    eBay: { rate: 0.136, fixed: 0.40 }, 
-    Poshmark: { rate: 0.20, fixed: 0 }, 
+    eBay: { rate: 0.136, fixed: 0.40 },
+    Poshmark: { rate: 0.20, fixed: 0 },
     Mercari: { rate: 0.10, fixed: 0 },
-    Etsy: { rate: 0.095, fixed: 0.45 }, 
+    Etsy: { rate: 0.095, fixed: 0.45 },
     Depop: { rate: 0.033, fixed: 0.45 },
     Whatnot: { rate: 0.109, fixed: 0.30 }
   };
