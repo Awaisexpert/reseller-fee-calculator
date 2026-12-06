@@ -81,6 +81,7 @@ function loadCalculator() {
       addEventListener() {},
       querySelector() { return null; },
       createElement() { return {}; },
+      head: { appendChild() {} },
       body: { appendChild() {} }
     },
     Intl,
@@ -130,5 +131,26 @@ test("public URLs consistently use clean paths without .html extensions", () => 
     }
     const canonical = (html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)/i) || [])[1] || "";
     assert.ok(canonical && !/\.html(?:[?#]|$)/i.test(canonical), file + " canonical must be a clean URL");
+  }
+});
+
+
+test("homepage includes a six-marketplace comparison tool with accessible results", () => {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  assert.ok(html.includes('<h2 id="compare-h">Compare reseller fees, payouts, and profit</h2>'));
+  assert.ok(html.includes("data-comparison-form"));
+  assert.ok(html.includes("data-comparison-out"));
+  assert.ok(html.includes("comparison.js?v=20261206-1"));
+  for (const platform of ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Whatnot"]) {
+    assert.ok(html.includes(platform), "homepage comparison should identify " + platform);
+  }
+});
+
+test("homepage comparison script uses the shared forward fee engine for all six marketplaces", () => {
+  const source = readFileSync(join(root, "comparison.js"), "utf8");
+  assert.ok(source.includes("window.ResellerCalculator.forward"));
+  assert.ok(source.includes("return b.profit - a.profit"));
+  for (const platform of ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Whatnot"]) {
+    assert.ok(source.includes('"' + platform + '"'), "comparison should include " + platform);
   }
 });
