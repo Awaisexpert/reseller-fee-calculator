@@ -69,16 +69,37 @@
     return [{ price: p2, fee: p2 * fee.rate + fx2, label: feeLabel(platform) }];
   }
 
-  function forward(platform, price, cost, shipping, buyerShipping, buyerTax) {
+  function forward(platform, price, cost, shipping, buyerShipping, buyerTax, options) {
     price = clean(price); cost = clean(cost); shipping = clean(shipping); buyerShipping = clean(buyerShipping); buyerTax = clean(buyerTax);
-    var base = platform === "Poshmark" ? price : price + buyerShipping;
-    var fixed = platform === "eBay" ? (base <= 10 ? 0.30 : 0.40) : FEES[platform].fixed;
-    var fee = platform === "Poshmark" ? (base < 15 ? 2.95 : base * 0.20) : platform === "Whatnot" ? price * 0.08 + (price + buyerShipping + buyerTax) * 0.029 + 0.30 : base * FEES[platform].rate + fixed;
-    var net = (platform === "Poshmark" ? price : base) - fee - shipping;
-    return { name: platform, fee: fee, net: net, profit: net - cost, margin: price ? ((net - cost) / price) * 100 : 0 };
+    options = options || {};
+    var proceedsBase = platform === "Poshmark" ? price : price + buyerShipping;
+    var feeBase = proceedsBase, fee = 0, payoutFee = 0;
+    if (platform === "eBay") {
+      feeBase += buyerTax;
+      fee = Math.min(feeBase, 7500) * 0.136 + Math.max(0, feeBase - 7500) * 0.0235 + (feeBase <= 10 ? 0.30 : 0.40);
+    } else if (platform === "Depop") {
+      feeBase += buyerTax;
+      fee = feeBase * 0.033 + 0.45;
+      if (options.depopBoosted) {
+        var boostBase = price + (options.depopUsesOwnShipping ? buyerShipping : 0);
+        fee += boostBase * 0.12;
+      }
+    } else if (platform === "Mercari") {
+      fee = proceedsBase * 0.10;
+      payoutFee = options.mercariInstantPay ? 3 : 0;
+    } else if (platform === "Poshmark") {
+      fee = price < 15 ? 2.95 : price * 0.20;
+    } else if (platform === "Whatnot") {
+      fee = price * 0.08 + (price + buyerShipping + buyerTax) * 0.029 + 0.30;
+    } else {
+      fee = feeBase * FEES[platform].rate + FEES[platform].fixed;
+    }
+    var net = proceedsBase - fee - payoutFee - shipping;
+    return { name: platform, fee: fee, payoutFee: payoutFee, net: net, profit: net - cost, margin: price ? ((net - cost) / price) * 100 : 0 };
   }
 
   var read = function (root, key) { var el = root.querySelector('[data-in="' + key + '"]'); return el ? el.value : ""; };
+  var readChecked = function (root, key) { var el = root.querySelector('[data-in="' + key + '"]'); return !!(el && el.checked); };
   var card = function (html, cls) { return '<article class="result-card' + (cls ? " " + cls : "") + '">' + html + "</article>"; };
 
   function renderReverse(root) {
@@ -96,10 +117,11 @@
   function renderForward(root) {
     var out = root.querySelector("[data-out]"), reco = root.querySelector("[data-reco]");
     var list = (root.getAttribute("data-platforms") || ALL.join(",")).split(",");
-    var rows = list.map(function (p) { return forward(p, read(root, "price"), read(root, "cost"), read(root, "ship"), read(root, "buyer"), read(root, "tax")); });
+    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", mercariInstantPay: readChecked(root, "instantpay") };
+    var rows = list.map(function (p) { return forward(p, read(root, "price"), read(root, "cost"), read(root, "ship"), read(root, "buyer"), read(root, "tax"), options); });
     if (rows.length > 1) rows.sort(function (a, b) { return b.profit - a.profit; });
     out.innerHTML = rows.map(function (r, i) {
-      return card("<h3>" + r.name + "</h3>" + (rows.length > 1 && i === 0 ? '<p class="badge">Best estimated profit</p>' : "") + "<p>Estimated fees: " + money(r.fee) + "</p><p>Net payout: " + money(r.net) + '</p><p>Estimated profit: <strong>' + money(r.profit) + "</strong></p><p>Profit margin: " + r.margin.toFixed(1) + "%</p>", rows.length > 1 && i === 0 ? "result-card--best" : "");
+      return card("<h3>" + r.name + "</h3>" + (rows.length > 1 && i === 0 ? '<p class="badge">Best estimated profit</p>' : "") + "<p>Estimated fees: " + money(r.fee) + "</p>" + (r.payoutFee ? "<p>Optional payout fee: " + money(r.payoutFee) + "</p>" : "") + "<p>Net payout: " + money(r.net) + '</p><p>Estimated profit: <strong>' + money(r.profit) + "</strong></p><p>Profit margin: " + r.margin.toFixed(1) + "%</p>", rows.length > 1 && i === 0 ? "result-card--best" : "");
     }).join("");
     if (reco && rows.length > 1) reco.innerHTML = "<p>Based on these assumptions, <strong>" + rows[0].name + "</strong> produces the highest estimated profit at <strong>" + money(rows[0].profit) + "</strong>.</p>";
   }

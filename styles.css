@@ -12,3 +12,7 @@
 .comparison-results .best-label{display:inline-block;margin-left:.35rem;padding:.1rem .45rem;border-radius:999px;background:#d1fae5;color:#065f46;font-size:.75rem}
 .comparison-note{margin:1rem 0 0;font-size:.92rem}
 @media(max-width:600px){.comparison-results table{min-width:620px}}
+
+/* Optional marketplace fee controls */
+label.check-label{display:flex;align-items:center;gap:.65rem;min-height:50px;padding:.65rem .8rem;border:1px solid var(--line);border-radius:12px;background:#f8fafc}
+label.check-label input[type="checkbox"]{width:20px;min-width:20px;min-height:20px;margin:0;accent-color:var(--brand)}
