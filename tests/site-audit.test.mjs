@@ -154,3 +154,34 @@ test("homepage comparison script uses the shared forward fee engine for all six 
     assert.ok(source.includes('"' + platform + '"'), "comparison should include " + platform);
   }
 });
+
+
+test("eBay forward fee includes buyer sales tax and applies the published high-value tier", () => {
+  const calculator = loadCalculator();
+  const result = calculator.forward("eBay", 50, 10, 5, 4, 5);
+  const expectedFee = 59 * 0.136 + 0.40;
+  assert.ok(Math.abs(result.fee - expectedFee) < 0.000001);
+  assert.ok(Math.abs(result.profit - (50 + 4 - expectedFee - 5 - 10)) < 0.000001);
+  const highValue = calculator.forward("eBay", 8000, 0, 0, 0, 0);
+  const highValueFee = 7500 * 0.136 + 500 * 0.0235 + 0.40;
+  assert.ok(Math.abs(highValue.fee - highValueFee) < 0.000001);
+});
+
+test("Depop includes tax in payment processing and applies optional 12% boost fee correctly", () => {
+  const calculator = loadCalculator();
+  const standard = calculator.forward("Depop", 50, 10, 5, 5, 5);
+  assert.ok(Math.abs(standard.fee - (60 * 0.033 + 0.45)) < 0.000001);
+  const boostedWithOwnShipping = calculator.forward("Depop", 50, 10, 5, 5, 5, { depopBoosted: true, depopUsesOwnShipping: true });
+  assert.ok(Math.abs(boostedWithOwnShipping.fee - (60 * 0.033 + 0.45 + 55 * 0.12)) < 0.000001);
+  const boostedWithDepopLabel = calculator.forward("Depop", 50, 10, 5, 5, 5, { depopBoosted: true, depopUsesOwnShipping: false });
+  assert.ok(Math.abs(boostedWithDepopLabel.fee - (60 * 0.033 + 0.45 + 50 * 0.12)) < 0.000001);
+});
+
+test("Mercari Instant Pay is an optional $3 payout cost, not a selling fee", () => {
+  const calculator = loadCalculator();
+  const standard = calculator.forward("Mercari", 50, 10, 5, 5, 0);
+  const instant = calculator.forward("Mercari", 50, 10, 5, 5, 0, { mercariInstantPay: true });
+  assert.equal(standard.payoutFee, 0);
+  assert.equal(instant.payoutFee, 3);
+  assert.ok(Math.abs((standard.profit - instant.profit) - 3) < 0.000001);
+});
