@@ -26,7 +26,7 @@ test("all public pages have canonical metadata, a description, and one H1", () =
     assert.match(html, /<link\s+rel=["']canonical["']\s+href=["']https:\/\/www\.reseller-fee-calculator\.com(?:\/[^"']*)?["']/i, file + " canonical");
     assert.equal((html.match(/<h1\b/gi) || []).length, 1, file + " must have one H1");
     assert.match(html, /<meta\s+name=["']robots["']\s+content=["']index,follow/i, file + " must be indexable");
-    assert.match(html, /app\.js\?v=20261204-1/, file + " must load the cache-busted calculator script");
+    assert.match(html, /app\.js\?v=20261206-2/, file + " must load the cache-busted calculator script");
   }
 });
 
@@ -184,4 +184,15 @@ test("Mercari Instant Pay is an optional $3 payout cost, not a selling fee", () 
   assert.equal(standard.payoutFee, 0);
   assert.equal(instant.payoutFee, 3);
   assert.ok(Math.abs((standard.profit - instant.profit) - 3) < 0.000001);
+});
+
+
+test("eBay, Depop, and Mercari calculator pages expose their new fee assumptions", () => {
+  const ebay = readFileSync(join(root, "ebay-fee-calculator.html"), "utf8");
+  const depop = readFileSync(join(root, "depop-fee-calculator.html"), "utf8");
+  const mercari = readFileSync(join(root, "mercari-fee-calculator.html"), "utf8");
+  assert.match(ebay, /data-in="tax"/);
+  assert.match(depop, /data-in="boost"/);
+  assert.match(depop, /data-in="depop-shipping"/);
+  assert.match(mercari, /data-in="instantpay"/);
 });
