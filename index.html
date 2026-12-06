@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Reseller Fee Calculator: Price for Your Target Profit</title>
-  <meta name="description" content="Free U.S. reseller fee calculator. Enter item cost, target profit, and shipping to see the listing price you need on eBay, Poshmark, Mercari, Etsy, Depop, and Whatnot.">
+  <title>Reseller Fee Calculator: Compare Fees &amp; Target Your Profit</title>
+  <meta name="description" content="Compare estimated fees, payouts, and profit across eBay, Poshmark, Mercari, Etsy, Depop, and Whatnot. Calculate the listing price you need to reach your target profit.">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#0b1220">
   <link rel="canonical" href="https://www.reseller-fee-calculator.com/">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Reseller Fee Calculator">
   <meta property="og:locale" content="en_US">
-  <meta property="og:title" content="Reseller Fee Calculator: Price for Your Target Profit">
+  <meta property="og:title" content="Reseller Fee Calculator: Compare Fees & Target Your Profit">
   <meta property="og:description" content="Free U.S. reseller fee calculator. Enter item cost, target profit, and shipping to see the listing price you need on eBay, Poshmark, Mercari, Etsy, Depop, and Whatnot.">
   <meta property="og:url" content="https://www.reseller-fee-calculator.com/">
   <meta property="og:image" content="https://www.reseller-fee-calculator.com/og-image.jpg">
@@ -110,8 +110,8 @@
     <article>
       <section class="hero">
         <p class="eyebrow">Free U.S. reseller pricing tool</p>
-        <h1>Calculate the listing price you need to hit your target profit</h1>
-        <p class="lead">Enter your cost, desired profit, and seller-paid shipping to compare the required listing price across eBay, Poshmark, Mercari, Etsy, Depop, and Whatnot.</p>
+        <h1>Compare reseller fees and calculate the price you need for your target profit</h1>
+        <p class="lead">Compare estimated fees, payouts, and profit across six marketplaces—or work backward to find the listing price that meets your profit target.</p>
         <div class="button-row">
           <button class="button" type="button" data-mode-btn="reverse" aria-pressed="true">Reverse Mode: Target Profit</button>
           <button class="button" type="button" data-mode-btn="forward" aria-pressed="false">Standard Mode: Forward Calculator</button>
@@ -148,6 +148,24 @@
           <div class="results" data-out aria-live="polite"></div>
           <div data-reco aria-live="polite"></div>
         </section>
+      </section>
+
+      <section class="card comparison section" aria-labelledby="compare-h">
+        <p class="eyebrow">Six-marketplace comparison</p>
+        <h2 id="compare-h">Compare reseller fees, payouts, and profit</h2>
+        <p>Use the same sale assumptions for each marketplace. The calculator estimates marketplace fees, seller payout after seller-paid shipping, profit after item cost, and profit margin.</p>
+        <form class="comparison-form" data-comparison-form>
+          <div class="form-grid">
+            <label>Expected item sale price (USD)<input type="number" inputmode="decimal" min="0" step="0.01" value="50.00" data-compare-in="price"></label>
+            <label>Item purchase cost (USD)<input type="number" inputmode="decimal" min="0" step="0.01" value="10.00" data-compare-in="cost"></label>
+            <label>Seller-paid shipping (USD)<input type="number" inputmode="decimal" min="0" step="0.01" value="5.00" data-compare-in="shipping"></label>
+            <label>Buyer-paid shipping (USD)<input type="number" inputmode="decimal" min="0" step="0.01" value="0.00" data-compare-in="buyer-shipping"></label>
+            <label>Buyer sales tax (USD)<input type="number" inputmode="decimal" min="0" step="0.01" value="0.00" data-compare-in="tax"></label>
+          </div>
+          <p class="fine-print">Estimates use the fee assumptions currently built into each calculator. Optional promotions, refunds, category-specific charges, subscriptions, and other seller-specific costs may change your actual result.</p>
+          <div class="comparison-results" data-comparison-out aria-live="polite"></div>
+          <p class="comparison-note">Compare estimates, not guaranteed proceeds. Check each marketplace current fee rules before listing.</p>
+        </form>
       </section>
 
       <div class="grid section">
@@ -266,5 +284,6 @@
   </footer>
   
   <script src="/app.js?v=20261204-1" defer></script>
+  <script src="/comparison.js?v=20261206-1" defer></script>
 </body>
 </html>
