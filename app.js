@@ -30,43 +30,94 @@
   function reverse(platform, cost, target, shipping, type, buyerShipping, buyerTax) {
     cost = clean(cost); target = clean(target); shipping = clean(shipping); buyerShipping = clean(buyerShipping); buyerTax = clean(buyerTax);
     var expenses = cost + shipping, fee = FEES[platform], out = [];
-    if (type === "margin") {
-      var m = Math.min(0.99, target / 100);
-      if (platform === "Poshmark") {
-        var flat = (expenses + 2.95) / (1 - m);
-        if (flat < 15) out.push({ price: flat, fee: 2.95, label: "Flat $2.95 fee" });
-        var d = 1 - fee.rate - m, pp = d > 0 ? expenses / d : Infinity;
-        if (Number.isFinite(pp) && pp >= 15) out.push({ price: pp, fee: pp * fee.rate, label: "20% fee" });
-        return out;
-      }
-      if (platform === "Whatnot") {
-        var whatnotFixed = 0.30 + 0.029 * (buyerShipping + buyerTax) - buyerShipping;
-        var whatnotDen = 1 - 0.08 - 0.029 - m;
-        if (whatnotDen <= 0) return out;
-        var whatnotPrice = (expenses + whatnotFixed) / whatnotDen;
-        return [{ price: whatnotPrice, fee: whatnotPrice * 0.08 + (whatnotPrice + buyerShipping + buyerTax) * 0.029 + 0.30, label: feeLabel(platform) }];
-      }
-      var den = 1 - fee.rate - m;
-      if (den <= 0) return out;
-      var fx = platform === "eBay" ? 0.30 : fee.fixed, price = (expenses + fx) / den;
-      if (platform === "eBay" && price > 10) { fx = 0.40; price = (expenses + fx) / den; }
-      return [{ price: price, fee: price * fee.rate + fx, label: feeLabel(platform) }];
+    var margin = type === "margin" ? Math.min(0.99, target / 100) : 0;
+    var desiredProfit = type === "margin" ? 0 : target;
+
+    function solveLinear(rate, fixed, feeBaseExtra, feeConstant) {
+      var denominator = 1 - rate - margin;
+      if (denominator <= 0) return null;
+      var price = (expenses + desiredProfit - buyerShipping + rate * feeBaseExtra + fixed + (feeConstant || 0)) / denominator;
+      return Number.isFinite(price) && price >= 0 ? price : null;
     }
-    var base = expenses + target;
+
     if (platform === "Poshmark") {
-      if (base + 2.95 < 15) out.push({ price: base + 2.95, fee: 2.95, label: "Flat $2.95 fee" });
-      var pct = base / (1 - fee.rate);
-      if (pct >= 15) out.push({ price: pct, fee: pct * fee.rate, label: "20% fee" });
+      if (type === "margin") {
+        var flatMargin = (expenses + 2.95) / (1 - margin);
+        if (flatMargin < 15) out.push({ price: flatMargin, fee: 2.95, label: "Flat $2.95 fee" });
+        var poshMarginDen = 1 - fee.rate - margin;
+        var poshMarginPrice = poshMarginDen > 0 ? expenses / poshMarginDen : Infinity;
+        if (Number.isFinite(poshMarginPrice) && poshMarginPrice >= 15) out.push({ price: poshMarginPrice, fee: poshMarginPrice * fee.rate, label: "20% fee" });
+      } else {
+        if (expenses + target + 2.95 < 15) out.push({ price: expenses + target + 2.95, fee: 2.95, label: "Flat $2.95 fee" });
+        var poshPctPrice = (expenses + target) / (1 - fee.rate);
+        if (poshPctPrice >= 15) out.push({ price: poshPctPrice, fee: poshPctPrice * fee.rate, label: "20% fee" });
+      }
       return out;
     }
+
     if (platform === "Whatnot") {
-      var whatnotFixedAmount = 0.30 + 0.029 * (buyerShipping + buyerTax) - buyerShipping;
-      var whatnotAmountPrice = (base + whatnotFixedAmount) / (1 - 0.08 - 0.029);
-      return [{ price: whatnotAmountPrice, fee: whatnotAmountPrice * 0.08 + (whatnotAmountPrice + buyerShipping + buyerTax) * 0.029 + 0.30, label: feeLabel(platform) }];
+      var whatnotDenominator = 1 - 0.08 - 0.029 - margin;
+      if (whatnotDenominator <= 0) return out;
+      var whatnotPrice = (expenses + desiredProfit - buyerShipping + 0.029 * (buyerShipping + buyerTax) + 0.30) / whatnotDenominator;
+      if (Number.isFinite(whatnotPrice) && whatnotPrice >= 0) {
+        var whatnotFee = whatnotPrice * 0.08 + (whatnotPrice + buyerShipping + buyerTax) * 0.029 + 0.30;
+        out.push({ price: whatnotPrice, fee: whatnotFee, label: feeLabel(platform) });
+      }
+      return out;
     }
-    var fx2 = platform === "eBay" ? 0.30 : fee.fixed, p2 = (base + fx2) / (1 - fee.rate);
-    if (platform === "eBay" && p2 > 10) { fx2 = 0.40; p2 = (base + fx2) / (1 - fee.rate); }
-    return [{ price: p2, fee: p2 * fee.rate + fx2, label: feeLabel(platform) }];
+
+    if (platform === "eBay") {
+      var ebayCandidates = [
+        { rate: 0.136, fixed: 0.30, constant: 0, minBase: 0, maxBase: 10 },
+        { rate: 0.136, fixed: 0.40, constant: 0, minBase: 10, maxBase: 7500 },
+        { rate: 0.0235, fixed: 0.40, constant: 843.75, minBase: 7500, maxBase: Infinity }
+      ];
+      ebayCandidates.forEach(function (tier) {
+        var price = solveLinear(tier.rate, tier.fixed, buyerShipping + buyerTax, tier.constant);
+        if (price === null) return;
+        var feeBase = price + buyerShipping + buyerTax;
+        if (feeBase <= tier.minBase || feeBase > tier.maxBase) return;
+        var result = forward(platform, price, cost, shipping, buyerShipping, buyerTax);
+        var actual = type === "margin" ? result.profit / (price || 1) : result.profit;
+        var expected = type === "margin" ? margin : target;
+        if (Math.abs(actual - expected) < 0.000001) {
+          out.push({ price: price, fee: result.fee, label: feeLabel(platform) });
+        }
+      });
+      return out;
+    }
+
+    if (platform === "Mercari") {
+      var mercariPrice = solveLinear(0.10, 0, buyerShipping, 0);
+      if (mercariPrice !== null) {
+        var mercariFee = (mercariPrice + buyerShipping) * 0.10;
+        out.push({ price: mercariPrice, fee: mercariFee, label: feeLabel(platform) });
+      }
+      return out;
+    }
+
+    if (platform === "Depop") {
+      var depopPrice = solveLinear(0.033, 0.45, buyerShipping + buyerTax, 0);
+      if (depopPrice !== null) {
+        var depopFee = (depopPrice + buyerShipping + buyerTax) * 0.033 + 0.45;
+        out.push({ price: depopPrice, fee: depopFee, label: feeLabel(platform) });
+      }
+      return out;
+    }
+
+    if (platform === "Etsy") {
+      var etsyPrice = solveLinear(fee.rate, fee.fixed, buyerShipping, 0);
+      if (etsyPrice !== null) {
+        out.push({ price: etsyPrice, fee: (etsyPrice + buyerShipping) * fee.rate + fee.fixed, label: feeLabel(platform) });
+      }
+      return out;
+    }
+
+    var fallbackPrice = solveLinear(fee.rate, fee.fixed, buyerShipping, 0);
+    if (fallbackPrice !== null) {
+      out.push({ price: fallbackPrice, fee: (fallbackPrice + buyerShipping) * fee.rate + fee.fixed, label: feeLabel(platform) });
+    }
+    return out;
   }
 
   function forward(platform, price, cost, shipping, buyerShipping, buyerTax, options) {
