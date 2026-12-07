@@ -66,7 +66,7 @@
     var out = root.querySelector("[data-out]");
     out.innerHTML = rows.map(function (row, index) {
       var details = row.name === "Whatnot"
-        ? ["Commission (" + (row.rate * 100).toFixed(2).replace(/0+$/, "").replace(/\\.$/, "") + "%, " + row.tierLabel + "): " + money.format(round(row.commission)),
+        ? ["Commission (" + (row.rate * 100).toFixed(2).replace(/0+$/, "").replace(/\.$/, "") + "%, " + row.tierLabel + "): " + money.format(round(row.commission)),
            "Payment processing (2.9% + $0.30): " + money.format(round(row.processing)),
            "Commission base (item price only): " + money.format(round(row.feeBase)),
            "Processing base (item + buyer shipping + tax): " + money.format(round(row.processingBase))]
