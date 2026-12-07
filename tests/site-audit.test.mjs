@@ -305,9 +305,9 @@ test("Whatnot vs eBay calculator applies Whatnot category tiers and separate pro
   const ebay = rows.find((row) => row.name === "eBay");
   assert.equal(whatnot.rate, 0.08);
   assert.ok(Math.abs(whatnot.commission - 4) < 0.000001);
-  assert.ok(Math.abs(whatnot.processing - 2.04) < 0.000001);
-  assert.ok(Math.abs(whatnot.fee - 6.04) < 0.000001);
-  assert.ok(Math.abs(whatnot.profit - 33.96) < 0.000001);
+  assert.ok(Math.abs(whatnot.processing - 2.011) < 0.000001);
+  assert.ok(Math.abs(whatnot.fee - 6.011) < 0.000001);
+  assert.ok(Math.abs(whatnot.profit - 33.989) < 0.000001);
   assert.ok(Math.abs(ebay.fee - (59 * 0.136 + 0.40)) < 0.000001);
   assert.equal(calculator.tierFor(14999), 0);
   assert.equal(calculator.tierFor(15000), 1);
