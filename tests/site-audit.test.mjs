@@ -531,9 +531,9 @@ test("Whatnot calculator page contains original practical guidance and current U
   const html = readFileSync(join(root, "whatnot-fee-calculator.html"), "utf8");
   assert.match(html, /Published U\.S\. commission tiers/);
   assert.match(html, /four-week period/i);
-  assert.match(html, /$15k\+/);
-  assert.match(html, /$500k\+/);
-  assert.match(html, /$50 item/);
+  assert.ok(html.includes("$15k+"));
+  assert.ok(html.includes("$500k+"));
+  assert.ok(html.includes("$50 item"));
   assert.match(html, /Whatnot’s official seller-fee policy/);
 });
 
