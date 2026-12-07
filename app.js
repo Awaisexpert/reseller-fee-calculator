@@ -56,8 +56,10 @@
     }
 
     if (platform === "Whatnot") {
-      var whatnotPrice = solveLinear(0.109, 0.30, buyerShipping + buyerTax, 0);
-      if (whatnotPrice !== null) {
+      var whatnotDenominator = 1 - 0.08 - 0.029 - margin;
+      if (whatnotDenominator <= 0) return out;
+      var whatnotPrice = (expenses + desiredProfit - buyerShipping + 0.029 * (buyerShipping + buyerTax) + 0.30) / whatnotDenominator;
+      if (Number.isFinite(whatnotPrice) && whatnotPrice >= 0) {
         var whatnotFee = whatnotPrice * 0.08 + (whatnotPrice + buyerShipping + buyerTax) * 0.029 + 0.30;
         out.push({ price: whatnotPrice, fee: whatnotFee, label: feeLabel(platform) });
       }
