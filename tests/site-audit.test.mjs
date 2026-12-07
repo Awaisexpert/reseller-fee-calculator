@@ -582,3 +582,29 @@ test("marketplace fee guide links to current marketplace calculators and compari
     assert.ok(html.includes('href="/' + slug + '"'), "fee guide must link to " + slug);
   }
 });
+
+
+test("2027 reseller tax guide uses current official IRS figures and separates seller tax from marketplace fees", () => {
+  const html = readFileSync(join(root, "reseller-tax-guide.html"), "utf8");
+  const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  assert.match(html, /2027 Reseller Tax Guide/);
+  assert.match(html, /\$16,600/);
+  assert.match(html, /\$33,200/);
+  assert.match(html, /\$24,925/);
+  assert.match(html, /15\.3%/);
+  assert.match(html, /\$20,000/);
+  assert.match(html, /more than 200 transactions/);
+  assert.match(html, /does not decide whether money is taxable/i);
+  assert.match(html, /buyer sales tax is not the same as your income tax/i);
+  for (const url of [
+    "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts",
+    "https://www.irs.gov/businesses/small-businesses-self-employed/self-employed-individuals-tax-center",
+    "https://www.irs.gov/businesses/understanding-your-form-1099-k",
+    "https://www.ebay.com/help/selling/fees-credits-invoices/sales-tax?id=4121",
+    "https://help.etsy.com/hc/en-us/articles/360000343968-How-US-State-Sales-Tax-and-Fees-Applies-to-Etsy-Orders",
+    "https://help.whatnot.com/hc/en-us/articles/32083195713421-Taxes-on-Whatnot-commissions-and-fees",
+    "https://depophelp.zendesk.com/hc/en-gb/articles/360012516318-State-Sales-Tax-in-the-US",
+    "https://www.mercari.com/us/help_center/article/467/"
+  ]) assert.ok(html.includes(url), "tax guide must link to official source " + url);
+  assert.match(sitemap, /<loc>https:\/\/www\.reseller-fee-calculator\.com\/reseller-tax-guide<\/loc><lastmod>2026-12-07<\/lastmod>/);
+});
