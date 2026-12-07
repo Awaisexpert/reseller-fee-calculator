@@ -205,3 +205,73 @@ test("eBay, Depop, and Mercari calculator pages expose their new fee assumptions
   assert.match(depop, /data-in="depop-shipping"/);
   assert.match(mercari, /data-in="instantpay"/);
 });
+
+
+test("Etsy vs Depop comparison page is indexable, linked, and included in the sitemap", () => {
+  const html = readFileSync(join(root, "etsy-vs-depop.html"), "utf8");
+  const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  assert.ok(html.includes('data-etsy-depop-calc'));
+  assert.ok(html.includes('data-in="etsy-ads"'));
+  assert.ok(html.includes('data-in="depop-boost"'));
+  assert.ok(html.includes('data-in="depop-shipping"'));
+  assert.ok(html.includes('etsy-depop.js?v=20261207-1'));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/etsy-vs-depop</loc>"));
+});
+
+test("Etsy vs Depop calculator includes fixed, percentage, tax, and optional ad fees", () => {
+  const source = readFileSync(join(root, "etsy-depop.js"), "utf8");
+  const context = {
+    window: {},
+    document: { querySelector() { return null; } },
+    Intl, Math, Number
+  };
+  vm.runInNewContext(source, context, { filename: "etsy-depop.js" });
+  const calculate = context.window.EtsyDepopCalculator.calculate;
+  const rows = calculate({
+    price: 50, cost: 10, sellerShipping: 5, buyerShipping: 5, buyerTax: 5,
+    etsyAdsRate: 0, depopBoosted: false, depopOwnShipping: false
+  });
+  const etsy = rows.find((row) => row.name === "Etsy");
+  const depop = rows.find((row) => row.name === "Depop");
+  assert.ok(Math.abs(etsy.fee - (0.20 + 55 * 0.065 + 60 * 0.03 + 0.25)) < 0.000001);
+  assert.ok(Math.abs(depop.fee - (60 * 0.033 + 0.45)) < 0.000001);
+  const ads = calculate({
+    price: 50, cost: 10, sellerShipping: 5, buyerShipping: 5, buyerTax: 5,
+    etsyAdsRate: 0.15, depopBoosted: false, depopOwnShipping: false
+  }).find((row) => row.name === "Etsy");
+  assert.ok(Math.abs(ads.fee - (etsy.fee + 55 * 0.15)) < 0.000001);
+});
+
+test("Depop Boosted Listing fee excludes sales tax and Depop shipping labels", () => {
+  const context = {
+    window: {},
+    document: { querySelector() { return null; } },
+    Intl, Math, Number
+  };
+  vm.runInNewContext(readFileSync(join(root, "etsy-depop.js"), "utf8"), context, { filename: "etsy-depop.js" });
+  const calculate = context.window.EtsyDepopCalculator.calculate;
+  const label = calculate({
+    price: 50, cost: 10, sellerShipping: 5, buyerShipping: 5, buyerTax: 5,
+    etsyAdsRate: 0, depopBoosted: true, depopOwnShipping: false
+  }).find((row) => row.name === "Depop");
+  const own = calculate({
+    price: 50, cost: 10, sellerShipping: 5, buyerShipping: 5, buyerTax: 5,
+    etsyAdsRate: 0, depopBoosted: true, depopOwnShipping: true
+  }).find((row) => row.name === "Depop");
+  assert.ok(Math.abs(label.breakdown.boost - 6) < 0.000001);
+  assert.ok(Math.abs(own.breakdown.boost - 6.6) < 0.000001);
+});
+
+test("Etsy Offsite Ads estimate respects the $100 per-order cap", () => {
+  const context = {
+    window: {},
+    document: { querySelector() { return null; } },
+    Intl, Math, Number
+  };
+  vm.runInNewContext(readFileSync(join(root, "etsy-depop.js"), "utf8"), context, { filename: "etsy-depop.js" });
+  const row = context.window.EtsyDepopCalculator.calculate({
+    price: 1000, cost: 0, sellerShipping: 0, buyerShipping: 0, buyerTax: 0,
+    etsyAdsRate: 0.15, depopBoosted: false, depopOwnShipping: false
+  }).find((item) => item.name === "Etsy");
+  assert.equal(row.breakdown.ads, 100);
+});
