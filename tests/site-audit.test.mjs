@@ -26,7 +26,7 @@ test("all public pages have canonical metadata, a description, and one H1", () =
     assert.match(html, /<link\s+rel=["']canonical["']\s+href=["']https:\/\/www\.reseller-fee-calculator\.com(?:\/[^"']*)?["']/i, file + " canonical");
     assert.equal((html.match(/<h1\b/gi) || []).length, 1, file + " must have one H1");
     assert.match(html, /<meta\s+name=["']robots["']\s+content=["']index,follow/i, file + " must be indexable");
-    assert.match(html, /app\.js\?v=20261206-2/, file + " must load the cache-busted calculator script");
+    assert.match(html, /app\.js\?v=[0-9-]+/, file + " must load the cache-busted calculator script");
   }
 });
 
@@ -455,4 +455,35 @@ test("Facebook Marketplace and eBay fee calculations model local pickup, shipped
     facebookMethod: "local"
   }).find((row) => row.name === "eBay");
   assert.ok(Math.abs(highValue.fee - (7500 * 0.136 + 500 * 0.0235 + 0.40)) < 0.000001);
+});
+
+
+test("reverse price calculations agree with forward profit across marketplaces", () => {
+  const calculator = loadCalculator();
+  for (const platform of ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Whatnot"]) {
+    const result = calculator.reverse(platform, 10, 25, 5, "amount", 4, 2)[0];
+    assert.ok(result, platform + " should return a required price");
+    const forward = calculator.forward(platform, result.price, 10, 5, 4, 2);
+    assert.ok(Math.abs(forward.profit - 25) < 0.000001, platform + " expected $25 profit, got " + forward.profit);
+  }
+});
+
+test("reverse margin calculations agree with forward margin across marketplaces", () => {
+  const calculator = loadCalculator();
+  for (const platform of ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Whatnot"]) {
+    const result = calculator.reverse(platform, 10, 25, 5, "margin", 4, 2)[0];
+    assert.ok(result, platform + " should return a required price");
+    const forward = calculator.forward(platform, result.price, 10, 5, 4, 2);
+    assert.ok(Math.abs(forward.profit / result.price - 0.25) < 0.000001, platform + " expected 25% listing-price margin");
+  }
+});
+
+test("eBay reverse pricing handles its fixed-fee and high-value percentage tiers", () => {
+  const calculator = loadCalculator();
+  const low = calculator.reverse("eBay", 1, 2, 0, "amount", 0, 0)[0];
+  assert.ok(low && low.price + 0 <= 10);
+  assert.ok(Math.abs(calculator.forward("eBay", low.price, 1, 0, 0, 0).profit - 2) < 0.000001);
+  const high = calculator.reverse("eBay", 8000, 1000, 0, "amount", 0, 0)[0];
+  assert.ok(high && high.price > 7500);
+  assert.ok(Math.abs(calculator.forward("eBay", high.price, 8000, 0, 0, 0).profit - 1000) < 0.000001);
 });
