@@ -545,7 +545,7 @@ test("2026 fee-change guide distinguishes confirmed changes from unchanged base 
   assert.match(html, /March 23, 2026/);
   assert.match(html, /October 14, 2026/);
   assert.match(html, /not an extra 3\.25% on every ordinary U\.S\. domestic sale/i);
-  assert.match(html, /did not find a new nationwide U\\.S\\. base-commission change for Poshmark/i);
+  assert.ok(html.toLowerCase().includes("did not find a new nationwide u.s. base-commission change for poshmark"));
   assert.match(html, /Mercari's current U\.S\. seller-fee structure began on January 6, 2025/i);
   assert.match(html, /did not find a confirmed 2026 change to Etsy's standard U\.S\./i);
   for (const url of [
