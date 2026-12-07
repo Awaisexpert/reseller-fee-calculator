@@ -436,7 +436,7 @@ test("Facebook Marketplace and eBay fee calculations model local pickup, shipped
   assert.ok(Math.abs(ebayShipped.fee - (59 * 0.136 + 0.40)) < 0.000001);
 
   const local = calculate({
-    price: 50, cost: 10, sellerShipping: 0, buyerShipping: 5, buyerTax: 4,
+    price: 50, cost: 10, sellerShipping: 5, buyerShipping: 5, buyerTax: 4,
     facebookMethod: "local"
   });
   const facebookLocal = local.find((row) => row.name === "Facebook Marketplace");
