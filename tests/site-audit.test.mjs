@@ -149,7 +149,7 @@ test("homepage includes a six-marketplace comparison tool with accessible result
   assert.ok(html.includes('<h2 id="compare-h">Compare reseller fees, payouts, and profit</h2>'));
   assert.ok(html.includes("data-comparison-form"));
   assert.ok(html.includes("data-comparison-out"));
-  assert.ok(html.includes("comparison.js?v=20261206-1"));
+  assert.ok(html.includes("comparison.js?v=20261207-1"));
   for (const platform of ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Whatnot"]) {
     assert.ok(html.includes(platform), "homepage comparison should identify " + platform);
   }
@@ -488,6 +488,54 @@ test("eBay reverse pricing handles its fixed-fee and high-value percentage tiers
   assert.ok(Math.abs(calculator.forward("eBay", high.price, 8000, 0, 0, 0).profit - 1000) < 0.000001);
 });
 
+
+
+test("shared calculator applies Whatnot category-specific four-week commission tiers", () => {
+  const calculator = loadCalculator();
+  assert.equal(calculator.whatnotRate("fashion", 0), 0.08);
+  assert.equal(calculator.whatnotRate("fashion", 15000), 0.07);
+  assert.equal(calculator.whatnotRate("fashion", 35000), 0.065);
+  assert.equal(calculator.whatnotRate("fashion", 50000), 0.055);
+  assert.equal(calculator.whatnotRate("coins", 500000), 0.035);
+  assert.equal(calculator.whatnotRate("sports", 500000), 0.065);
+
+  const options = { whatnotCategory: "fashion", whatnotVolume: 35000 };
+  const forward = calculator.forward("Whatnot", 100, 20, 5, 4, 8, options);
+  const expectedFee = 100 * 0.065 + (100 + 4 + 8) * 0.029 + 0.30;
+  assert.ok(Math.abs(forward.fee - expectedFee) < 0.000001);
+
+  const reverse = calculator.reverse("Whatnot", 20, 25, 5, "amount", 4, 8, options)[0];
+  const reverseForward = calculator.forward("Whatnot", reverse.price, 20, 5, 4, 8, options);
+  assert.ok(Math.abs(reverseForward.profit - 25) < 0.000001);
+});
+
+test("homepage exposes Whatnot category and four-week sales inputs in every shared calculator", () => {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  assert.ok((html.match(/data-in="whatnot-category"/g) || []).length >= 2);
+  assert.ok((html.match(/data-in="whatnot-volume"/g) || []).length >= 2);
+  assert.ok(html.includes('data-compare-in="whatnot-category"'));
+  assert.ok(html.includes('data-compare-in="whatnot-volume"'));
+  const comparison = readFileSync(join(root, "comparison.js"), "utf8");
+  assert.ok(comparison.includes("whatnotCategory"));
+  assert.ok(comparison.includes("whatnotVolume"));
+});
+
+test("methodology explains the difference between tax liability and marketplace fee bases", () => {
+  const html = readFileSync(join(root, "methodology.html"), "utf8");
+  assert.match(html, /Sales tax as seller income or a seller tax liability/i);
+  assert.match(html, /Whatnot includes it in payment processing/i);
+  assert.match(html, /Whatnot seller fee policy/i);
+});
+
+test("Whatnot calculator page contains original practical guidance and current U.S. tier schedule", () => {
+  const html = readFileSync(join(root, "whatnot-fee-calculator.html"), "utf8");
+  assert.match(html, /Published U\.S\. commission tiers/);
+  assert.match(html, /four-week period/i);
+  assert.match(html, /$15k\+/);
+  assert.match(html, /$500k\+/);
+  assert.match(html, /$50 item/);
+  assert.match(html, /Whatnot’s official seller-fee policy/);
+});
 
 test("llms.txt accurately lists the current site and begins with a valid heading", () => {
   const llms = readFileSync(join(root, "llms.txt"), "utf8");
