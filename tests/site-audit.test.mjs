@@ -68,6 +68,15 @@ test("all internal root-relative links resolve to a repository file", () => {
   }
 });
 
+test("eBay vs Mercari comparison page is included in the sitemap and exposes relevant inputs", () => {
+  const html = readFileSync(join(root, "ebay-vs-mercari.html"), "utf8");
+  const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  assert.ok(html.includes('data-platforms="eBay,Mercari"'));
+  assert.ok(html.includes('data-in="tax"'));
+  assert.ok(html.includes('data-in="instantpay"'));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/ebay-vs-mercari</loc>"));
+});
+
 test("robots.txt points to the canonical sitemap", () => {
   const robots = readFileSync(join(root, "robots.txt"), "utf8");
   assert.match(robots, /Sitemap:\s*https:\/\/www\.reseller-fee-calculator\.com\/sitemap\.xml/i);
