@@ -406,3 +406,53 @@ test("Depop boost fee applies only to item price and seller-arranged shipping", 
   assert.ok(Math.abs(label.breakdown.boost - 6) < 0.000001);
   assert.ok(Math.abs(own.breakdown.boost - 6.6) < 0.000001);
 });
+
+
+test("Facebook Marketplace vs eBay comparison page is indexable, linked, and included in the sitemap", () => {
+  const html = readFileSync(join(root, "facebook-marketplace-vs-ebay.html"), "utf8");
+  const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  assert.ok(html.includes("data-facebook-ebay-calc"));
+  assert.ok(html.includes('data-in="facebook-method"'));
+  assert.ok(html.includes("facebook-ebay.js?v=20261207-1"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/facebook-marketplace-vs-ebay</loc>"));
+  assert.ok(readFileSync(join(root, "ebay-fee-calculator.html"), "utf8").includes("/facebook-marketplace-vs-ebay"));
+  assert.ok(readFileSync(join(root, "compare-reseller-fees.html"), "utf8").includes("/facebook-marketplace-vs-ebay"));
+});
+
+test("Facebook Marketplace and eBay fee calculations model local pickup, shipped checkout, and eBay's standard tiers", () => {
+  const context = { window: {}, document: { querySelector() { return null; } }, Intl, Math, Number };
+  vm.runInNewContext(readFileSync(join(root, "facebook-ebay.js"), "utf8"), context, { filename: "facebook-ebay.js" });
+  const calculate = context.window.FacebookEbayCalculator.calculate;
+
+  const shipped = calculate({
+    price: 50, cost: 10, sellerShipping: 5, buyerShipping: 5, buyerTax: 4,
+    facebookMethod: "shipped"
+  });
+  const facebookShipped = shipped.find((row) => row.name === "Facebook Marketplace");
+  const ebayShipped = shipped.find((row) => row.name === "eBay");
+  assert.ok(Math.abs(facebookShipped.fee - 5.90) < 0.000001);
+  assert.ok(Math.abs(facebookShipped.sellerPayout - 44.10) < 0.000001);
+  assert.ok(Math.abs(facebookShipped.profit - 34.10) < 0.000001);
+  assert.ok(Math.abs(ebayShipped.fee - (59 * 0.136 + 0.40)) < 0.000001);
+
+  const local = calculate({
+    price: 50, cost: 10, sellerShipping: 0, buyerShipping: 5, buyerTax: 4,
+    facebookMethod: "local"
+  });
+  const facebookLocal = local.find((row) => row.name === "Facebook Marketplace");
+  assert.equal(facebookLocal.fee, 0);
+  assert.equal(facebookLocal.sellerPayout, 50);
+  assert.equal(facebookLocal.profit, 40);
+
+  const minimum = calculate({
+    price: 3, cost: 0, sellerShipping: 0, buyerShipping: 0, buyerTax: 0,
+    facebookMethod: "shipped"
+  }).find((row) => row.name === "Facebook Marketplace");
+  assert.equal(minimum.fee, 0.80);
+
+  const highValue = calculate({
+    price: 8000, cost: 0, sellerShipping: 0, buyerShipping: 0, buyerTax: 0,
+    facebookMethod: "local"
+  }).find((row) => row.name === "eBay");
+  assert.ok(Math.abs(highValue.fee - (7500 * 0.136 + 500 * 0.0235 + 0.40)) < 0.000001);
+});
