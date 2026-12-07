@@ -487,3 +487,29 @@ test("eBay reverse pricing handles its fixed-fee and high-value percentage tiers
   assert.ok(high && high.price > 7500);
   assert.ok(Math.abs(calculator.forward("eBay", high.price, 8000, 0, 0, 0).profit - 1000) < 0.000001);
 });
+
+
+test("llms.txt accurately lists the current site and begins with a valid heading", () => {
+  const llms = readFileSync(join(root, "llms.txt"), "utf8");
+  assert.match(llms, /^# Reseller Fee Calculator/m);
+  for (const slug of [
+    "ebay-vs-mercari", "etsy-vs-depop", "whatnot-vs-ebay",
+    "vinted-vs-depop", "facebook-marketplace-vs-ebay",
+    "whatnot-fee-calculator", "vinted-fee-calculator"
+  ]) {
+    assert.ok(llms.includes("https://www.reseller-fee-calculator.com/" + slug), "llms.txt must list " + slug);
+  }
+  assert.match(llms, /sales tax/i);
+  assert.match(llms, /Google Analytics/);
+});
+
+test("marketplace fee guide links to current marketplace calculators and comparison hub", () => {
+  const html = readFileSync(join(root, "marketplace-fee-guide.html"), "utf8");
+  for (const slug of [
+    "vinted-fee-calculator", "whatnot-fee-calculator", "compare-reseller-fees",
+    "ebay-vs-mercari", "etsy-vs-depop", "whatnot-vs-ebay",
+    "vinted-vs-depop", "facebook-marketplace-vs-ebay"
+  ]) {
+    assert.ok(html.includes('href="/' + slug + '"'), "fee guide must link to " + slug);
+  }
+});
