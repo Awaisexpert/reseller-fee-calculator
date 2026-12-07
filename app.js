@@ -18,17 +18,37 @@
     Mercari: { rate: 0.10, fixed: 0 },
     Etsy: { rate: 0.095, fixed: 0.45 },
     Depop: { rate: 0.033, fixed: 0.45 },
-    Whatnot: { rate: 0.109, fixed: 0.30 }
+    Whatnot: { rate: 0.08, fixed: 0.30 }
   };
+  var WHATNOT_TIERS = [0, 15000, 35000, 50000, 100000, 250000, 500000];
+  var WHATNOT_RATES = {
+    sports: [0.08, 0.0775, 0.075, 0.0725, 0.07, 0.0675, 0.065],
+    tcg: [0.08, 0.0775, 0.075, 0.0725, 0.07, 0.0675, 0.065],
+    fashion: [0.08, 0.07, 0.065, 0.055, 0.05, 0.045, 0.045],
+    collectibles: [0.08, 0.0725, 0.065, 0.06, 0.05, 0.05, 0.05],
+    coins: [0.04, 0.039, 0.038, 0.037, 0.036, 0.0355, 0.035],
+    other: [0.08, 0.07, 0.065, 0.055, 0.04, 0.04, 0.04]
+  };
+  function whatnotTier(volume) {
+    var tier = 0;
+    volume = clean(volume);
+    for (var i = 1; i < WHATNOT_TIERS.length; i++) if (volume >= WHATNOT_TIERS[i]) tier = i;
+    return tier;
+  }
+  function whatnotRate(category, volume) {
+    category = WHATNOT_RATES[category] ? category : "fashion";
+    return WHATNOT_RATES[category][whatnotTier(volume)];
+  }
   var ALL = Object.keys(FEES);
   var usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
   var money = function (v) { return usd.format(Number.isFinite(v) ? v : 0); };
   var clean = function (v) { return Math.max(0, Number(v) || 0); };
   var round = function (v) { return Math.round((v + Number.EPSILON) * 100) / 100; };
-  var feeLabel = function (p) { if (p === "eBay") return "13.6% fee + $0.30-$0.40"; if (p === "Whatnot") return "8% commission + 2.9% processing + $0.30"; var f = FEES[p]; return parseFloat((f.rate * 100).toFixed(2)) + "% fee" + (f.fixed ? " + " + money(f.fixed) : ""); };
+  var feeLabel = function (p) { if (p === "eBay") return "13.6% fee + $0.30-$0.40"; if (p === "Whatnot") return "Whatnot commission + 2.9% processing + $0.30"; var f = FEES[p]; return parseFloat((f.rate * 100).toFixed(2)) + "% fee" + (f.fixed ? " + " + money(f.fixed) : ""); };
 
-  function reverse(platform, cost, target, shipping, type, buyerShipping, buyerTax) {
+  function reverse(platform, cost, target, shipping, type, buyerShipping, buyerTax, options) {
     cost = clean(cost); target = clean(target); shipping = clean(shipping); buyerShipping = clean(buyerShipping); buyerTax = clean(buyerTax);
+    options = options || {};
     var expenses = cost + shipping, fee = FEES[platform], out = [];
     var margin = type === "margin" ? Math.min(0.99, target / 100) : 0;
     var desiredProfit = type === "margin" ? 0 : target;
@@ -56,12 +76,13 @@
     }
 
     if (platform === "Whatnot") {
-      var whatnotDenominator = 1 - 0.08 - 0.029 - margin;
+      var commissionRate = whatnotRate(options.whatnotCategory, options.whatnotVolume);
+      var whatnotDenominator = 1 - commissionRate - 0.029 - margin;
       if (whatnotDenominator <= 0) return out;
       var whatnotPrice = (expenses + desiredProfit - buyerShipping + 0.029 * (buyerShipping + buyerTax) + 0.30) / whatnotDenominator;
       if (Number.isFinite(whatnotPrice) && whatnotPrice >= 0) {
-        var whatnotFee = whatnotPrice * 0.08 + (whatnotPrice + buyerShipping + buyerTax) * 0.029 + 0.30;
-        out.push({ price: whatnotPrice, fee: whatnotFee, label: feeLabel(platform) });
+        var whatnotFee = whatnotPrice * commissionRate + (whatnotPrice + buyerShipping + buyerTax) * 0.029 + 0.30;
+        out.push({ price: whatnotPrice, fee: whatnotFee, label: (commissionRate * 100).toFixed(2) + "% commission + 2.9% processing + $0.30" });
       }
       return out;
     }
@@ -141,7 +162,7 @@
     } else if (platform === "Poshmark") {
       fee = price < 15 ? 2.95 : price * 0.20;
     } else if (platform === "Whatnot") {
-      fee = price * 0.08 + (price + buyerShipping + buyerTax) * 0.029 + 0.30;
+      fee = price * whatnotRate(options.whatnotCategory, options.whatnotVolume) + (price + buyerShipping + buyerTax) * 0.029 + 0.30;
     } else {
       fee = feeBase * FEES[platform].rate + FEES[platform].fixed;
     }
@@ -156,7 +177,7 @@
   function renderReverse(root) {
     var out = root.querySelector("[data-out]"), type = read(root, "type") || "amount", target = clean(read(root, "target")), html = "";
     ALL.forEach(function (p) {
-      var branches = reverse(p, read(root, "cost"), target, read(root, "ship"), type, read(root, "buyer"), read(root, "tax"));
+      var branches = reverse(p, read(root, "cost"), target, read(root, "ship"), type, read(root, "buyer"), read(root, "tax"), { whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume") });
       if (!branches.length) { html += card("<h3>" + p + "</h3><p>This target margin is not achievable with the selected assumptions.</p>"); return; }
       branches.forEach(function (b) {
         html += card("<h3>" + p + '</h3><p>Required listing price</p><p class="value">' + money(round(b.price)) + "</p><p>Estimated fee: " + money(round(b.fee)) + "</p><p>" + b.label + "</p><p>" + (type === "margin" ? target + "% target margin" : money(target) + " target profit") + "</p>");
@@ -168,7 +189,7 @@
   function renderForward(root) {
     var out = root.querySelector("[data-out]"), reco = root.querySelector("[data-reco]");
     var list = (root.getAttribute("data-platforms") || ALL.join(",")).split(",");
-    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", mercariInstantPay: readChecked(root, "instantpay") };
+    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", mercariInstantPay: readChecked(root, "instantpay"), whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume") };
     var rows = list.map(function (p) { return forward(p, read(root, "price"), read(root, "cost"), read(root, "ship"), read(root, "buyer"), read(root, "tax"), options); });
     if (rows.length > 1) rows.sort(function (a, b) { return b.profit - a.profit; });
     out.innerHTML = rows.map(function (r, i) {
@@ -219,6 +240,6 @@
     document.body.appendChild(s);
   }
 
-  window.ResellerCalculator = { FEES: FEES, money: money, round: round, reverse: reverse, forward: forward };
+  window.ResellerCalculator = { FEES: FEES, WHATNOT_RATES: WHATNOT_RATES, whatnotTier: whatnotTier, whatnotRate: whatnotRate, money: money, round: round, reverse: reverse, forward: forward };
   document.addEventListener("DOMContentLoaded", function () { initCalcs(); initMenu(); injectSpeedInsights(); });
 })();
