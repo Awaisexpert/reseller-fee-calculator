@@ -275,3 +275,86 @@ test("Etsy Offsite Ads estimate respects the $100 per-order cap", () => {
   }).find((item) => item.name === "Etsy");
   assert.equal(row.breakdown.ads, 100);
 });
+
+
+test("Whatnot vs eBay comparison page is indexable, linked, and included in the sitemap", () => {
+  const html = readFileSync(join(root, "whatnot-vs-ebay.html"), "utf8");
+  const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  assert.ok(html.includes('data-whatnot-ebay-calc'));
+  assert.ok(html.includes('data-in="category"'));
+  assert.ok(html.includes('data-in="volume"'));
+  assert.ok(html.includes('whatnot-ebay.js?v=20261207-1'));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/whatnot-vs-ebay</loc>"));
+  assert.ok(readFileSync(join(root, "whatnot-fee-calculator.html"), "utf8").includes("/whatnot-vs-ebay"));
+  assert.ok(readFileSync(join(root, "ebay-fee-calculator.html"), "utf8").includes("/whatnot-vs-ebay"));
+});
+
+test("Whatnot vs eBay calculator applies Whatnot category tiers and separate processing base", () => {
+  const context = {
+    window: {},
+    document: { querySelector() { return null; } },
+    Intl, Math, Number
+  };
+  vm.runInNewContext(readFileSync(join(root, "whatnot-ebay.js"), "utf8"), context, { filename: "whatnot-ebay.js" });
+  const calculator = context.window.WhatnotEbayCalculator;
+  const rows = calculator.calculate({
+    price: 50, cost: 10, sellerShipping: 5, buyerShipping: 5, buyerTax: 4,
+    category: "fashion", volume: 0
+  });
+  const whatnot = rows.find((row) => row.name === "Whatnot");
+  const ebay = rows.find((row) => row.name === "eBay");
+  assert.equal(whatnot.rate, 0.08);
+  assert.ok(Math.abs(whatnot.commission - 4) < 0.000001);
+  assert.ok(Math.abs(whatnot.processing - 2.011) < 0.000001);
+  assert.ok(Math.abs(whatnot.fee - 6.011) < 0.000001);
+  assert.ok(Math.abs(whatnot.profit - 33.989) < 0.000001);
+  assert.ok(Math.abs(ebay.fee - (59 * 0.136 + 0.40)) < 0.000001);
+  assert.equal(calculator.tierFor(14999), 0);
+  assert.equal(calculator.tierFor(15000), 1);
+  assert.equal(calculator.tierFor(35000), 2);
+  assert.equal(calculator.tierFor(500000), 6);
+  const fashionTier2 = calculator.calculate({
+    price: 100, cost: 0, sellerShipping: 0, buyerShipping: 0, buyerTax: 0,
+    category: "fashion", volume: 35000
+  }).find((row) => row.name === "Whatnot");
+  assert.equal(fashionTier2.rate, 0.065);
+  const coins = calculator.calculate({
+    price: 100, cost: 0, sellerShipping: 0, buyerShipping: 0, buyerTax: 0,
+    category: "coins", volume: 500000
+  }).find((row) => row.name === "Whatnot");
+  assert.equal(coins.rate, 0.035);
+});
+
+test("Whatnot vs eBay calculator applies eBay's high-value fee tier", () => {
+  const context = {
+    window: {},
+    document: { querySelector() { return null; } },
+    Intl, Math, Number
+  };
+  vm.runInNewContext(readFileSync(join(root, "whatnot-ebay.js"), "utf8"), context, { filename: "whatnot-ebay.js" });
+  const ebay = context.window.WhatnotEbayCalculator.calculate({
+    price: 8000, cost: 0, sellerShipping: 0, buyerShipping: 0, buyerTax: 0,
+    category: "fashion", volume: 0
+  }).find((row) => row.name === "eBay");
+  assert.ok(Math.abs(ebay.fee - (7500 * 0.136 + 500 * 0.0235 + 0.40)) < 0.000001);
+});
+
+
+test("standalone Whatnot fee calculator uses category-based four-week tiers", () => {
+  const html = readFileSync(join(root, "whatnot-fee-calculator.html"), "utf8");
+  const source = readFileSync(join(root, "whatnot-fee.js"), "utf8");
+  assert.ok(html.includes('data-whatnot-fee-calc'));
+  assert.ok(html.includes('data-in="category"'));
+  assert.ok(html.includes('data-in="volume"'));
+  assert.ok(html.includes('whatnot-fee.js?v=20261207-1'));
+  assert.doesNotMatch(html, /data-calc="forward"/);
+  const context = { window: {}, document: { querySelector() { return null; } }, Intl, Math, Number };
+  vm.runInNewContext(source, context, { filename: "whatnot-fee.js" });
+  const result = context.window.WhatnotFeeCalculator.calculate({
+    price: 100, cost: 20, sellerShipping: 5, buyerShipping: 4, buyerTax: 8,
+    category: "fashion", volume: 35000
+  });
+  assert.equal(result.rate, 0.065);
+  assert.ok(Math.abs(result.commission - 6.5) < 0.000001);
+  assert.ok(Math.abs(result.processing - (112 * 0.029 + 0.30)) < 0.000001);
+});
