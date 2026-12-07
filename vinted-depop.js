@@ -13,7 +13,7 @@
     var vintedBuyerFee = price * 0.05 + 0.70;
     var rows = [
       { name: "Vinted", fee: 0, sellerPayout: price, buyerFeeEstimate: vintedBuyerFee,
-        buyerTotalEstimate: price + vintedBuyerFee + buyerTax, breakdown: { selling: 0 } },
+        buyerTotalEstimate: price + vintedBuyerFee, breakdown: { selling: 0 } },
       { name: "Depop", fee: depopProcessing + depopBoost, sellerPayout: price + buyerShipping - depopProcessing - depopBoost,
         buyerFeeEstimate: 0, buyerTotalEstimate: price + buyerShipping + buyerTax,
         breakdown: { processing: depopProcessing, boost: depopBoost } }
@@ -46,7 +46,7 @@
     });
     root.querySelector("[data-out]").innerHTML = rows.map(function (row) {
       var details = row.name === "Vinted"
-        ? "<li>Seller selling fee: " + money.format(0) + "</li><li>Buyer Vinted fee estimate (not deducted from seller payout): " + money.format(round(row.buyerFeeEstimate)) + "</li><li>Buyer checkout estimate before shipping: " + money.format(round(row.buyerTotalEstimate)) + "</li>"
+        ? "<li>Seller selling fee: " + money.format(0) + "</li><li>Buyer Vinted fee estimate (not deducted from seller payout): " + money.format(round(row.buyerFeeEstimate)) + "</li><li>Item + estimated Vinted fee (before shipping and tax): " + money.format(round(row.buyerTotalEstimate)) + "</li>"
         : "<li>Payment processing (3.3% + $0.45): " + money.format(round(row.breakdown.processing)) + "</li><li>Boost fee: " + money.format(round(row.breakdown.boost)) + "</li>";
       return '<article class="result-card"><h3>' + row.name + '</h3><p>Estimated seller fees: <strong>' + money.format(round(row.fee)) + '</strong></p><ul>' + details + '</ul><p>Seller payout before item cost and your shipping expense: ' + money.format(round(row.sellerPayout)) + '</p><p>Estimated profit: <strong>' + money.format(round(row.profit)) + '</strong></p><p>Profit margin: ' + row.margin.toFixed(1) + '%</p></article>';
     }).join("");
