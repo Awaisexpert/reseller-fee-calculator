@@ -22,7 +22,7 @@
         method: facebookMethod,
         fee: facebookFee,
         feeBase: facebookFeeBase,
-        sellerPayout: price + (facebookMethod === "shipped" ? buyerShipping : 0) - facebookFee - sellerShipping,
+        sellerPayout: price + (facebookMethod === "shipped" ? buyerShipping : 0) - facebookFee - (facebookMethod === "shipped" ? sellerShipping : 0),
         breakdown: { selling: facebookFee, minimumApplied: facebookMethod === "shipped" && facebookFeeBase * 0.10 < 0.80 }
       },
       {
