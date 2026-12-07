@@ -42,7 +42,7 @@
     var tierName = row.tier === 0 ? "Standard" : "Tier " + row.tier;
     root.querySelector("[data-out]").innerHTML =
       '<article class="result-card result-card--best"><h3>Whatnot estimated fees</h3>' +
-      '<p>Commission rate: <strong>' + (row.rate * 100).toFixed(2) + '%</strong> (' + tierName + ')</p>' +
+      '<p>Estimated commission rate for the next four-week period: <strong>' + (row.rate * 100).toFixed(2) + '%</strong> (' + tierName + ')</p>' +
       '<p>Commission on item price: ' + money.format(row.commission) + '</p>' +
       '<p>Payment processing (2.9% + $0.30): ' + money.format(row.processing) + '</p>' +
       '<p>Total marketplace fees: <strong>' + money.format(row.fee) + '</strong></p>' +
