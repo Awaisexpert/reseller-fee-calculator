@@ -358,3 +358,51 @@ test("standalone Whatnot fee calculator uses category-based four-week tiers", ()
   assert.ok(Math.abs(result.commission - 6.5) < 0.000001);
   assert.ok(Math.abs(result.processing - (112 * 0.029 + 0.30)) < 0.000001);
 });
+
+
+test("Vinted vs Depop comparison page is indexable, linked, and included in the sitemap", () => {
+  const html = readFileSync(join(root, "vinted-vs-depop.html"), "utf8");
+  const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  assert.ok(html.includes("data-vinted-depop-calc"));
+  assert.ok(html.includes('data-in="boost"'));
+  assert.ok(html.includes('data-in="depop-shipping"'));
+  assert.ok(html.includes("vinted-depop.js?v=20261207-1"));
+  assert.ok(html.includes("not for any professional purposes"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/vinted-vs-depop</loc>"));
+  assert.ok(readFileSync(join(root, "vinted-fee-calculator.html"), "utf8").includes("/vinted-vs-depop"));
+  assert.ok(readFileSync(join(root, "depop-fee-calculator.html"), "utf8").includes("/vinted-vs-depop"));
+  assert.ok(readFileSync(join(root, "compare-reseller-fees.html"), "utf8").includes("/vinted-vs-depop"));
+});
+
+test("Vinted vs Depop calculator separates Vinted buyer fee from seller payout", () => {
+  const context = { window: {}, document: { querySelector() { return null; } }, Intl, Math, Number };
+  vm.runInNewContext(readFileSync(join(root, "vinted-depop.js"), "utf8"), context, { filename: "vinted-depop.js" });
+  const rows = context.window.VintedDepopCalculator.calculate({
+    price: 50, cost: 10, sellerShipping: 0, buyerShipping: 5, buyerTax: 3,
+    depopBoosted: false, depopUsesOwnShipping: false
+  });
+  const vinted = rows.find((row) => row.name === "Vinted");
+  const depop = rows.find((row) => row.name === "Depop");
+  assert.equal(vinted.fee, 0);
+  assert.equal(vinted.buyerFeeEstimate, 3.20);
+  assert.equal(vinted.sellerPayout, 50);
+  assert.equal(vinted.profit, 40);
+  assert.ok(Math.abs(depop.fee - (58 * 0.033 + 0.45)) < 0.000001);
+  assert.ok(Math.abs(depop.profit - (55 - (58 * 0.033 + 0.45) - 10)) < 0.000001);
+});
+
+test("Depop boost fee applies only to item price and seller-arranged shipping", () => {
+  const context = { window: {}, document: { querySelector() { return null; } }, Intl, Math, Number };
+  vm.runInNewContext(readFileSync(join(root, "vinted-depop.js"), "utf8"), context, { filename: "vinted-depop.js" });
+  const calculate = context.window.VintedDepopCalculator.calculate;
+  const label = calculate({
+    price: 50, cost: 0, sellerShipping: 0, buyerShipping: 5, buyerTax: 3,
+    depopBoosted: true, depopUsesOwnShipping: false
+  }).find((row) => row.name === "Depop");
+  const own = calculate({
+    price: 50, cost: 0, sellerShipping: 0, buyerShipping: 5, buyerTax: 3,
+    depopBoosted: true, depopUsesOwnShipping: true
+  }).find((row) => row.name === "Depop");
+  assert.ok(Math.abs(label.breakdown.boost - 6) < 0.000001);
+  assert.ok(Math.abs(own.breakdown.boost - 6.6) < 0.000001);
+});
