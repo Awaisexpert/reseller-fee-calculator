@@ -169,6 +169,10 @@
             <label>Seller-paid shipping (USD)<input type="number" inputmode="decimal" min="0" step="0.01" value="5.00" data-compare-in="shipping"></label>
             <label>Buyer-paid shipping (USD)<input type="number" inputmode="decimal" min="0" step="0.01" value="0.00" data-compare-in="buyer-shipping"></label>
             <label>Buyer sales tax (USD)<input type="number" inputmode="decimal" min="0" step="0.01" value="0.00" data-compare-in="tax"></label>
+            <label>Whatnot category
+              <select data-compare-in="whatnot-category"><option value="fashion">Fashion</option><option value="sports">Sports</option><option value="tcg">Trading cards (TCG)</option><option value="collectibles">Other collectibles</option><option value="coins">Coins</option><option value="other">Other categories</option></select>
+            </label>
+            <label>Whatnot completed sales in your current 4-week period (USD)<input type="number" inputmode="decimal" min="0" step="1" value="0" data-compare-in="whatnot-volume"></label>
           </div>
           <p class="fine-print">Estimates use the fee assumptions currently built into each calculator. Optional promotions, refunds, category-specific charges, subscriptions, and other seller-specific costs may change your actual result.</p>
           <div class="comparison-results" data-comparison-out aria-live="polite"></div>
