@@ -537,6 +537,27 @@ test("Whatnot calculator page contains original practical guidance and current U
   assert.match(html, /Whatnot’s official seller-fee policy/);
 });
 
+
+test("2026 fee-change guide distinguishes confirmed changes from unchanged base fees", () => {
+  const html = readFileSync(join(root, "2026-marketplace-fee-changes.html"), "utf8");
+  assert.match(html, /Checked December 7, 2026/);
+  assert.match(html, /September 21, 2026/);
+  assert.match(html, /March 23, 2026/);
+  assert.match(html, /October 14, 2026/);
+  assert.match(html, /not an extra 3\.25% on every ordinary U\.S\. domestic sale/i);
+  assert.ok(html.toLowerCase().includes("did not find a new nationwide u.s. base-commission change for poshmark"));
+  assert.match(html, /Mercari's current U\.S\. seller-fee structure began on January 6, 2025/i);
+  assert.match(html, /did not find a confirmed 2026 change to Etsy's standard U\.S\./i);
+  for (const url of [
+    "https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees",
+    "https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges",
+    "https://www.ebay.com/help/selling/fees-credits-invoices/fee-tables?id=4822",
+    "https://support.poshmark.com/s/article/297755057?language=en_US",
+    "https://www.mercari.com/us/help_center/article/169/",
+    "https://help.etsy.com/hc/en-us/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy"
+  ]) assert.ok(html.includes(url), "guide must link to official source " + url);
+});
+
 test("llms.txt accurately lists the current site and begins with a valid heading", () => {
   const llms = readFileSync(join(root, "llms.txt"), "utf8");
   assert.match(llms, /^# Reseller Fee Calculator/m);
