@@ -668,3 +668,21 @@ test("priority marketplace calculators show dated official fee sources", () => {
   const mercari = readFileSync(join(root, "mercari-fee-calculator.html"), "utf8");
   assert.match(mercari, /Buyer Protection fee is charged to the buyer/i);
 });
+
+
+test("sitemap lastmod matches the December 8 fee and comparison page updates", () => {
+  const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  for (const slug of [
+    "ebay-fee-calculator",
+    "poshmark-fee-calculator",
+    "mercari-fee-calculator",
+    "depop-fee-calculator",
+    "reseller-fee-glossary",
+    "compare-reseller-fees"
+  ]) {
+    assert.ok(
+      sitemap.includes("<loc>https://www.reseller-fee-calculator.com/" + slug + "</loc><lastmod>2026-12-08</lastmod>"),
+      slug + " sitemap lastmod must match its December 8 content update"
+    );
+  }
+});
