@@ -993,3 +993,24 @@ test("every public page Open Graph URL exactly matches its canonical URL", () =>
     assert.equal(ogUrl, canonical, file + " Open Graph URL must match its canonical URL");
   }
 });
+
+
+test("every public page canonical exactly matches its clean public URL", () => {
+  for (const file of publicHtmlFiles) {
+    const html = readFileSync(join(root, file), "utf8");
+    const canonical = (html.match(/<link\\s+rel=["']canonical["']\\s+href=["']([^"']+)/i) || [])[1];
+    const expected = "https://www.reseller-fee-calculator.com/" +
+      (file === "index.html" ? "" : file.replace(/\\.html$/i, ""));
+    assert.equal(canonical, expected, file + " canonical must match its exact clean URL");
+  }
+});
+
+test("sitemap contains exactly the public page URLs and no stale or extra entries", () => {
+  const xml = readFileSync(join(root, "sitemap.xml"), "utf8");
+  const urls = [...xml.matchAll(/<loc>(https:\\/\\/www\\.reseller-fee-calculator\\.com[^<]*)<\\/loc>/g)].map((m) => m[1]);
+  const expected = publicHtmlFiles.map((file) =>
+    "https://www.reseller-fee-calculator.com/" +
+    (file === "index.html" ? "" : file.replace(/\\.html$/i, ""))
+  );
+  assert.deepEqual([...urls].sort(), [...expected].sort(), "sitemap must exactly match public clean page URLs");
+});
