@@ -1024,3 +1024,22 @@ test("sitemap contains exactly the public page URLs and no stale or extra entrie
   );
   assert.deepEqual([...urls].sort(), [...expected].sort(), "sitemap must exactly match public clean page URLs");
 });
+
+test("llms.txt explains calculator scope, estimate limits, and links primary official sources", () => {
+  const llms = readFileSync(join(root, "llms.txt"), "utf8");
+  for (const phrase of [
+    "The main target-profit calculator and its forward mode model six U.S. marketplaces",
+    "Vinted has a separate calculator page",
+    "buyer-side charge is not automatically a seller fee",
+    "2027 tax year",
+    "Freshness and source hierarchy",
+    "https://www.ebay.com/help/selling/fees-credits-invoices/fee-tables?id=4822",
+    "https://www.mercari.com/us/help_center/article/169/",
+    "https://help.etsy.com/hc/en-us/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy",
+    "https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees",
+    "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts",
+    "https://www.irs.gov/businesses/understanding-your-form-1099-k"
+  ]) {
+    assert.ok(llms.includes(phrase), "llms.txt should include: " + phrase);
+  }
+});

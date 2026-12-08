@@ -55,3 +55,36 @@ The site uses Google Analytics for website usage measurement. Calculator calcula
 ## Notes
 
 These tools provide planning estimates, not guarantees or tax, legal, or financial advice. Marketplace rates and eligibility can change. Verify current terms with the marketplace before listing.
+
+## Scope and interpretation
+
+- The main target-profit calculator and its forward mode model six U.S. marketplaces: eBay, Poshmark, Mercari, Etsy, Depop, and Whatnot.
+- Vinted has a separate calculator page. Facebook Marketplace and several additional marketplaces are covered in comparison or guide pages; their appearance in a comparison does not mean they are selectable in the main calculator.
+- Calculator outputs are estimates based on the inputs and the assumptions stated on the relevant page. They are not live quotes from a marketplace account and do not include every optional fee, refund, tax, shipping adjustment, or seller-specific exception.
+- A buyer-side charge is not automatically a seller fee. In particular, keep Mercari Buyer Protection and Vinted Buyer Protection separate from seller proceeds.
+- The reseller tax guide is general U.S. information for the 2027 tax year. It is not individualized tax advice; state rules and personal circumstances can change the result.
+
+## Primary official references
+
+Use the linked marketplace policy—not a third-party summary—as the final authority for a seller's account, category, location, and transaction.
+
+- eBay U.S. selling fees: https://www.ebay.com/help/selling/fees-credits-invoices/fee-tables?id=4822
+- Poshmark seller fee policy: https://support.poshmark.com/s/article/297755057?language=en_US
+- Mercari U.S. fees: https://www.mercari.com/us/help_center/article/169/
+- Etsy fees and taxes: https://help.etsy.com/hc/en-us/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy
+- Etsy payment processing by country: https://help.etsy.com/hc/en-us/articles/115015628847-What-are-Payment-Processing-Fees-for-Selling-on-Etsy
+- Depop seller fees: https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges
+- Depop Boosted Listings policy: https://depophelp.zendesk.com/hc/en-gb/articles/9253129255569-Boosted-Listings-Policy
+- Whatnot seller fees: https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees
+- Vinted U.S. price list: https://www.vinted.com/pricelist
+- Facebook Marketplace selling fees: https://www.facebook.com/help/329122794534612
+- IRS 2027 tax-year inflation adjustments: https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts
+- IRS self-employed individuals tax center: https://www.irs.gov/businesses/small-businesses-self-employed/self-employed-individuals-tax-center
+- IRS Form 1099-K guidance: https://www.irs.gov/businesses/understanding-your-form-1099-k
+
+## Freshness and source hierarchy
+
+- Use the fee-check date shown on an individual guide or comparison page to understand when its stated assumptions were reviewed.
+- The methodology page explains included costs, exclusions, fee bases, and how the estimates are assembled.
+- For current rates, eligibility, account-specific charges, or a later policy change, open the marketplace's official policy page and the fee breakdown in the seller's own account.
+- Do not treat this file's summaries as a replacement for the linked source documents. A later marketplace policy update takes precedence over a summary here.
