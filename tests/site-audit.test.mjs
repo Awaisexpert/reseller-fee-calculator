@@ -386,7 +386,7 @@ test("Vinted vs Depop comparison page is indexable, linked, and included in the 
   assert.ok(html.includes('data-in="boost"'));
   assert.ok(html.includes('data-in="depop-shipping"'));
   assert.ok(html.includes("vinted-depop.js?v=20261207-1"));
-  assert.ok(html.includes("not for professional purposes"));
+  assert.ok(html.includes("cannot be used for professional selling"));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/vinted-vs-depop</loc>"));
   assert.ok(readFileSync(join(root, "vinted-fee-calculator.html"), "utf8").includes("/vinted-vs-depop"));
   assert.ok(readFileSync(join(root, "depop-fee-calculator.html"), "utf8").includes("/vinted-vs-depop"));
