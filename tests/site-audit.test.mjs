@@ -223,6 +223,13 @@ test("Etsy vs Depop comparison page is indexable, linked, and included in the si
   assert.ok(html.includes('data-in="depop-shipping"'));
   assert.ok(html.includes('etsy-depop.js?v=20261207-1'));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/etsy-vs-depop</loc>"));
+  assert.match(html, /Example: the fees on the same \$50 item/i);
+  assert.match(html, /\$5\.80/);
+  assert.match(html, /\$2\.40/);
+  assert.match(html, /\$6\.60 when you arrange shipping yourself/i);
+  assert.match(html, /For U\.S\. sellers, the transaction fee does not apply to sales tax/i);
+  assert.ok(html.includes("https://help.etsy.com/hc/en-us/articles/115015628847-What-are-Payment-Processing-Fees-for-Selling-on-Etsy"));
+  assert.ok(html.includes("https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges"));
 });
 
 test("Etsy vs Depop calculator includes fixed, percentage, tax, and optional ad fees", () => {
