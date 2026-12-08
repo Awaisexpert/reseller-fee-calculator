@@ -608,3 +608,42 @@ test("2027 reseller tax guide uses current official IRS figures and separates se
   ]) assert.ok(html.includes(url), "tax guide must link to official source " + url);
   assert.match(sitemap, /<loc>https:\/\/www\.reseller-fee-calculator\.com\/reseller-tax-guide<\/loc><lastmod>2026-12-07<\/lastmod>/);
 });
+
+
+test("reseller fee glossary distinguishes seller fees, buyer fees, and platform-specific fee bases", () => {
+  const html = readFileSync(join(root, "reseller-fee-glossary.html"), "utf8");
+  assert.match(html, /Vinted fee/i);
+  assert.match(html, /Mercari charges a 3\.6% Buyer Protection fee/i);
+  assert.match(html, /Poshmark's current seller fee policy does not list a separate buyer protection fee/i);
+  assert.match(html, /seller-arranged shipping/i);
+  assert.match(html, /Depop shipping label is excluded/i);
+  assert.match(html, /buyer sales tax collected and remitted by a marketplace/i);
+  assert.match(html, /dateModified":"2026-12-08"/);
+  for (const url of [
+    "https://www.ebay.com/help/selling/fees-credits-invoices/fee-tables?id=4822",
+    "https://www.mercari.com/us/help_center/article/169/",
+    "https://support.poshmark.com/s/article/297755057?language=en_US",
+    "https://help.etsy.com/hc/en-us/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy",
+    "https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges",
+    "https://www.vinted.com/pricelist",
+    "https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees"
+  ]) assert.ok(html.includes(url), "glossary must link to official source " + url);
+});
+
+test("reseller fee comparison explains shipping fee bases by fee type and links official policies", () => {
+  const html = readFileSync(join(root, "compare-reseller-fees.html"), "utf8");
+  assert.match(html, /eight resale marketplaces/i);
+  assert.match(html, /Does the seller fee include buyer-paid shipping/i);
+  assert.match(html, /Commission: no; processing: yes/i);
+  assert.match(html, /Boosting: only seller-arranged shipping without a Depop label/i);
+  assert.match(html, /Checked December 8, 2026/i);
+  for (const url of [
+    "https://www.ebay.com/help/selling/fees-credits-invoices/fee-tables?id=4822",
+    "https://www.mercari.com/us/help_center/article/169/",
+    "https://support.poshmark.com/s/article/297755057?language=en_US",
+    "https://help.etsy.com/hc/en-us/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy",
+    "https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges",
+    "https://www.vinted.com/pricelist",
+    "https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees"
+  ]) assert.ok(html.includes(url), "comparison must link to official source " + url);
+});
