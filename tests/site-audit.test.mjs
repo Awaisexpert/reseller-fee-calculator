@@ -301,6 +301,11 @@ test("Whatnot vs eBay comparison page is indexable, linked, and included in the 
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/whatnot-vs-ebay</loc>"));
   assert.ok(readFileSync(join(root, "whatnot-fee-calculator.html"), "utf8").includes("/whatnot-vs-ebay"));
   assert.ok(readFileSync(join(root, "ebay-fee-calculator.html"), "utf8").includes("/whatnot-vs-ebay"));
+  assert.match(html, /Worked example: the same \$50 item/i);
+  assert.match(html, /\$6\.01/);
+  assert.match(html, /\$8\.42/);
+  assert.match(html, /Fee assumptions checked December 8, 2026/i);
+  assert.ok(html.includes("https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees"));
 });
 
 test("Whatnot vs eBay calculator applies Whatnot category tiers and separate processing base", () => {
@@ -386,6 +391,13 @@ test("Vinted vs Depop comparison page is indexable, linked, and included in the 
   assert.ok(readFileSync(join(root, "vinted-fee-calculator.html"), "utf8").includes("/vinted-vs-depop"));
   assert.ok(readFileSync(join(root, "depop-fee-calculator.html"), "utf8").includes("/vinted-vs-depop"));
   assert.ok(readFileSync(join(root, "compare-reseller-fees.html"), "utf8").includes("/vinted-vs-depop"));
+  assert.match(html, /Worked example: a \$50 personal secondhand item/i);
+  assert.match(html, /\$2\.26/);
+  assert.match(html, /Vinted Pro is not currently available in the U\.S\./i);
+  assert.match(html, /cannot be used for professional selling/i);
+  assert.ok(html.includes("https://www.vinted.com/help/1120-commerciele-verkoop"));
+  assert.ok(html.includes("https://www.vinted.com/pricelist"));
+  assert.ok(html.includes("https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges"));
 });
 
 test("Vinted vs Depop calculator separates Vinted buyer fee from seller payout", () => {
@@ -431,6 +443,11 @@ test("Facebook Marketplace vs eBay comparison page is indexable, linked, and inc
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/facebook-marketplace-vs-ebay</loc>"));
   assert.ok(readFileSync(join(root, "ebay-fee-calculator.html"), "utf8").includes("/facebook-marketplace-vs-ebay"));
   assert.ok(readFileSync(join(root, "compare-reseller-fees.html"), "utf8").includes("/facebook-marketplace-vs-ebay"));
+  assert.match(html, /Worked example: a \$50 item on both platforms/i);
+  assert.match(html, /\$5\.90/);
+  assert.match(html, /\$8\.42/);
+  assert.match(html, /eligible U\.S\. shipped order/i);
+  assert.ok(html.includes("https://www.facebook.com/help/329122794534612"));
 });
 
 test("Facebook Marketplace and eBay fee calculations model local pickup, shipped checkout, and eBay's standard tiers", () => {
