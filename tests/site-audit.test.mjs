@@ -963,3 +963,22 @@ test("updated comparison page lastmod dates match the content review", () => {
     assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/" + slug + "</loc><lastmod>2026-12-08</lastmod>"));
   }
 });
+
+
+test("marketplace calculator pages include relevant contextual links to comparison and pricing resources", () => {
+  const expectations = {
+    "ebay-fee-calculator.html": ["/reseller-profit-calculator", "/compare-reseller-fees"],
+    "poshmark-fee-calculator.html": ["/poshmark-vs-ebay", "/reverse-price-calculator"],
+    "mercari-fee-calculator.html": ["/mercari-vs-poshmark"],
+    "etsy-fee-calculator.html": ["/etsy-vs-depop", "/marketplace-fee-guide"],
+    "depop-fee-calculator.html": ["/depop-vs-poshmark"],
+    "vinted-fee-calculator.html": ["/vinted-vs-depop"],
+    "whatnot-fee-calculator.html": ["/whatnot-vs-ebay"]
+  };
+  for (const [file, destinations] of Object.entries(expectations)) {
+    const html = readFileSync(join(root, file), "utf8");
+    for (const destination of destinations) {
+      assert.ok(html.includes('href="' + destination + '"'), file + " should include contextual link to " + destination);
+    }
+  }
+});
