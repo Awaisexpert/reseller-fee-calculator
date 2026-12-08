@@ -686,3 +686,28 @@ test("sitemap lastmod matches the December 8 fee and comparison page updates", (
     );
   }
 });
+
+
+test("Depop vs Poshmark comparison matches its two-platform calculator and explains distinct fee structures", () => {
+  const html = readFileSync(join(root, "depop-vs-poshmark.html"), "utf8");
+  assert.ok(html.includes('data-platforms="Depop,Poshmark"'));
+  assert.ok(html.includes('data-in="tax"'));
+  assert.match(html, /3\.3% \+ \$0\.45 payment processing/i);
+  assert.match(html, /eligible Boosted Listings can add a 12% fee/i);
+  assert.match(html, /\$2\.95 on sales under \$15 and 20% at \$15/i);
+  assert.match(html, /Depop processing includes buyer-paid shipping/i);
+  assert.doesNotMatch(html, /Compare all five marketplaces/i);
+});
+
+test("Poshmark vs eBay comparison includes buyer sales tax in the eBay fee estimate and disclosures", () => {
+  const html = readFileSync(join(root, "poshmark-vs-ebay.html"), "utf8");
+  assert.ok(html.includes('data-platforms="Poshmark,eBay"'));
+  assert.ok(html.includes('data-in="tax"'));
+  assert.match(html, /buyer sales tax entered above/i);
+  assert.doesNotMatch(html, /which this calculator does not include/i);
+  const calculator = loadCalculator();
+  const result = calculator.forward("eBay", 50, 10, 5, 5, 5);
+  assert.ok(Math.abs(result.fee - (65 * 0.136 + 0.40)) < 0.000001);
+  const poshmark = calculator.forward("Poshmark", 50, 10, 5, 5, 5);
+  assert.equal(poshmark.fee, 10);
+});
