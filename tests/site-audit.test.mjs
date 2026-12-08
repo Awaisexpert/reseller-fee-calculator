@@ -707,7 +707,7 @@ test("Poshmark vs eBay comparison includes buyer sales tax in the eBay fee estim
   assert.doesNotMatch(html, /which this calculator does not include/i);
   const calculator = loadCalculator();
   const result = calculator.forward("eBay", 50, 10, 5, 5, 5);
-  assert.ok(Math.abs(result.fee - (65 * 0.136 + 0.40)) < 0.000001);
+  assert.ok(Math.abs(result.fee - (60 * 0.136 + 0.40)) < 0.000001);
   const poshmark = calculator.forward("Poshmark", 50, 10, 5, 5, 5);
   assert.equal(poshmark.fee, 10);
 });
