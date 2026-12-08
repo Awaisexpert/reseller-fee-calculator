@@ -995,16 +995,6 @@ test("every public page Open Graph URL exactly matches its canonical URL", () =>
 });
 
 
-test("every public page Open Graph URL exactly matches its canonical URL", () => {
-  for (const file of publicHtmlFiles) {
-    const html = readFileSync(join(root, file), "utf8");
-    const canonical = (html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)/i) || [])[1];
-    const ogUrl = (html.match(/<meta\s+property=["']og:url["']\s+content=["']([^"']+)/i) || [])[1];
-    assert.ok(canonical, file + " must declare a canonical URL");
-    assert.equal(ogUrl, canonical, file + " Open Graph URL must match its canonical URL");
-  }
-});
-
 test("every public page canonical exactly matches its clean public URL", () => {
   for (const file of publicHtmlFiles) {
     const html = readFileSync(join(root, file), "utf8");
