@@ -595,7 +595,7 @@ test("2027 reseller tax guide uses current official IRS figures and separates se
   assert.match(html, /\$20,000/);
   assert.match(html, /more than 200 transactions/);
   assert.match(html, /does not decide whether money is taxable/i);
-  assert.match(html, /buyer sales tax is not the same as your income tax/i);
+  assert.match(html, /sales tax a buyer pays at checkout is not the same as your income tax/i);
   for (const url of [
     "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts",
     "https://www.irs.gov/businesses/small-businesses-self-employed/self-employed-individuals-tax-center",
