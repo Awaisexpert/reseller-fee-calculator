@@ -818,3 +818,39 @@ test("2027 tax guide includes the confirmed Social Security taxable maximum", ()
   assert.match(html, /\$192,300/);
   assert.ok(html.includes("https://www.ssa.gov/oact/COLA/cbb.html"));
 });
+
+
+test("Etsy forward and reverse calculations use separate transaction and processing fee bases", () => {
+  const calculator = loadCalculator();
+  const forward = calculator.forward("Etsy", 30, 10, 5, 5, 2.80);
+  const expected = (35 * 0.065) + (37.80 * 0.03) + 0.45;
+  assert.ok(Math.abs(forward.fee - expected) < 0.000001, "Etsy processing must include buyer tax while transaction fee does not");
+  const reverse = calculator.reverse("Etsy", 10, 25, 5, "amount", 5, 2.80)[0];
+  const check = calculator.forward("Etsy", reverse.price, 10, 5, 5, 2.80);
+  assert.ok(Math.abs(check.profit - 25) < 0.000001, "Etsy reverse price should reproduce the target profit");
+});
+
+test("Etsy fee calculator asks for buyer sales tax and explains its processing fee base", () => {
+  const html = readFileSync(join(root, "etsy-fee-calculator.html"), "utf8");
+  assert.ok(html.includes('data-in="tax"'));
+  assert.match(html, /processing.*applicable sales tax/i);
+  assert.match(html, /Fee details reviewed December 8, 2026|fee details reviewed December 8, 2026/i);
+  assert.ok(html.includes("https://help.etsy.com/hc/en-us/articles/115015628847-What-are-Payment-Processing-Fees-for-Selling-on-Etsy"));
+});
+
+test("Vinted U.S. calculator clearly limits the no-seller-fee estimate to personal-use accounts", () => {
+  const html = readFileSync(join(root, "vinted-fee-calculator.html"), "utf8");
+  assert.match(html, /personal-use accounts/i);
+  assert.match(html, /professional purposes/i);
+  assert.match(html, /Vinted Pro is not currently available in the U\.S\./i);
+  assert.match(html, /varies by item and order/i);
+  assert.ok(html.includes("https://www.vinted.com/help/1120-commercial-selling"));
+  assert.ok(html.includes("https://www.vinted.com/pricelist"));
+});
+
+test("Whatnot calculator discloses state-specific taxes on platform fees", () => {
+  const html = readFileSync(join(root, "whatnot-fee-calculator.html"), "utf8");
+  assert.match(html, /Some U\.S\. states require Whatnot to collect tax on commission or processing fees/i);
+  assert.ok(html.includes("https://help.whatnot.com/hc/en-us/articles/32083195713421-Taxes-on-Whatnot-commissions-and-fees"));
+  assert.match(html, /reviewed December 8, 2026/i);
+});
