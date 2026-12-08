@@ -637,7 +637,8 @@ test("reseller fee comparison explains shipping fee bases by fee type and links 
   assert.match(html, /Commission: no; processing: yes/i);
   assert.match(html, /Boosting: only seller-arranged shipping without a Depop label/i);
   assert.match(html, /Checked December 8, 2026/i);
-  assert.match(html, /\$2\.95 under \$15; 20% at \$15\+/i);\n  assert.ok(html.includes("https://www.facebook.com/legal/merchant_policies"));
+  assert.match(html, /\$2\.95 under \$15; 20% at \$15\+/i);
+  assert.ok(html.includes("https://www.facebook.com/legal/merchant_policies"));
   assert.match(html, /What the headline fee does not tell you/i);
   assert.match(html, /Worked example: a \$50 item/i);
   assert.match(html, /10% of the \$50 item and \$5 buyer-paid shipping/i);
