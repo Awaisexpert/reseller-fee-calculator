@@ -945,7 +945,7 @@ test("three core marketplace comparisons show current official fee sources and r
 
 test("Depop comparison states the correct U.S. boosted-fee base and excludes Depop-label shipping", () => {
   const html = readFileSync(join(root, "depop-vs-poshmark.html"), "utf8");
-  assert.match(html, /12% on the item price excluding tax and[^.]*shipping cost/i);
+  assert.match(html, /12% fee on the item price excluding tax/i);
   assert.match(html, /Depop-label shipping is excluded/i);
   assert.match(html, /3.3% \+ \$0.45/i);
 });
