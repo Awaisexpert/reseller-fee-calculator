@@ -369,7 +369,7 @@ test("standalone Whatnot fee calculator uses category-based four-week tiers", ()
   assert.ok(html.includes('data-whatnot-fee-calc'));
   assert.ok(html.includes('data-in="category"'));
   assert.ok(html.includes('data-in="volume"'));
-  assert.ok(html.includes('whatnot-fee.js?v=20261207-2'));
+  assert.ok(html.includes('whatnot-fee.js?v=20261208-1'));
   assert.doesNotMatch(html, /data-calc="forward"/);
   const context = { window: {}, document: { querySelector() { return null; } }, Intl, Math, Number };
   vm.runInNewContext(source, context, { filename: "whatnot-fee.js" });
