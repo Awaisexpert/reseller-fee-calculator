@@ -790,3 +790,31 @@ test("About page accurately distinguishes the six calculators from additional co
   assert.match(html, /check marketplace policies when we review or update/i);
   assert.match(html, /dateModified":"2026-12-08"/);
 });
+
+
+test("resale pricing guide uses current platform-specific fee bases and avoids universal margin claims", () => {
+  const html = readFileSync(join(root, "how-to-price-for-resale.html"), "utf8");
+  assert.match(html, /fee assumptions reviewed December 8, 2026/i);
+  assert.match(html, /13\.6% on the total sale amount/i);
+  assert.match(html, /10% seller fee on item price plus buyer-paid shipping/i);
+  assert.match(html, /There is no reliable margin target/i);
+  assert.match(html, /https:\/\/www\.ebay\.com\/sellercenter\/selling\/start-selling-on-ebay\/seller-fees/);
+});
+
+test("marketplace fee guide compares fee bases and links official platform policies", () => {
+  const html = readFileSync(join(root, "marketplace-fee-guide.html"), "utf8");
+  assert.match(html, /U\.S\. marketplace seller fees at a glance/i);
+  for (const platform of ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Whatnot", "Vinted", "Facebook Marketplace"]) {
+    assert.ok(html.includes(platform), "fee guide should include " + platform);
+  }
+  assert.match(html, /buyer-paid shipping and sales tax/i);
+  assert.ok(html.includes("https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees"));
+  assert.equal((html.match(/"@type":"Article"/g) || []).length, 1, "fee guide should have one Article entity");
+});
+
+test("2027 tax guide includes the confirmed Social Security taxable maximum", () => {
+  const html = readFileSync(join(root, "reseller-tax-guide.html"), "utf8");
+  assert.match(html, /dateModified":"2026-12-08"/);
+  assert.match(html, /\$192,300/);
+  assert.ok(html.includes("https://www.ssa.gov/oact/COLA/cbb.html"));
+});
