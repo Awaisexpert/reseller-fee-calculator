@@ -893,3 +893,39 @@ test("reverse price estimates reproduce target dollar profit for all six core ma
     assert.ok(Math.abs(forward.profit - 25) < 0.00001, platform + " reverse/forward profit mismatch: " + forward.profit);
   }
 });
+
+
+test("eBay, Depop, and Mercari worked examples match the calculator engine", () => {
+  const calculator = loadCalculator();
+  const ebay = calculator.forward("eBay", 50, 10, 5, 5, 4);
+  assert.ok(Math.abs(ebay.fee - 8.424) < 0.000001);
+  assert.ok(Math.abs(ebay.profit - 31.576) < 0.000001);
+  const depop = calculator.forward("Depop", 50, 10, 5, 5, 4);
+  assert.ok(Math.abs(depop.fee - 2.397) < 0.000001);
+  assert.ok(Math.abs(depop.profit - 37.603) < 0.000001);
+  const depopLabelBoost = calculator.forward("Depop", 50, 10, 5, 5, 4, { depopBoosted: true, depopUsesOwnShipping: false });
+  const depopOwnBoost = calculator.forward("Depop", 50, 10, 5, 5, 4, { depopBoosted: true, depopUsesOwnShipping: true });
+  assert.ok(Math.abs(depopLabelBoost.fee - 8.397) < 0.000001);
+  assert.ok(Math.abs(depopOwnBoost.fee - 8.997) < 0.000001);
+  const mercari = calculator.forward("Mercari", 50, 10, 5, 5, 4);
+  assert.ok(Math.abs(mercari.fee - 5.5) < 0.000001);
+  assert.ok(Math.abs(mercari.profit - 34.5) < 0.000001);
+  const instantPay = calculator.forward("Mercari", 50, 10, 5, 5, 4, { mercariInstantPay: true });
+  assert.ok(Math.abs(instantPay.profit - 31.5) < 0.000001);
+});
+
+test("eBay, Depop, and Mercari calculator pages show transparent worked examples", () => {
+  const ebay = readFileSync(join(root, "ebay-fee-calculator.html"), "utf8");
+  const depop = readFileSync(join(root, "depop-fee-calculator.html"), "utf8");
+  const mercari = readFileSync(join(root, "mercari-fee-calculator.html"), "utf8");
+  assert.match(ebay, /Worked example: a \$50 eBay sale/i);
+  assert.match(ebay, /\$8\.42/);
+  assert.match(ebay, /\$31\.58/);
+  assert.match(depop, /Worked example: a \$50 Depop sale/i);
+  assert.match(depop, /\$2\.40/);
+  assert.match(depop, /\$6\.60/);
+  assert.match(mercari, /Worked example: a \$50 Mercari sale/i);
+  assert.match(mercari, /\$5\.50/);
+  assert.match(mercari, /\$34\.50/);
+  assert.match(mercari, /Buyer Protection fee is charged to the buyer/i);
+});
