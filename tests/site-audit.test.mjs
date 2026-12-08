@@ -807,7 +807,7 @@ test("marketplace fee guide compares fee bases and links official platform polic
   for (const platform of ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Whatnot", "Vinted", "Facebook Marketplace"]) {
     assert.ok(html.includes(platform), "fee guide should include " + platform);
   }
-  assert.match(html, /buyer-paid shipping and sales tax/i);
+  assert.match(html, /buyer-paid shipping, sales tax/i);
   assert.ok(html.includes("https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees"));
   assert.equal((html.match(/"@type":"Article"/g) || []).length, 1, "fee guide should have one Article entity");
 });
