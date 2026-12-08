@@ -1068,6 +1068,6 @@ test("touch devices do not trigger decorative button hover movement", () => {
 test("all public pages use the current cache-busted shared stylesheet URL", () => {
   for (const file of publicHtmlFiles) {
     const html = readFileSync(join(root, file), "utf8");
-    assert.match(html, /styles\\.css\\?v=20261208-1/, file + " must reference the current stylesheet version");
+    assert.match(html, /styles\.css\?v=20261208-1/, file + " must reference the current stylesheet version");
   }
 });
