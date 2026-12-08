@@ -75,6 +75,13 @@ test("eBay vs Mercari comparison page is included in the sitemap and exposes rel
   assert.ok(html.includes('data-in="tax"'));
   assert.ok(html.includes('data-in="instantpay"'));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/ebay-vs-mercari</loc>"));
+  assert.match(html, /Compare the fee base, not just the percentage/i);
+  assert.match(html, /Example: the same \$50 item on both platforms/i);
+  assert.match(html, /\$8\.42/);
+  assert.match(html, /\$5\.50/);
+  assert.match(html, /\$1\.98 paid by buyer, not deducted from seller proceeds/i);
+  assert.ok(html.includes("https://www.ebay.com/sellercenter/selling/start-selling-on-ebay/seller-fees"));
+  assert.ok(html.includes("https://www.mercari.com/us/help_center/article/169/"));
 });
 
 test("robots.txt points to the canonical sitemap", () => {
