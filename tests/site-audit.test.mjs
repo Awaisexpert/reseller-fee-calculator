@@ -854,3 +854,42 @@ test("Whatnot calculator discloses state-specific taxes on platform fees", () =>
   assert.ok(html.includes("https://help.whatnot.com/hc/en-us/articles/32083195713421-Taxes-on-Whatnot-commissions-and-fees"));
   assert.match(html, /reviewed December 8, 2026/i);
 });
+
+
+test("reseller profit calculator compares all six core marketplaces and accepts buyer tax and Whatnot tier inputs", () => {
+  const html = readFileSync(join(root, "reseller-profit-calculator.html"), "utf8");
+  assert.ok(html.includes('data-platforms="eBay,Poshmark,Mercari,Etsy,Depop,Whatnot"'));
+  assert.ok(html.includes('data-in="tax"'));
+  assert.ok(html.includes('data-in="whatnot-category"'));
+  assert.ok(html.includes('data-in="whatnot-volume"'));
+  assert.match(html, /Etsy includes it in payment processing/i);
+  assert.match(html, /income taxes/i);
+});
+
+test("reverse price calculator explains marketplace-specific fee bases and links official policies", () => {
+  const html = readFileSync(join(root, "reverse-price-calculator.html"), "utf8");
+  assert.match(html, /no single fee base for every marketplace/i);
+  assert.match(html, /3% \+ \$0\.25 processing on item price, shipping, and applicable buyer sales tax/i);
+  assert.match(html, /Vinted is not included in this business-pricing comparison/i);
+  assert.ok(html.includes("https://help.etsy.com/hc/en-us/articles/115015628847-What-are-Payment-Processing-Fees-for-Selling-on-Etsy"));
+});
+
+test("homepage fee-base note includes Etsy payment processing sales tax", () => {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  assert.match(html, /Etsy payment processing, and Whatnot payment processing/i);
+  assert.match(html, /income taxes/i);
+});
+
+test("reverse price estimates reproduce target dollar profit for all six core marketplaces", () => {
+  const calculator = loadCalculator();
+  for (const platform of ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Whatnot"]) {
+    const branches = calculator.reverse(platform, 10, 25, 5, "amount", 4, 2.80, {
+      whatnotCategory: "fashion", whatnotVolume: 0
+    });
+    assert.ok(branches.length, platform + " should return a valid target price");
+    const forward = calculator.forward(platform, branches[0].price, 10, 5, 4, 2.80, {
+      whatnotCategory: "fashion", whatnotVolume: 0
+    });
+    assert.ok(Math.abs(forward.profit - 25) < 0.00001, platform + " reverse/forward profit mismatch: " + forward.profit);
+  }
+});
