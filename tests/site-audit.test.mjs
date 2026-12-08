@@ -1043,3 +1043,23 @@ test("llms.txt explains calculator scope, estimate limits, and links primary off
     assert.ok(llms.includes(phrase), "llms.txt should include: " + phrase);
   }
 });
+
+
+test("shared navigation links meet a 44px touch target and retain visible keyboard focus", () => {
+  const css = readFileSync(join(root, "styles.css"), "utf8");
+  assert.match(css, /\.nav-links a\s*\{[^}]*display\s*:\s*inline-flex/i);
+  assert.match(css, /\.nav-links a\s*\{[^}]*min-height\s*:\s*44px/i);
+  assert.match(css, /:focus-visible\s*\{[^}]*outline\s*:/i);
+});
+
+test("reduced-motion preferences suppress transitions and animations", () => {
+  const css = readFileSync(join(root, "styles.css"), "utf8");
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/i);
+  assert.match(css, /animation-duration:\s*0\.01ms\s*!important/i);
+  assert.match(css, /transition-duration:\s*0\.01ms\s*!important/i);
+});
+
+test("touch devices do not trigger decorative button hover movement", () => {
+  const css = readFileSync(join(root, "styles.css"), "utf8");
+  assert.match(css, /@media\s*\(hover:\s*none\)[\s\S]*?\.button:hover\s*\{\s*transform:\s*none;/i);
+});
