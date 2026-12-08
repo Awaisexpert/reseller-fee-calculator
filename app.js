@@ -127,9 +127,13 @@
     }
 
     if (platform === "Etsy") {
-      var etsyPrice = solveLinear(fee.rate, fee.fixed, buyerShipping, 0);
+      // Etsy transaction fees apply to item + buyer-paid shipping; processing
+      // also includes applicable buyer sales tax. Fixed fees include listing + processing.
+      var etsyPrice = solveLinear(fee.rate, fee.fixed, buyerShipping, buyerTax * 0.03);
       if (etsyPrice !== null) {
-        out.push({ price: etsyPrice, fee: (etsyPrice + buyerShipping) * fee.rate + fee.fixed, label: feeLabel(platform) });
+        var etsyOrder = etsyPrice + buyerShipping;
+        var etsyFee = etsyOrder * 0.065 + (etsyOrder + buyerTax) * 0.03 + fee.fixed;
+        out.push({ price: etsyPrice, fee: etsyFee, label: "6.5% transaction + 3% processing (including applicable sales tax) + $0.45 fixed" });
       }
       return out;
     }
@@ -163,6 +167,8 @@
       fee = price < 15 ? 2.95 : price * 0.20;
     } else if (platform === "Whatnot") {
       fee = price * whatnotRate(options.whatnotCategory, options.whatnotVolume) + (price + buyerShipping + buyerTax) * 0.029 + 0.30;
+    } else if (platform === "Etsy") {
+      fee = (price + buyerShipping) * 0.065 + (price + buyerShipping + buyerTax) * 0.03 + FEES.Etsy.fixed;
     } else {
       fee = feeBase * FEES[platform].rate + FEES[platform].fixed;
     }
