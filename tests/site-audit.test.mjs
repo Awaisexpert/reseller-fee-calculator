@@ -927,3 +927,39 @@ test("desktop calculator layout uses readable three-column grids and homepage ha
   }
   assert.doesNotMatch(css, /id="openSideMenu"|class="side-menu-btn"|id="sideMenu"/);
 });
+
+
+test("three core marketplace comparisons show current official fee sources and review dates", () => {
+  const cases = [
+    ["poshmark-vs-ebay.html", ["https://www.ebay.com/help/selling/fees-credits-invoices/fee-tables?id=4822", "https://support.poshmark.com/s/article/297755057?language=en_US"]],
+    ["depop-vs-poshmark.html", ["https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges", "https://depophelp.zendesk.com/hc/en-gb/articles/9253129255569-Boosted-Listings-Policy", "https://support.poshmark.com/s/article/297755057?language=en_US"]],
+    ["mercari-vs-poshmark.html", ["https://www.mercari.com/us/help_center/article/169/", "https://support.poshmark.com/s/article/297755057?language=en_US"]]
+  ];
+  for (const [file, urls] of cases) {
+    const html = readFileSync(join(root, file), "utf8");
+    assert.match(html, /Fee details checked December 8, 2026/);
+    assert.match(html, /dateModified":"2026-12-08"/);
+    for (const url of urls) assert.ok(html.includes(url), file + " must link to " + url);
+  }
+});
+
+test("Depop comparison states the correct U.S. boosted-fee base and excludes Depop-label shipping", () => {
+  const html = readFileSync(join(root, "depop-vs-poshmark.html"), "utf8");
+  assert.match(html, /12% fee on the item price excluding tax/i);
+  assert.match(html, /Depop-label shipping is excluded/i);
+  assert.match(html, /3.3% \+ \$0.45/i);
+});
+
+test("Mercari comparison separates buyer protection charges from seller fees", () => {
+  const html = readFileSync(join(root, "mercari-vs-poshmark.html"), "utf8");
+  assert.match(html, /3.6% Buyer Protection fee[^.]*paid by the buyer/i);
+  assert.match(html, /not deducted from the seller's payout/i);
+  assert.match(html, /10% of the item price plus buyer-paid shipping/i);
+});
+
+test("updated comparison page lastmod dates match the content review", () => {
+  const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  for (const slug of ["poshmark-vs-ebay", "depop-vs-poshmark", "mercari-vs-poshmark"]) {
+    assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/" + slug + "</loc><lastmod>2026-12-08</lastmod>"));
+  }
+});
