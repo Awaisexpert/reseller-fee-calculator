@@ -44,13 +44,15 @@
   var money = function (v) { return usd.format(Number.isFinite(v) ? v : 0); };
   var clean = function (v) { return Math.max(0, Number(v) || 0); };
   var round = function (v) { return Math.round((v + Number.EPSILON) * 100) / 100; };
+  var roundUpCent = function (v) { return Math.ceil((v - 1e-9) * 100) / 100; };
   var feeLabel = function (p) { if (p === "eBay") return "13.6% fee + $0.30-$0.40"; if (p === "Whatnot") return "Whatnot commission + 2.9% processing + $0.30"; var f = FEES[p]; return parseFloat((f.rate * 100).toFixed(2)) + "% fee" + (f.fixed ? " + " + money(f.fixed) : ""); };
 
   function reverse(platform, cost, target, shipping, type, buyerShipping, buyerTax, options) {
     cost = clean(cost); target = clean(target); shipping = clean(shipping); buyerShipping = clean(buyerShipping); buyerTax = clean(buyerTax);
     options = options || {};
     var expenses = cost + shipping, fee = FEES[platform], out = [];
-    var margin = type === "margin" ? Math.min(0.99, target / 100) : 0;
+    var margin = type === "margin" ? target / 100 : 0;
+    if (type === "margin" && target >= 100) return out;
     var desiredProfit = type === "margin" ? 0 : target;
 
     function solveLinear(rate, fixed, feeBaseExtra, feeConstant) {
@@ -180,13 +182,28 @@
   var readChecked = function (root, key) { var el = root.querySelector('[data-in="' + key + '"]'); return !!(el && el.checked); };
   var card = function (html, cls) { return '<article class="result-card' + (cls ? " " + cls : "") + '">' + html + "</article>"; };
 
+  function minimumPriceForTarget(platform, branch, cost, target, shipping, type, buyerShipping, buyerTax, options) {
+    var price = roundUpCent(branch.price), result = null;
+    for (var i = 0; i < 10000; i++) {
+      result = forward(platform, price, cost, shipping, buyerShipping, buyerTax, options);
+      var achieved = type === "margin" ? result.margin + 1e-8 >= target : result.profit + 1e-8 >= target;
+      if (achieved) return { price: price, fee: result.fee, profit: result.profit, margin: result.margin };
+      price = round(price + 0.01);
+    }
+    return null;
+  }
+
   function renderReverse(root) {
     var out = root.querySelector("[data-out]"), type = read(root, "type") || "amount", target = clean(read(root, "target")), html = "";
+    var cost = read(root, "cost"), shipping = read(root, "ship"), buyerShipping = read(root, "buyer"), buyerTax = read(root, "tax");
+    var options = { whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume") };
     ALL.forEach(function (p) {
-      var branches = reverse(p, read(root, "cost"), target, read(root, "ship"), type, read(root, "buyer"), read(root, "tax"), { whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume") });
-      if (!branches.length) { html += card("<h3>" + p + "</h3><p>This target margin is not achievable with the selected assumptions.</p>"); return; }
+      var branches = reverse(p, cost, target, shipping, type, buyerShipping, buyerTax, options);
+      if (!branches.length) { html += card("<h3>" + p + "</h3><p>This target is not achievable with the selected assumptions.</p>"); return; }
       branches.forEach(function (b) {
-        html += card("<h3>" + p + '</h3><p>Required listing price</p><p class="value">' + money(round(b.price)) + "</p><p>Estimated fee: " + money(round(b.fee)) + "</p><p>" + b.label + "</p><p>" + (type === "margin" ? target + "% target margin" : money(target) + " target profit") + "</p>");
+        var actual = minimumPriceForTarget(p, b, cost, target, shipping, type, buyerShipping, buyerTax, options);
+        if (!actual) { html += card("<h3>" + p + "</h3><p>This target is not achievable with the selected assumptions.</p>"); return; }
+        html += card("<h3>" + p + '</h3><p>Minimum listing price (rounded up to cents)</p><p class="value">' + money(actual.price) + "</p><p>Estimated fee: " + money(round(actual.fee)) + "</p><p>Estimated profit: " + money(round(actual.profit)) + "</p><p>Estimated margin: " + actual.margin.toFixed(1) + "%</p><p>" + b.label + "</p><p>" + (type === "margin" ? target + "% target margin" : money(target) + " target profit") + "</p>");
       });
     });
     out.innerHTML = html;
@@ -246,6 +263,6 @@
     document.body.appendChild(s);
   }
 
-  window.ResellerCalculator = { FEES: FEES, WHATNOT_RATES: WHATNOT_RATES, whatnotTier: whatnotTier, whatnotRate: whatnotRate, money: money, round: round, reverse: reverse, forward: forward };
+  window.ResellerCalculator = { FEES: FEES, WHATNOT_RATES: WHATNOT_RATES, whatnotTier: whatnotTier, whatnotRate: whatnotRate, money: money, round: round, roundUpCent: roundUpCent, minimumPriceForTarget: minimumPriceForTarget, reverse: reverse, forward: forward };
   document.addEventListener("DOMContentLoaded", function () { initCalcs(); initMenu(); injectSpeedInsights(); });
 })();
