@@ -711,3 +711,18 @@ test("Poshmark vs eBay comparison includes buyer sales tax in the eBay fee estim
   const poshmark = calculator.forward("Poshmark", 50, 10, 5, 5, 5);
   assert.equal(poshmark.fee, 10);
 });
+
+test("Mercari vs Poshmark comparison explains the current seller fee bases accurately", () => {
+  const html = readFileSync(join(root, "mercari-vs-poshmark.html"), "utf8");
+  assert.match(html, /10% of the item price plus buyer-paid shipping/i);
+  assert.match(html, /no separate payment-processing fee/i);
+  assert.match(html, /3\.6% Buyer Protection fee is paid by the buyer/i);
+  assert.match(html, /Example: on a \$50 item with \$5 buyer-paid shipping, Mercari's seller fee is \$5\.50/i);
+  assert.match(html, /Poshmark's commission is \$10/i);
+  assert.doesNotMatch(html, /10% fee[^.]*includes payment processing/i);
+  const calculator = loadCalculator();
+  const mercari = calculator.forward("Mercari", 50, 10, 0, 5, 0);
+  const poshmark = calculator.forward("Poshmark", 50, 10, 0, 5, 0);
+  assert.ok(Math.abs(mercari.fee - 5.5) < 0.000001);
+  assert.ok(Math.abs(poshmark.fee - 10) < 0.000001);
+});
