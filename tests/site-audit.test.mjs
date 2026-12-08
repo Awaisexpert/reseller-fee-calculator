@@ -653,7 +653,7 @@ test("2027 reseller tax guide uses current official IRS figures and separates se
     "https://depophelp.zendesk.com/hc/en-gb/articles/360012516318-State-Sales-Tax-in-the-US",
     "https://www.mercari.com/us/help_center/article/467/"
   ]) assert.ok(html.includes(url), "tax guide must link to official source " + url);
-  assert.match(sitemap, /<loc>https:\/\/www\.reseller-fee-calculator\.com\/reseller-tax-guide<\/loc><lastmod>2026-12-07<\/lastmod>/);
+  assert.match(sitemap, /<loc>https:\/\/www\.reseller-fee-calculator\.com\/reseller-tax-guide<\/loc><lastmod>2026-12-08<\/lastmod>/);
 });
 
 
