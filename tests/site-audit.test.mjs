@@ -392,7 +392,7 @@ test("Vinted vs Depop comparison page is indexable, linked, and included in the 
   assert.ok(readFileSync(join(root, "depop-fee-calculator.html"), "utf8").includes("/vinted-vs-depop"));
   assert.ok(readFileSync(join(root, "compare-reseller-fees.html"), "utf8").includes("/vinted-vs-depop"));
   assert.match(html, /Worked example: a \$50 personal secondhand item/i);
-  assert.match(html, /\$2\.26/);
+  assert.match(html, /\$2\.27/);
   assert.match(html, /Vinted Pro is not currently available in the U\.S\./i);
   assert.match(html, /cannot be used for professional selling/i);
   assert.ok(html.includes("https://www.vinted.com/help/1120-commerciele-verkoop"));
