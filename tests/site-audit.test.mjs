@@ -647,3 +647,24 @@ test("reseller fee comparison explains shipping fee bases by fee type and links 
     "https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees"
   ]) assert.ok(html.includes(url), "comparison must link to official source " + url);
 });
+
+test("priority marketplace calculators show dated official fee sources", () => {
+  const sources = [
+    ["ebay-fee-calculator.html", "https://www.ebay.com/help/selling/fees-credits-invoices/fee-tables?id=4822"],
+    ["mercari-fee-calculator.html", "https://www.mercari.com/us/help_center/article/169/"],
+    ["poshmark-fee-calculator.html", "https://support.poshmark.com/s/article/297755057?language=en_US"],
+    ["depop-fee-calculator.html", "https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges"]
+  ];
+  for (const [file, sourceUrl] of sources) {
+    const html = readFileSync(join(root, file), "utf8");
+    assert.ok(html.includes("Fee details checked December 8, 2026"), file + " fee review date");
+    assert.ok(html.includes(sourceUrl), file + " official fee source");
+  }
+  const ebay = readFileSync(join(root, "ebay-fee-calculator.html"), "utf8");
+  assert.doesNotMatch(ebay, /which this calculator does not include/i);
+  assert.match(ebay, /Enter buyer sales tax in the calculator/i);
+  const poshmark = readFileSync(join(root, "poshmark-fee-calculator.html"), "utf8");
+  assert.match(poshmark, /Texas Seller Fee Tax/i);
+  const mercari = readFileSync(join(root, "mercari-fee-calculator.html"), "utf8");
+  assert.match(mercari, /Buyer Protection fee is charged to the buyer/i);
+});
