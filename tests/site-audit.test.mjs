@@ -893,3 +893,37 @@ test("reverse price estimates reproduce target dollar profit for all six core ma
     assert.ok(Math.abs(forward.profit - 25) < 0.00001, platform + " reverse/forward profit mismatch: " + forward.profit);
   }
 });
+
+
+test("reverse listing prices round up to cents and still achieve the requested target", () => {
+  const calculator = loadCalculator();
+  const options = { whatnotCategory: "fashion", whatnotVolume: 0 };
+  for (const platform of ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Whatnot"]) {
+    const branches = calculator.reverse(platform, 10, 25, 5, "amount", 4, 2.8, options);
+    assert.ok(branches.length, platform + " should return a reverse-price candidate");
+    for (const branch of branches) {
+      const actual = calculator.minimumPriceForTarget(platform, branch, 10, 25, 5, "amount", 4, 2.8, options);
+      assert.ok(actual, platform + " should produce a cent-safe listing price");
+      assert.ok(actual.price >= branch.price - 1e-9, platform + " must not round the price down");
+      assert.ok(actual.profit >= 25 - 1e-8, platform + " must still reach the target profit");
+    }
+  }
+});
+
+test("reverse price rounding handles Poshmark's $15 fee threshold", () => {
+  const calculator = loadCalculator();
+  const branch = calculator.reverse("Poshmark", 10, 2.049, 0, "amount", 0, 0)[0];
+  const actual = calculator.minimumPriceForTarget("Poshmark", branch, 10, 2.049, 0, "amount", 0, 0);
+  assert.ok(actual.price >= 15);
+  assert.ok(actual.profit >= 2.049 - 1e-8);
+});
+
+test("desktop calculator layout uses readable three-column grids and homepage has no floating page tab", () => {
+  const css = readFileSync(join(root, "index.html"), "utf8");
+  const profit = readFileSync(join(root, "reseller-profit-calculator.html"), "utf8");
+  const reverse = readFileSync(join(root, "reverse-price-calculator.html"), "utf8");
+  for (const html of [css, profit, reverse]) {
+    assert.match(html, /@media \(min-width: 901px\)[\s\S]*?grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+  }
+  assert.doesNotMatch(css, /id="openSideMenu"|class="side-menu-btn"|id="sideMenu"/);
+});
