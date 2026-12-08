@@ -230,6 +230,10 @@ test("Etsy vs Depop comparison page is indexable, linked, and included in the si
   assert.match(html, /For U\.S\. sellers, the transaction fee does not apply to sales tax/i);
   assert.ok(html.includes("https://help.etsy.com/hc/en-us/articles/115015628847-What-are-Payment-Processing-Fees-for-Selling-on-Etsy"));
   assert.ok(html.includes("https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges"));
+  assert.ok(html.includes("https://depophelp.zendesk.com/hc/en-gb/articles/9253129255569-Boosted-Listings-Policy"));
+  assert.match(html, /Fee assumptions checked December 8, 2026/i);
+  assert.match(html, /one-time shop setup fee/i);
+  assert.match(html, /dateModified":"2026-12-08"/);
 });
 
 test("Etsy vs Depop calculator includes fixed, percentage, tax, and optional ad fees", () => {
@@ -556,6 +560,18 @@ test("methodology explains the difference between tax liability and marketplace 
   assert.match(html, /Sales tax as seller income or a seller tax liability/i);
   assert.match(html, /Whatnot includes it in payment processing/i);
   assert.match(html, /Whatnot seller fee policy/i);
+  assert.match(html, /main target-profit and reverse-price calculators cover six marketplaces/i);
+  for (const url of [
+    "https://www.ebay.com/help/selling/fees-credits-invoices/fee-tables?id=4822",
+    "https://support.poshmark.com/s/article/297755057?language=en_US",
+    "https://www.mercari.com/us/help_center/article/169/",
+    "https://help.etsy.com/hc/en-us/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy",
+    "https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges",
+    "https://www.vinted.com/pricelist",
+    "https://www.vinted.com/help/1120-commerciele-verkoop",
+    "https://www.facebook.com/help/329122794534612"
+  ]) assert.ok(html.includes(url), "methodology must link to " + url);
+  assert.match(html, /reviewed on <strong>December 8, 2026/i);
 });
 
 test("Whatnot calculator page contains original practical guidance and current U.S. tier schedule", () => {
@@ -764,4 +780,13 @@ test("Mercari vs Poshmark comparison explains the current seller fee bases accur
   const poshmark = calculator.forward("Poshmark", 50, 10, 0, 5, 0);
   assert.ok(Math.abs(mercari.fee - 5.5) < 0.000001);
   assert.ok(Math.abs(poshmark.fee - 10) < 0.000001);
+});
+
+
+test("About page accurately distinguishes the six calculators from additional comparison guides", () => {
+  const html = readFileSync(join(root, "about.html"), "utf8");
+  assert.match(html, /main target-profit calculator covers six marketplaces/i);
+  assert.match(html, /additional marketplaces/i);
+  assert.match(html, /check marketplace policies when we review or update/i);
+  assert.match(html, /dateModified":"2026-12-08"/);
 });
