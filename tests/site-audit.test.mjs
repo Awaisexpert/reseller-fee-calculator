@@ -1076,3 +1076,12 @@ test("reverse calculator describes Mercari's current seller fee and separate pro
   assert.ok(html.includes("Mercari: 10% selling fee on item price plus buyer-paid shipping; no separate seller payment-processing fee."));
   assert.ok(!html.includes("Mercari: 10% (payment processing included)."));
 });
+
+
+test("Etsy calculator includes gift wrapping in the transaction-fee basis and tells sellers how to enter it", () => {
+  const html = readFileSync(join(root, "etsy-fee-calculator.html"), "utf8");
+  assert.match(html, /6\.5% transaction fee applies to gift wrapping as well as the item and shipping/i);
+  assert.match(html, /Expected sale price \(include gift-wrap charges, if any\)/i);
+  assert.match(html, /item price \(including gift wrapping\), buyer-paid shipping/i);
+  assert.match(html, /U\.S\. fee details reviewed December 9, 2026/i);
+});
