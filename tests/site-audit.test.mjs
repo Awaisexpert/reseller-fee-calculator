@@ -1061,3 +1061,11 @@ test("all public pages use the current cache-busted shared stylesheet URL", () =
     assert.match(html, /styles\.css\?v=20261208-1/, file + " must reference the current stylesheet version");
   }
 });
+
+
+test("homepage explains that Whatnot commission and processing apply only to Whatnot estimates", () => {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  assert.ok(html.includes("Whatnot commission and payment processing are included only in the Whatnot fee estimate."));
+  assert.ok(html.includes("eBay, Depop, Mercari, Etsy, and Poshmark use their own fee rules."));
+  assert.ok(!html.includes("Whatnot commission is included in eBay and Depop fee estimates"));
+});
