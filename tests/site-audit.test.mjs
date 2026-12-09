@@ -422,7 +422,7 @@ test("Vinted vs Depop calculator separates Vinted buyer fee from seller payout",
 });
 
 test("Depop boost fee applies only to item price and seller-arranged shipping", () => {
-  const context = { window: {}, document: { querySelector() { return null; } }, Intl, Math, Number };
+  const context = { window: {}, document: { querySelector() { return null; }, createElement() { return {}; }, head: { appendChild() {} }, addEventListener() {} }, Intl, Math, Number };
   vm.runInNewContext(readFileSync(join(root, "vinted-depop.js"), "utf8"), context, { filename: "vinted-depop.js" });
   const calculate = context.window.VintedDepopCalculator.calculate;
   const label = calculate({
