@@ -231,7 +231,7 @@ test("Etsy vs Depop comparison page is indexable, linked, and included in the si
   assert.ok(html.includes("https://help.etsy.com/hc/en-us/articles/115015628847-What-are-Payment-Processing-Fees-for-Selling-on-Etsy"));
   assert.ok(html.includes("https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges"));
   assert.ok(html.includes("https://depophelp.zendesk.com/hc/en-gb/articles/9253129255569-Boosted-Listings-Policy"));
-  assert.match(html, /Fee assumptions checked December 8, 2026/i);
+  assert.match(html, /Fee assumptions checked December 9, 2026/i);
   assert.match(html, /one-time shop setup fee/i);
   assert.match(html, /dateModified":"2026-12-08"/);
 });
@@ -308,7 +308,7 @@ test("Whatnot vs eBay comparison page is indexable, linked, and included in the 
   assert.match(html, /Worked example: the same \$50 item/i);
   assert.match(html, /\$6\.01/);
   assert.match(html, /\$8\.42/);
-  assert.match(html, /Fee assumptions checked December 8, 2026/i);
+  assert.match(html, /Fee assumptions checked December 9, 2026/i);
   assert.ok(html.includes("https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees"));
 });
 
@@ -683,7 +683,7 @@ test("reseller fee comparison explains shipping fee bases by fee type and links 
   assert.match(html, /Does the seller fee include buyer-paid shipping/i);
   assert.match(html, /Commission: no; processing: yes/i);
   assert.match(html, /Boosting: only seller-arranged shipping without a Depop label/i);
-  assert.match(html, /Checked December 8, 2026/i);
+  assert.match(html, /Checked December 9, 2026/i);
   assert.match(html, /\$2\.95 under \$15; 20% at \$15\+/i);
   assert.ok(html.includes("https://www.facebook.com/legal/merchant_policies"));
   assert.match(html, /What the headline fee does not tell you/i);
@@ -712,7 +712,7 @@ test("priority marketplace calculators show dated official fee sources", () => {
   ];
   for (const [file, sourceUrl] of sources) {
     const html = readFileSync(join(root, file), "utf8");
-    assert.ok(html.includes("Fee details checked December 8, 2026"), file + " fee review date");
+    assert.ok(html.includes("Fee details Checked December 9, 2026"), file + " fee review date");
     assert.ok(html.includes(sourceUrl), file + " official fee source");
   }
   const ebay = readFileSync(join(root, "ebay-fee-calculator.html"), "utf8");
@@ -937,7 +937,7 @@ test("three core marketplace comparisons show current official fee sources and r
   ];
   for (const [file, urls] of cases) {
     const html = readFileSync(join(root, file), "utf8");
-    assert.match(html, /Fee details checked December 8, 2026/);
+    assert.match(html, /Fee details Checked December 9, 2026/);
     assert.match(html, /dateModified":"2026-12-08"/);
     for (const url of urls) assert.ok(html.includes(url), file + " must link to " + url);
   }
