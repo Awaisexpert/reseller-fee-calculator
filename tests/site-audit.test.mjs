@@ -221,7 +221,7 @@ test("Etsy vs Depop comparison page is indexable, linked, and included in the si
   assert.ok(html.includes('data-in="etsy-ads"'));
   assert.ok(html.includes('data-in="depop-boost"'));
   assert.ok(html.includes('data-in="depop-shipping"'));
-  assert.ok(html.includes('etsy-depop.js?v=20261207-1'));
+  assert.ok(html.includes('etsy-depop.js?v=20261209-1'));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/etsy-vs-depop</loc>"));
   assert.match(html, /Example: the fees on the same \$50 item/i);
   assert.match(html, /\$5\.80/);
@@ -794,7 +794,7 @@ test("About page accurately distinguishes the six calculators from additional co
 
 test("resale pricing guide uses current platform-specific fee bases and avoids universal margin claims", () => {
   const html = readFileSync(join(root, "how-to-price-for-resale.html"), "utf8");
-  assert.match(html, /fee assumptions reviewed December 8, 2026/i);
+  assert.match(html, /fee assumptions reviewed December 9, 2026/i);
   assert.match(html, /13\.6% on the total sale amount/i);
   assert.match(html, /10% seller fee on item price plus buyer-paid shipping/i);
   assert.match(html, /There is no reliable margin target/i);
@@ -852,7 +852,7 @@ test("Whatnot calculator discloses state-specific taxes on platform fees", () =>
   const html = readFileSync(join(root, "whatnot-fee-calculator.html"), "utf8");
   assert.match(html, /Some U\.S\. states require Whatnot to collect tax on commission or processing fees/i);
   assert.ok(html.includes("https://help.whatnot.com/hc/en-us/articles/32083195713421-Taxes-on-Whatnot-commissions-and-fees"));
-  assert.match(html, /reviewed December 8, 2026/i);
+  assert.match(html, /reviewed December 9, 2026/i);
 });
 
 
