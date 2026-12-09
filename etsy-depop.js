@@ -7,12 +7,14 @@
     var sellerShipping = Math.max(0, Number(input.sellerShipping) || 0);
     var buyerShipping = Math.max(0, Number(input.buyerShipping) || 0);
     var buyerTax = Math.max(0, Number(input.buyerTax) || 0);
+    var giftWrap = Math.max(0, Number(input.giftWrap) || 0);
     var adsRate = Math.max(0, Number(input.etsyAdsRate) || 0);
     var orderBeforeTax = price + buyerShipping;
+    var etsyOrderBeforeTax = orderBeforeTax + giftWrap;
     var etsyListing = 0.20;
-    var etsyTransaction = orderBeforeTax * 0.065;
+    var etsyTransaction = etsyOrderBeforeTax * 0.065;
     var etsyProcessing = (orderBeforeTax + buyerTax) * 0.03 + 0.25;
-    var etsyOffsiteAds = adsRate ? Math.min(orderBeforeTax * adsRate, 100) : 0;
+    var etsyOffsiteAds = adsRate ? Math.min(etsyOrderBeforeTax * adsRate, 100) : 0;
     var depopProcessing = (orderBeforeTax + buyerTax) * 0.033 + 0.45;
     var depopBoostBase = price + (input.depopOwnShipping ? buyerShipping : 0);
     var depopBoostFee = input.depopBoosted ? depopBoostBase * 0.12 : 0;
@@ -22,7 +24,7 @@
       { name: "Depop", fee: depopProcessing + depopBoostFee,
         breakdown: { listing: 0, transaction: 0, processing: depopProcessing, boost: depopBoostFee } }
     ].map(function (row) {
-      row.net = price + buyerShipping - row.fee - sellerShipping;
+      row.net = price + buyerShipping + (row.name === "Etsy" ? giftWrap : 0) - row.fee - sellerShipping;
       row.profit = row.net - cost;
       row.margin = price > 0 ? row.profit / price * 100 : 0;
       return row;
@@ -41,7 +43,7 @@
   var render = function () {
     var rows = calculate({
       price: value("price"), cost: value("cost"), sellerShipping: value("ship"),
-      buyerShipping: value("buyer"), buyerTax: value("tax"), etsyAdsRate: value("etsy-ads"),
+      buyerShipping: value("buyer"), buyerTax: value("tax"), giftWrap: value("giftwrap"), etsyAdsRate: value("etsy-ads"),
       depopBoosted: value("depop-boost") === "1", depopOwnShipping: value("depop-shipping") === "own"
     });
     var out = root.querySelector("[data-out]");
