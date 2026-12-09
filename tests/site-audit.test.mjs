@@ -1069,3 +1069,10 @@ test("homepage explains that Whatnot commission and processing apply only to Wha
   assert.ok(html.includes("eBay, Depop, Mercari, Etsy, and Poshmark use their own fee rules."));
   assert.ok(!html.includes("Whatnot commission is included in eBay and Depop fee estimates"));
 });
+
+
+test("reverse calculator describes Mercari's current seller fee and separate processing correctly", () => {
+  const html = readFileSync(join(root, "reverse-price-calculator.html"), "utf8");
+  assert.ok(html.includes("Mercari: 10% selling fee on item price plus buyer-paid shipping; no separate seller payment-processing fee."));
+  assert.ok(!html.includes("Mercari: 10% (payment processing included)."));
+});
