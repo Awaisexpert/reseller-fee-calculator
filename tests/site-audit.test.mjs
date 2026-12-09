@@ -834,7 +834,7 @@ test("Etsy fee calculator asks for buyer sales tax and explains its processing f
   const html = readFileSync(join(root, "etsy-fee-calculator.html"), "utf8");
   assert.ok(html.includes('data-in="tax"'));
   assert.match(html, /processing.*applicable sales tax/i);
-  assert.match(html, /Fee details reviewed December 8, 2026|fee details reviewed December 8, 2026/i);
+  assert.match(html, /U\.S\. fee details reviewed December 9, 2026/i);
   assert.ok(html.includes("https://help.etsy.com/hc/en-us/articles/115015628847-What-are-Payment-Processing-Fees-for-Selling-on-Etsy"));
 });
 
