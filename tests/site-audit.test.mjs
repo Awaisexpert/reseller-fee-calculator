@@ -1114,3 +1114,25 @@ test("Etsy gift-wrap fee basis is consistent across dedicated and comparison cal
   assert.ok(Math.abs(etsy.fee - expected) < 0.000001);
   assert.ok(Math.abs(etsy.net - (50+5+6-expected-5)) < 0.000001);
 });
+
+
+test("eBay and Poshmark explain their distinct buyer-paid shipping fee bases", () => {
+  const ebay = readFileSync(join(root, "ebay-fee-calculator.html"), "utf8");
+  assert.match(ebay, /cheapest domestic option/i);
+  assert.match(ebay, /1-day or international shipping/i);
+  assert.match(ebay, /account-performance adjustments/i);
+  const poshmark = readFileSync(join(root, "poshmark-fee-calculator.html"), "utf8");
+  assert.match(poshmark, /final order prices? under \$15/i);
+  assert.match(poshmark, /Buyer-paid label shipping is separate/i);
+  assert.match(poshmark, /shipping discount you fund/i);
+  const comparison = readFileSync(join(root, "poshmark-vs-ebay.html"), "utf8");
+  assert.match(comparison, /For eBay, buyer-paid shipping is generally part of the fee base/i);
+  assert.match(comparison, /For Poshmark, buyer-paid label shipping is separate/i);
+  const context = { window: {}, document: { querySelector() { return null; } }, Intl, Math, Number };
+  vm.runInNewContext(readFileSync(join(root, "app.js"), "utf8"), context, { filename: "app.js" });
+  const calc = context.window.ResellerFeeCalculator;
+  const withBuyerLabel = calc.forward("Poshmark", 50, 10, 5, 12, 4);
+  const withoutBuyerLabel = calc.forward("Poshmark", 50, 10, 5, 0, 0);
+  assert.ok(Math.abs(withBuyerLabel.fee - withoutBuyerLabel.fee) < 0.000001);
+  assert.ok(Math.abs(withBuyerLabel.profit - withoutBuyerLabel.profit) < 0.000001);
+});
