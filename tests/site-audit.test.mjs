@@ -732,14 +732,14 @@ test("sitemap lastmod matches the December 8 fee and comparison page updates", (
     "poshmark-fee-calculator",
     "mercari-fee-calculator",
     "depop-fee-calculator",
-    "reseller-fee-glossary",
-    "compare-reseller-fees"
+    "reseller-fee-glossary"
   ]) {
     assert.ok(
       sitemap.includes("<loc>https://www.reseller-fee-calculator.com/" + slug + "</loc><lastmod>2026-12-08</lastmod>"),
       slug + " sitemap lastmod must match its December 8 content update"
     );
   }
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/compare-reseller-fees</loc><lastmod>2026-12-09</lastmod>"));
 });
 
 
