@@ -455,7 +455,7 @@ test("Facebook Marketplace vs eBay comparison page is indexable, linked, and inc
 });
 
 test("Facebook Marketplace and eBay fee calculations model local pickup, shipped checkout, and eBay's standard tiers", () => {
-  const context = { window: {}, document: { querySelector() { return null; } }, Intl, Math, Number };
+  const context = { window: {}, document: { querySelector() { return null; }, createElement() { return {}; }, head: { appendChild() {} }, addEventListener() {} }, Intl, Math, Number };
   vm.runInNewContext(readFileSync(join(root, "facebook-ebay.js"), "utf8"), context, { filename: "facebook-ebay.js" });
   const calculate = context.window.FacebookEbayCalculator.calculate;
 
