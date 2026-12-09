@@ -834,7 +834,7 @@ test("Etsy fee calculator asks for buyer sales tax and explains its processing f
   const html = readFileSync(join(root, "etsy-fee-calculator.html"), "utf8");
   assert.ok(html.includes('data-in="tax"'));
   assert.match(html, /processing.*applicable sales tax/i);
-  assert.match(html, /Fee details reviewed December 8, 2026|fee details reviewed December 8, 2026/i);
+  assert.match(html, /U\.S\. fee details reviewed December 9, 2026/i);
   assert.ok(html.includes("https://help.etsy.com/hc/en-us/articles/115015628847-What-are-Payment-Processing-Fees-for-Selling-on-Etsy"));
 });
 
@@ -1075,4 +1075,24 @@ test("reverse calculator describes Mercari's current seller fee and separate pro
   const html = readFileSync(join(root, "reverse-price-calculator.html"), "utf8");
   assert.ok(html.includes("Mercari: 10% selling fee on item price plus buyer-paid shipping; no separate seller payment-processing fee."));
   assert.ok(!html.includes("Mercari: 10% (payment processing included)."));
+});
+
+
+test("Etsy calculator includes gift wrapping in the transaction-fee basis and tells sellers how to enter it", () => {
+  const html = readFileSync(join(root, "etsy-fee-calculator.html"), "utf8");
+  assert.match(html, /6\.5% transaction fee applies to item price, buyer-paid shipping, and gift wrapping/i);
+  assert.match(html, /data-in="giftwrap"/i);
+  assert.match(html, /3% \+ \$0\.25 to item price, buyer-paid shipping, and the buyer sales tax/i);
+  assert.match(html, /U\.S\. fee details reviewed December 9, 2026/i);
+});
+
+
+test("Etsy gift-wrap charge is included in transaction fee and seller proceeds, but not double-counted in processing", () => {
+  const source = readFileSync(join(root, "app.js"), "utf8");
+  assert.match(source, /giftWrap: read\(root, "giftwrap"\)/);
+  const calculator = loadCalculator();
+  const result = calculator.forward("Etsy", 30, 10, 0, 5, 2, { giftWrap: 4 });
+  const expectedFee = (30 + 5 + 4) * 0.065 + (30 + 5 + 2) * 0.03 + 0.45;
+  assert.ok(Math.abs(result.fee - expectedFee) < 0.000001);
+  assert.ok(Math.abs(result.net - (30 + 5 + 4 - expectedFee)) < 0.000001);
 });

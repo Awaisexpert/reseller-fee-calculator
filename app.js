@@ -150,7 +150,8 @@
   function forward(platform, price, cost, shipping, buyerShipping, buyerTax, options) {
     price = clean(price); cost = clean(cost); shipping = clean(shipping); buyerShipping = clean(buyerShipping); buyerTax = clean(buyerTax);
     options = options || {};
-    var proceedsBase = platform === "Poshmark" ? price : price + buyerShipping;
+    var giftWrap = platform === "Etsy" ? clean(options.giftWrap) : 0;
+    var proceedsBase = platform === "Poshmark" ? price : price + buyerShipping + giftWrap;
     var feeBase = proceedsBase, fee = 0, payoutFee = 0;
     if (platform === "eBay") {
       feeBase += buyerTax;
@@ -170,7 +171,7 @@
     } else if (platform === "Whatnot") {
       fee = price * whatnotRate(options.whatnotCategory, options.whatnotVolume) + (price + buyerShipping + buyerTax) * 0.029 + 0.30;
     } else if (platform === "Etsy") {
-      fee = (price + buyerShipping) * 0.065 + (price + buyerShipping + buyerTax) * 0.03 + FEES.Etsy.fixed;
+      fee = (price + buyerShipping + giftWrap) * 0.065 + (price + buyerShipping + buyerTax) * 0.03 + FEES.Etsy.fixed;
     } else {
       fee = feeBase * FEES[platform].rate + FEES[platform].fixed;
     }
@@ -196,7 +197,7 @@
   function renderReverse(root) {
     var out = root.querySelector("[data-out]"), type = read(root, "type") || "amount", target = clean(read(root, "target")), html = "";
     var cost = read(root, "cost"), shipping = read(root, "ship"), buyerShipping = read(root, "buyer"), buyerTax = read(root, "tax");
-    var options = { whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume") };
+    var options = { whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap") };
     ALL.forEach(function (p) {
       var branches = reverse(p, cost, target, shipping, type, buyerShipping, buyerTax, options);
       if (!branches.length) { html += card("<h3>" + p + "</h3><p>This target is not achievable with the selected assumptions.</p>"); return; }
@@ -212,7 +213,7 @@
   function renderForward(root) {
     var out = root.querySelector("[data-out]"), reco = root.querySelector("[data-reco]");
     var list = (root.getAttribute("data-platforms") || ALL.join(",")).split(",");
-    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", mercariInstantPay: readChecked(root, "instantpay"), whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume") };
+    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", mercariInstantPay: readChecked(root, "instantpay"), whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap") };
     var rows = list.map(function (p) { return forward(p, read(root, "price"), read(root, "cost"), read(root, "ship"), read(root, "buyer"), read(root, "tax"), options); });
     if (rows.length > 1) rows.sort(function (a, b) { return b.profit - a.profit; });
     out.innerHTML = rows.map(function (r, i) {
