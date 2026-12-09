@@ -221,7 +221,7 @@ test("Etsy vs Depop comparison page is indexable, linked, and included in the si
   assert.ok(html.includes('data-in="etsy-ads"'));
   assert.ok(html.includes('data-in="depop-boost"'));
   assert.ok(html.includes('data-in="depop-shipping"'));
-  assert.ok(html.includes('etsy-depop.js?v=20261207-1'));
+  assert.ok(html.includes('etsy-depop.js?v=20261209-1'));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/etsy-vs-depop</loc>"));
   assert.match(html, /Example: the fees on the same \$50 item/i);
   assert.match(html, /\$5\.80/);
@@ -231,9 +231,9 @@ test("Etsy vs Depop comparison page is indexable, linked, and included in the si
   assert.ok(html.includes("https://help.etsy.com/hc/en-us/articles/115015628847-What-are-Payment-Processing-Fees-for-Selling-on-Etsy"));
   assert.ok(html.includes("https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges"));
   assert.ok(html.includes("https://depophelp.zendesk.com/hc/en-gb/articles/9253129255569-Boosted-Listings-Policy"));
-  assert.match(html, /Fee assumptions checked December 8, 2026/i);
+  assert.match(html, /Fee assumptions checked December 9, 2026/i);
   assert.match(html, /one-time shop setup fee/i);
-  assert.match(html, /dateModified":"2026-12-08"/);
+  assert.match(html, /dateModified":"2026-12-09"/);
 });
 
 test("Etsy vs Depop calculator includes fixed, percentage, tax, and optional ad fees", () => {
@@ -683,7 +683,7 @@ test("reseller fee comparison explains shipping fee bases by fee type and links 
   assert.match(html, /Does the seller fee include buyer-paid shipping/i);
   assert.match(html, /Commission: no; processing: yes/i);
   assert.match(html, /Boosting: only seller-arranged shipping without a Depop label/i);
-  assert.match(html, /Checked December 8, 2026/i);
+  assert.match(html, /Checked December 9, 2026/i);
   assert.match(html, /\$2\.95 under \$15; 20% at \$15\+/i);
   assert.ok(html.includes("https://www.facebook.com/legal/merchant_policies"));
   assert.match(html, /What the headline fee does not tell you/i);
@@ -732,14 +732,14 @@ test("sitemap lastmod matches the December 8 fee and comparison page updates", (
     "poshmark-fee-calculator",
     "mercari-fee-calculator",
     "depop-fee-calculator",
-    "reseller-fee-glossary",
-    "compare-reseller-fees"
+    "reseller-fee-glossary"
   ]) {
     assert.ok(
       sitemap.includes("<loc>https://www.reseller-fee-calculator.com/" + slug + "</loc><lastmod>2026-12-08</lastmod>"),
       slug + " sitemap lastmod must match its December 8 content update"
     );
   }
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/compare-reseller-fees</loc><lastmod>2026-12-09</lastmod>"));
 });
 
 
@@ -1095,4 +1095,22 @@ test("Etsy gift-wrap charge is included in transaction fee and seller proceeds, 
   const expectedFee = (30 + 5 + 4) * 0.065 + (30 + 5 + 2) * 0.03 + 0.45;
   assert.ok(Math.abs(result.fee - expectedFee) < 0.000001);
   assert.ok(Math.abs(result.net - (30 + 5 + 4 - expectedFee)) < 0.000001);
+});
+
+
+test("Etsy gift-wrap fee basis is consistent across dedicated and comparison calculators", () => {
+  const dedicated = readFileSync(join(root, "etsy-fee-calculator.html"), "utf8");
+  assert.match(dedicated, /3% \+ \$0\.25 payment processing[\s\S]*?Item price \+ buyer-paid shipping \+ applicable sales tax/i);
+  for (const file of ["index.html", "reseller-profit-calculator.html", "etsy-vs-depop.html"]) {
+    const html = readFileSync(join(root, file), "utf8");
+    assert.match(html, /data-in="giftwrap"/, file + " must expose the Etsy gift-wrap input");
+  }
+  const source = readFileSync(join(root, "etsy-depop.js"), "utf8");
+  const context = { window: {}, document: { querySelector: () => null } };
+  vm.runInNewContext(source, context);
+  const rows = context.window.EtsyDepopCalculator.calculate({price:50,cost:10,sellerShipping:5,buyerShipping:5,buyerTax:4,giftWrap:6});
+  const etsy = rows.find(row => row.name === "Etsy");
+  const expected = 0.20 + (50+5+6)*0.065 + (50+5+4)*0.03 + 0.25;
+  assert.ok(Math.abs(etsy.fee - expected) < 0.000001);
+  assert.ok(Math.abs(etsy.net - (50+5+6-expected-5)) < 0.000001);
 });
