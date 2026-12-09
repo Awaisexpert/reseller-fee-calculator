@@ -1096,3 +1096,21 @@ test("Etsy gift-wrap charge is included in transaction fee and seller proceeds, 
   assert.ok(Math.abs(result.fee - expectedFee) < 0.000001);
   assert.ok(Math.abs(result.net - (30 + 5 + 4 - expectedFee)) < 0.000001);
 });
+
+
+test("Etsy gift-wrap fee basis is consistent across dedicated and comparison calculators", () => {
+  const dedicated = readFileSync(join(root, "etsy-fee-calculator.html"), "utf8");
+  assert.match(dedicated, /3% \+ \$0\.25 payment processing[\s\S]*?Item price \+ buyer-paid shipping \+ applicable sales tax/i);
+  for (const file of ["index.html", "reseller-profit-calculator.html", "etsy-vs-depop.html"]) {
+    const html = readFileSync(join(root, file), "utf8");
+    assert.match(html, /data-in="giftwrap"/, file + " must expose the Etsy gift-wrap input");
+  }
+  const source = readFileSync(join(root, "etsy-depop.js"), "utf8");
+  const context = { window: {}, document: { querySelector: () => null } };
+  vm.runInNewContext(source, context);
+  const rows = context.window.EtsyDepopCalculator.calculate({price:50,cost:10,sellerShipping:5,buyerShipping:5,buyerTax:4,giftWrap:6});
+  const etsy = rows.find(row => row.name === "Etsy");
+  const expected = 0.20 + (50+5+6)*0.065 + (50+5+4)*0.03 + 0.25;
+  assert.ok(Math.abs(etsy.fee - expected) < 0.000001);
+  assert.ok(Math.abs(etsy.net - (50+5+6-expected-5)) < 0.000001);
+});
