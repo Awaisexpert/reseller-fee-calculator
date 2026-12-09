@@ -937,7 +937,7 @@ test("three core marketplace comparisons show current official fee sources and r
   ];
   for (const [file, urls] of cases) {
     const html = readFileSync(join(root, file), "utf8");
-    assert.match(html, /Fee details checked " + (file === "poshmark-vs-ebay.html" ? "December 9, 2026" : "December 8, 2026") + "/);
+    assert.ok(html.includes("Fee details checked " + (file === "poshmark-vs-ebay.html" ? "December 9, 2026" : "December 8, 2026") + "."));
     assert.match(html, /dateModified":"2026-12-0[89]"/);
     if (file === "poshmark-vs-ebay.html") assert.match(html, /dateModified":"2026-12-09"/);
     for (const url of urls) assert.ok(html.includes(url), file + " must link to " + url);
