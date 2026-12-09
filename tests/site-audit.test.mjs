@@ -204,6 +204,12 @@ test("Mercari Instant Pay is an optional $3 payout cost, not a selling fee", () 
 
 
 test("eBay, Depop, and Mercari calculator pages expose their new fee assumptions", () => {
+  const mercariSource = readFileSync(join(root, "mercari-fee-calculator.html"), "utf8");
+  assert.match(mercariSource, /Fee details checked December 9, 2026/i);
+  assert.match(mercariSource, /10% seller fee applies to the item price plus buyer-paid shipping/i);
+  assert.match(mercariSource, /does not charge a separate seller payment-processing fee/i);
+  assert.doesNotMatch(mercariSource, /10% fee[^.]*includes payment processing/i);
+  assert.ok(mercariSource.includes("https://www.mercari.com/us/help_center/article/169/"));
   const ebay = readFileSync(join(root, "ebay-fee-calculator.html"), "utf8");
   const depop = readFileSync(join(root, "depop-fee-calculator.html"), "utf8");
   const mercari = readFileSync(join(root, "mercari-fee-calculator.html"), "utf8");
@@ -706,7 +712,6 @@ test("reseller fee comparison explains shipping fee bases by fee type and links 
 test("priority marketplace calculators show dated official fee sources", () => {
   const sources = [
     ["ebay-fee-calculator.html", "https://www.ebay.com/help/selling/fees-credits-invoices/fee-tables?id=4822"],
-    ["mercari-fee-calculator.html", "https://www.mercari.com/us/help_center/article/169/"],
     ["poshmark-fee-calculator.html", "https://support.poshmark.com/s/article/297755057?language=en_US"],
     ["depop-fee-calculator.html", "https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges"]
   ];
@@ -728,7 +733,6 @@ test("priority marketplace calculators show dated official fee sources", () => {
 test("sitemap lastmod matches the December 8 fee and comparison page updates", () => {
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
   for (const slug of [
-    "mercari-fee-calculator",
     "depop-fee-calculator",
     "reseller-fee-glossary"
   ]) {
@@ -1137,4 +1141,12 @@ test("eBay and Poshmark explain their distinct buyer-paid shipping fee bases", (
   const withoutBuyerLabel = calc.forward("Poshmark", 50, 10, 5, 0, 0);
   assert.ok(Math.abs(withBuyerLabel.fee - withoutBuyerLabel.fee) < 0.000001);
   assert.ok(Math.abs(withBuyerLabel.profit - withoutBuyerLabel.profit) < 0.000001);
+});
+
+
+test("Mercari calculator distinguishes its seller fee from a separate payment-processing fee", () => {
+  const html = readFileSync(join(root, "mercari-fee-calculator.html"), "utf8");
+  assert.match(html, /10% seller fee applies to the item price plus buyer-paid shipping/i);
+  assert.match(html, /does not charge a separate seller payment-processing fee/i);
+  assert.doesNotMatch(html, /10% fee[^.]*includes payment processing/i);
 });
