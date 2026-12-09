@@ -405,7 +405,7 @@ test("Vinted vs Depop comparison page is indexable, linked, and included in the 
 });
 
 test("Vinted vs Depop calculator separates Vinted buyer fee from seller payout", () => {
-  const context = { window: {}, document: { querySelector() { return null; } }, Intl, Math, Number };
+  const context = { window: {}, document: { querySelector() { return null; }, createElement() { return {}; }, head: { appendChild() {} }, addEventListener() {} }, Intl, Math, Number };
   vm.runInNewContext(readFileSync(join(root, "vinted-depop.js"), "utf8"), context, { filename: "vinted-depop.js" });
   const rows = context.window.VintedDepopCalculator.calculate({
     price: 50, cost: 10, sellerShipping: 0, buyerShipping: 5, buyerTax: 3,
@@ -712,7 +712,7 @@ test("priority marketplace calculators show dated official fee sources", () => {
   ];
   for (const [file, sourceUrl] of sources) {
     const html = readFileSync(join(root, file), "utf8");
-    assert.ok(html.includes("Fee details checked December 8, 2026"), file + " fee review date");
+    assert.ok(html.includes("Fee details checked " + (file === "ebay-fee-calculator.html" || file === "poshmark-fee-calculator.html" ? "December 9, 2026" : "December 8, 2026")), file + " fee review date");
     assert.ok(html.includes(sourceUrl), file + " official fee source");
   }
   const ebay = readFileSync(join(root, "ebay-fee-calculator.html"), "utf8");
@@ -728,8 +728,6 @@ test("priority marketplace calculators show dated official fee sources", () => {
 test("sitemap lastmod matches the December 8 fee and comparison page updates", () => {
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
   for (const slug of [
-    "ebay-fee-calculator",
-    "poshmark-fee-calculator",
     "mercari-fee-calculator",
     "depop-fee-calculator",
     "reseller-fee-glossary"
@@ -739,6 +737,8 @@ test("sitemap lastmod matches the December 8 fee and comparison page updates", (
       slug + " sitemap lastmod must match its December 8 content update"
     );
   }
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/ebay-fee-calculator</loc><lastmod>2026-12-09</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/poshmark-fee-calculator</loc><lastmod>2026-12-09</lastmod>"));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/compare-reseller-fees</loc><lastmod>2026-12-09</lastmod>"));
 });
 
@@ -937,8 +937,9 @@ test("three core marketplace comparisons show current official fee sources and r
   ];
   for (const [file, urls] of cases) {
     const html = readFileSync(join(root, file), "utf8");
-    assert.match(html, /Fee details checked December 8, 2026/);
-    assert.match(html, /dateModified":"2026-12-08"/);
+    assert.match(html, /Fee details checked " + (file === "poshmark-vs-ebay.html" ? "December 9, 2026" : "December 8, 2026") + "/);
+    assert.match(html, /dateModified":"2026-12-0[89]"/);
+    if (file === "poshmark-vs-ebay.html") assert.match(html, /dateModified":"2026-12-09"/);
     for (const url of urls) assert.ok(html.includes(url), file + " must link to " + url);
   }
 });
@@ -959,9 +960,10 @@ test("Mercari comparison separates buyer protection charges from seller fees", (
 
 test("updated comparison page lastmod dates match the content review", () => {
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
-  for (const slug of ["poshmark-vs-ebay", "depop-vs-poshmark", "mercari-vs-poshmark"]) {
+  for (const slug of ["depop-vs-poshmark", "mercari-vs-poshmark"]) {
     assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/" + slug + "</loc><lastmod>2026-12-08</lastmod>"));
   }
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/poshmark-vs-ebay</loc><lastmod>2026-12-09</lastmod>"));
 });
 
 
