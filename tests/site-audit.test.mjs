@@ -371,7 +371,7 @@ test("standalone Whatnot fee calculator uses category-based four-week tiers", ()
   assert.ok(html.includes('data-in="volume"'));
   assert.ok(html.includes('whatnot-fee.js?v=20261208-1'));
   assert.doesNotMatch(html, /data-calc="forward"/);
-  const context = { window: {}, document: { querySelector() { return null; } }, Intl, Math, Number };
+  const context = { window: {}, document: { querySelector() { return null; }, addEventListener() {} }, Intl, Math, Number };
   vm.runInNewContext(source, context, { filename: "whatnot-fee.js" });
   const result = context.window.WhatnotFeeCalculator.calculate({
     price: 100, cost: 20, sellerShipping: 5, buyerShipping: 4, buyerTax: 8,
@@ -1130,7 +1130,7 @@ test("eBay and Poshmark explain their distinct buyer-paid shipping fee bases", (
   assert.match(comparison, /For Poshmark, buyer-paid label shipping is separate/i);
   const context = { window: {}, document: { querySelector() { return null; } }, Intl, Math, Number };
   vm.runInNewContext(readFileSync(join(root, "app.js"), "utf8"), context, { filename: "app.js" });
-  const calc = context.window.ResellerFeeCalculator;
+  const calc = context.window.ResellerCalculator;
   const withBuyerLabel = calc.forward("Poshmark", 50, 10, 5, 12, 4);
   const withoutBuyerLabel = calc.forward("Poshmark", 50, 10, 5, 0, 0);
   assert.ok(Math.abs(withBuyerLabel.fee - withoutBuyerLabel.fee) < 0.000001);
