@@ -1144,7 +1144,7 @@ test("eBay and Poshmark explain their distinct buyer-paid shipping fee bases", (
 });
 
 
- test("Mercari calculator distinguishes its seller fee from a separate payment-processing fee", () => {
+test("Mercari calculator distinguishes its seller fee from a separate payment-processing fee", () => {
   const html = readFileSync(join(root, "mercari-fee-calculator.html"), "utf8");
   assert.match(html, /10% seller fee applies to the item price plus buyer-paid shipping/i);
   assert.match(html, /does not charge a separate seller payment-processing fee/i);
