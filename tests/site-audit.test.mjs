@@ -1130,7 +1130,7 @@ test("eBay and Poshmark explain their distinct buyer-paid shipping fee bases", (
   const comparison = readFileSync(join(root, "poshmark-vs-ebay.html"), "utf8");
   assert.match(comparison, /For eBay, buyer-paid shipping is generally part of the fee base/i);
   assert.match(comparison, /For Poshmark, buyer-paid label shipping is separate/i);
-  const context = { window: {}, document: { querySelector() { return null; } }, Intl, Math, Number };
+  const context = { window: {}, document: { querySelector() { return null; }, createElement() { return {}; }, head: { appendChild() {} }, addEventListener() {} }, Intl, Math, Number };
   vm.runInNewContext(readFileSync(join(root, "app.js"), "utf8"), context, { filename: "app.js" });
   const calc = context.window.ResellerCalculator;
   const withBuyerLabel = calc.forward("Poshmark", 50, 10, 5, 12, 4);
