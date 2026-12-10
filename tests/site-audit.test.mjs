@@ -1183,6 +1183,8 @@ test("Mercari calculator distinguishes its seller fee from a separate payment-pr
 test("contact and reseller-profit pages provide clear, consistent visitor guidance", () => {
   const contact = readFileSync(join(root, "contact.html"), "utf8");
   assert.equal((contact.match(/<meta property="og:url"/g) || []).length, 1, "contact page must have one Open Graph URL");
+  const feeChanges = readFileSync(join(root, "2026-marketplace-fee-changes.html"), "utf8");
+  assert.equal((feeChanges.match(/<meta property="og:url"/g) || []).length, 1, "fee changes page must have one Open Graph URL");
   assert.match(contact, /What to include in a fee correction/i);
   assert.match(contact, /official help page or fee schedule/i);
   assert.match(contact, /Please do not email passwords/i);
@@ -1191,5 +1193,8 @@ test("contact and reseller-profit pages provide clear, consistent visitor guidan
   assert.match(profit, /does not calculate your personal income tax/i);
   assert.match(profit, /Net payout:/i);
   assert.match(profit, /Profit margin:/i);
+  const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  assert.match(sitemap, /<loc>https:\/\/www\.reseller-fee-calculator\.com\/contact<\/loc><lastmod>2026-12-10<\/lastmod>/);
+  assert.match(sitemap, /<loc>https:\/\/www\.reseller-fee-calculator\.com\/reseller-profit-calculator<\/loc><lastmod>2026-12-10<\/lastmod>/);
   assert.doesNotMatch(profit, /No\. Taxes, promoted listings, refunds/i);
 });
