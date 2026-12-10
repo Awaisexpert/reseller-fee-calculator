@@ -160,10 +160,22 @@ test("homepage includes a six-marketplace comparison tool with accessible result
   assert.ok(html.includes('Depop <span class="best-label">Highest estimate</span>'));
   assert.ok(html.includes("$32.90"));
   assert.ok(html.includes("fee methodology and source notes"));
-  assert.ok(html.includes("comparison.js?v=20261207-1"));
+  assert.ok(html.includes("comparison.js?v=20261210-2"));
   for (const platform of ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Whatnot"]) {
     assert.ok(html.includes(platform), "homepage comparison should identify " + platform);
   }
+});
+
+test("calculator engagement events record use without sending entered values", () => {
+  const app = readFileSync(join(root, "app.js"), "utf8");
+  const comparison = readFileSync(join(root, "comparison.js"), "utf8");
+  assert.ok(app.includes('"calculator_used"'));
+  assert.ok(app.includes('"calculator_mode_selected"'));
+  assert.ok(app.includes('data-analytics-tracked'));
+  assert.ok(app.includes('calculator_type: root.getAttribute("data-calc")'));
+  assert.ok(comparison.includes('"marketplace_comparison_used"'));
+  assert.ok(comparison.includes('marketplace_count: 6'));
+  assert.ok(comparison.includes("comparisonTracked"));
 });
 
 test("homepage comparison script uses the shared forward fee engine for all six marketplaces", () => {
