@@ -233,7 +233,18 @@
       var fn = RENDER[root.getAttribute("data-calc")];
       if (!fn) return;
       var go = function () { fn(root); };
-      root.addEventListener("input", go); root.addEventListener("change", go); go();
+      var trackUse = function () {
+        if (root.getAttribute("data-analytics-tracked") === "true") return;
+        root.setAttribute("data-analytics-tracked", "true");
+        if (typeof window.gtag === "function") {
+          window.gtag("event", "calculator_used", {
+            calculator_type: root.getAttribute("data-calc") || "calculator"
+          });
+        }
+      };
+      root.addEventListener("input", go); root.addEventListener("change", go);
+      root.addEventListener("input", trackUse); root.addEventListener("change", trackUse);
+      go();
     });
     var btns = document.querySelectorAll("[data-mode-btn]");
     btns.forEach(function (b) {
@@ -241,6 +252,9 @@
         var mode = b.getAttribute("data-mode-btn");
         btns.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
         document.querySelectorAll("[data-mode-panel]").forEach(function (p) { p.hidden = p.getAttribute("data-mode-panel") !== mode; });
+        if (typeof window.gtag === "function") {
+          window.gtag("event", "calculator_mode_selected", { calculator_mode: mode });
+        }
       });
     });
   }
