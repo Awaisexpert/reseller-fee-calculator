@@ -122,7 +122,21 @@
             <label>Whatnot completed sales in the previous 4-week period (USD)<input type="number" inputmode="decimal" min="0" step="1" value="0" data-compare-in="whatnot-volume"></label>
           </div>
           <p class="fine-print">Estimates use the fee assumptions currently built into each calculator. Optional promotions, refunds, category-specific charges, subscriptions, and other seller-specific costs may change your actual result.</p>
-          <div class="comparison-results" data-comparison-out aria-live="polite"></div>
+          <p class="fine-print">Example shown before you change the inputs: $50 item sale, $10 item cost, $5 seller-paid shipping, no buyer-paid shipping or buyer sales tax, and Whatnot Fashion at the entry tier. These are illustrative estimates using the calculator's current fee assumptions. See the <a href="/methodology">fee methodology and source notes</a>.</p>
+          <div class="comparison-results" data-comparison-out aria-live="polite">
+            <table>
+              <caption>Illustrative results for a $50 sale, ranked by estimated profit</caption>
+              <thead><tr><th scope="col">Marketplace</th><th scope="col">Estimated fees</th><th scope="col">Net payout</th><th scope="col">Profit</th><th scope="col">Margin</th></tr></thead>
+              <tbody>
+                <tr class="is-best"><th scope="row">Depop <span class="best-label">Highest estimate</span></th><td>$2.10</td><td>$42.90</td><td>$32.90</td><td>65.8%</td></tr>
+                <tr><th scope="row">Mercari</th><td>$5.00</td><td>$40.00</td><td>$30.00</td><td>60.0%</td></tr>
+                <tr><th scope="row">Etsy</th><td>$5.20</td><td>$39.80</td><td>$29.80</td><td>59.6%</td></tr>
+                <tr><th scope="row">Whatnot</th><td>$5.75</td><td>$39.25</td><td>$29.25</td><td>58.5%</td></tr>
+                <tr><th scope="row">eBay</th><td>$7.20</td><td>$37.80</td><td>$27.80</td><td>55.6%</td></tr>
+                <tr><th scope="row">Poshmark</th><td>$10.00</td><td>$35.00</td><td>$25.00</td><td>50.0%</td></tr>
+              </tbody>
+            </table>
+          </div>
           <p class="comparison-note">Compare estimates, not guaranteed proceeds. Check each marketplace's current fee rules before listing.</p>
         </form>
       </section>
