@@ -1144,6 +1144,18 @@ test("eBay and Poshmark explain their distinct buyer-paid shipping fee bases", (
 });
 
 
+test("Mercari fee guidance and the maintenance helper do not describe processing as bundled into the seller fee", () => {
+  const guide = readFileSync(join(root, "2026-marketplace-fee-changes.html"), "utf8");
+  assert.match(guide, /10% of the item price plus buyer-paid shipping/i);
+  assert.match(guide, /does not apply a separate payment-processing fee to new or updated listings/i);
+  assert.doesNotMatch(guide, /seller fee includes payment processing/i);
+  assert.match(guide, /dateModified":"2026-12-10"/);
+  const helper = readFileSync(join(root, "_build/update_fees.py"), "utf8");
+  assert.match(helper, /no separate seller payment-processing fee applies/i);
+  assert.match(helper, /no separate seller payment-processing fee\. Instant Pay costs an optional \$3/i);
+  assert.doesNotMatch(helper, /N_MERC = "The 10% fee applies[^"]*includes payment processing/i);
+});
+
 test("Mercari calculator distinguishes its seller fee from a separate payment-processing fee", () => {
   const html = readFileSync(join(root, "mercari-fee-calculator.html"), "utf8");
   assert.match(html, /10% seller fee applies to the item price plus buyer-paid shipping/i);
