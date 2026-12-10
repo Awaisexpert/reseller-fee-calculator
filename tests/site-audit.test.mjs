@@ -160,7 +160,7 @@ test("homepage includes a six-marketplace comparison tool with accessible result
   assert.ok(html.includes('Depop <span class="best-label">Highest estimate</span>'));
   assert.ok(html.includes("$32.90"));
   assert.ok(html.includes("fee methodology and source notes"));
-  assert.ok(html.includes("comparison.js?v=20261207-1"));
+  assert.ok(html.includes("comparison.js?v=20261210-2"));
   for (const platform of ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Whatnot"]) {
     assert.ok(html.includes(platform), "homepage comparison should identify " + platform);
   }
