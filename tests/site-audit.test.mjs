@@ -1178,3 +1178,18 @@ test("Mercari calculator distinguishes its seller fee from a separate payment-pr
   assert.match(html, /does not charge a separate seller payment-processing fee/i);
   assert.doesNotMatch(html, /10% fee[^.]*includes payment processing/i);
 });
+
+
+test("contact and reseller-profit pages provide clear, consistent visitor guidance", () => {
+  const contact = readFileSync(join(root, "contact.html"), "utf8");
+  assert.equal((contact.match(/<meta property="og:url"/g) || []).length, 1, "contact page must have one Open Graph URL");
+  assert.match(contact, /What to include in a fee correction/i);
+  assert.match(contact, /official help page or fee schedule/i);
+  assert.match(contact, /Please do not email passwords/i);
+  const profit = readFileSync(join(root, "reseller-profit-calculator.html"), "utf8");
+  assert.match(profit, /Buyer sales tax can affect certain marketplace fees/i);
+  assert.match(profit, /does not calculate your personal income tax/i);
+  assert.match(profit, /Net payout:/i);
+  assert.match(profit, /Profit margin:/i);
+  assert.doesNotMatch(profit, /No\. Taxes, promoted listings, refunds/i);
+});
