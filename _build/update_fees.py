@@ -16,17 +16,17 @@ SWAPS = [
  ("13.25% plus a $0.30 fixed fee", EBAY),
  ("eBay: 13.25% plus $0.30 fixed fee.", "eBay: 13.6% plus $0.30 fixed fee on orders of $10 or less, $0.40 above."),
  ("For Depop, it assumes a 10% estimated fee", "For Depop, it assumes 3.3% + $0.45 payment processing (Depop charges no selling fee in the U.S.)"),
- ("For Mercari, it assumes a 10% estimated fee", "For Mercari, it assumes a 10% fee on the item price plus buyer-paid shipping, which includes payment processing"),
- ("Mercari and Depop: 10% estimated fee.", "Mercari: 10% (payment processing included). Depop: 3.3% + $0.45 payment processing, no U.S. selling fee."),
+ ("For Mercari, it assumes a 10% estimated fee", "For Mercari, it assumes a 10% seller fee on item price plus buyer-paid shipping; no separate seller payment-processing fee applies"),
+ ("Mercari and Depop: 10% estimated fee.", "Mercari: 10% seller fee on item price plus buyer-paid shipping; no separate seller payment-processing fee. Depop: 3.3% + $0.45 payment processing, no U.S. selling fee."),
  ("- Depop: a 10% estimated fee.", "- Depop: 3.3% + $0.45 payment processing; no U.S. selling fee."),
- ("- Mercari: a 10% estimated fee.", "- Mercari: 10% on the item price plus buyer-paid shipping; payment processing included."),
+ ("- Mercari: a 10% estimated fee.", "- Mercari: 10% seller fee on item price plus buyer-paid shipping; no separate seller payment-processing fee."),
  (ETSY_OLD, ETSY_NEW),
  ("Only when an offsite ad drives the sale; mandatory at $10k+ trailing annual sales (12% past the threshold)",
   "Only when an offsite ad drives the sale; 15% under $10k in trailing 365-day sales, 12% at $10k or more (capped at $100 per order); required at $10k+"),
 ]
 N_EBAY = "eBay charges its percentage on the total sale amount, including buyer-paid shipping and sales tax. This calculator does not include sales tax. Some categories have different rates."
 N_POSH = "On Poshmark the buyer pays shipping separately and it is not part of the 20% fee, so enter $0 for shipping unless you offer a shipping discount."
-N_MERC = "The 10% fee applies to the item price plus buyer-paid shipping and includes payment processing. Instant Pay costs an optional $3."
+N_MERC = "For new and updated listings, Mercari charges a 10% seller fee on item price plus buyer-paid shipping and no separate seller payment-processing fee. Instant Pay costs an optional $3."
 N_DEPO = "Depop charges no selling fee in the U.S. The 3.3% + $0.45 is payment processing. Optional Boosted Listings cost 12%, which this calculator does not include."
 NOTES = {
  "ebay-fee-calculator.html": [N_EBAY], "poshmark-fee-calculator.html": [N_POSH], "mercari-fee-calculator.html": [N_MERC],
