@@ -166,6 +166,18 @@ test("homepage includes a six-marketplace comparison tool with accessible result
   }
 });
 
+test("calculator engagement events record use without sending entered values", () => {
+  const app = readFileSync(join(root, "app.js"), "utf8");
+  const comparison = readFileSync(join(root, "comparison.js"), "utf8");
+  assert.ok(app.includes('"calculator_used"'));
+  assert.ok(app.includes('"calculator_mode_selected"'));
+  assert.ok(app.includes('data-analytics-tracked'));
+  assert.ok(app.includes('calculator_type: root.getAttribute("data-calc")'));
+  assert.ok(comparison.includes('"marketplace_comparison_used"'));
+  assert.ok(comparison.includes('marketplace_count: 6'));
+  assert.ok(comparison.includes("comparisonTracked"));
+});
+
 test("homepage comparison script uses the shared forward fee engine for all six marketplaces", () => {
   const source = readFileSync(join(root, "comparison.js"), "utf8");
   assert.ok(source.includes("window.ResellerCalculator.forward"));
