@@ -50,8 +50,18 @@
       }
     }
 
-    form.addEventListener("input", render);
-    form.addEventListener("change", render);
+    var comparisonTracked = false;
+    var onChange = function () {
+      if (!comparisonTracked) {
+        comparisonTracked = true;
+        if (typeof window.gtag === "function") {
+          window.gtag("event", "marketplace_comparison_used", { marketplace_count: 6 });
+        }
+      }
+      render();
+    };
+    form.addEventListener("input", onChange);
+    form.addEventListener("change", onChange);
     render();
   }
 
