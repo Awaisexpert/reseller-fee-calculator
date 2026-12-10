@@ -593,7 +593,7 @@ test("Whatnot calculator page contains original practical guidance and current U
 
 test("2026 fee-change guide distinguishes confirmed changes from unchanged base fees", () => {
   const html = readFileSync(join(root, "2026-marketplace-fee-changes.html"), "utf8");
-  assert.match(html, /Checked December 7, 2026/);
+  assert.match(html, /Checked December 10, 2026/);
   assert.match(html, /September 21, 2026/);
   assert.match(html, /March 23, 2026/);
   assert.match(html, /October 14, 2026/);
