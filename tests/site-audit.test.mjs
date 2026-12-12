@@ -733,7 +733,7 @@ test("priority marketplace calculators show dated official fee sources", () => {
   ];
   for (const [file, sourceUrl] of sources) {
     const html = readFileSync(join(root, file), "utf8");
-    assert.ok(html.includes("Fee details checked " + (file === "ebay-fee-calculator.html" || file === "poshmark-fee-calculator.html" ? "December 9, 2026" : "December 8, 2026")), file + " fee review date");
+    assert.ok(html.includes("Fee details checked " + (file === "ebay-fee-calculator.html" ? "December 12, 2026" : file === "poshmark-fee-calculator.html" ? "December 9, 2026" : "December 8, 2026")), file + " fee review date");
     assert.ok(html.includes(sourceUrl), file + " official fee source");
   }
   const ebay = readFileSync(join(root, "ebay-fee-calculator.html"), "utf8");
@@ -757,7 +757,7 @@ test("sitemap lastmod matches the December 8 fee and comparison page updates", (
       slug + " sitemap lastmod must match its December 8 content update"
     );
   }
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/ebay-fee-calculator</loc><lastmod>2026-12-09</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/ebay-fee-calculator</loc><lastmod>2026-12-12</lastmod>"));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/poshmark-fee-calculator</loc><lastmod>2026-12-09</lastmod>"));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/compare-reseller-fees</loc><lastmod>2026-12-09</lastmod>"));
 });
