@@ -1190,10 +1190,10 @@ test("Etsy reverse prices include gift wrapping in proceeds and transaction fees
     const previousCent = calculator.forward("Etsy", actual.price - 0.01, 10, 5, 5, 2, options);
     if (type === "amount") {
       assert.ok(roundedForward.profit >= target - 1e-8);
-      assert.ok(previousCent.profit < target + 1e-8);
+      assert.ok(previousCent.profit < target - 1e-8);
     } else {
       assert.ok(roundedForward.margin >= target - 1e-8);
-      assert.ok(previousCent.margin < target + 1e-8);
+      assert.ok(previousCent.margin < target - 1e-8);
     }
   }
 });
