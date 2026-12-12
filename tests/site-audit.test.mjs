@@ -839,7 +839,7 @@ test("marketplace fee guide compares fee bases and links official platform polic
 
 test("2027 tax guide includes the confirmed Social Security taxable maximum", () => {
   const html = readFileSync(join(root, "reseller-tax-guide.html"), "utf8");
-  assert.match(html, /dateModified":"2026-12-08"/);
+  assert.match(html, /dateModified":"2026-12-12"/);
   assert.match(html, /\$192,300/);
   assert.ok(html.includes("https://www.ssa.gov/oact/COLA/cbb.html"));
 });
