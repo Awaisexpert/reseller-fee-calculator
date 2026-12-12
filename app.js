@@ -175,10 +175,19 @@
     if (platform === "Etsy") {
       // Etsy transaction fees apply to item + buyer-paid shipping; processing
       // also includes applicable buyer sales tax. Fixed fees include listing + processing.
-      var etsyPrice = solveLinear(fee.rate, fee.fixed, buyerShipping, buyerTax * 0.03);
+      var etsyGiftWrap = clean(options.giftWrap);
+      // Gift wrapping is seller proceeds and part of the 6.5% transaction-fee
+      // base, but it is not part of the 3% payment-processing base.
+      var etsyPrice = solveLinear(
+        fee.rate,
+        fee.fixed,
+        buyerShipping + etsyGiftWrap,
+        buyerTax * 0.03 - etsyGiftWrap * 0.03
+      );
       if (etsyPrice !== null) {
-        var etsyOrder = etsyPrice + buyerShipping;
-        var etsyFee = etsyOrder * 0.065 + (etsyOrder + buyerTax) * 0.03 + fee.fixed;
+        var etsyOrder = etsyPrice + buyerShipping + etsyGiftWrap;
+        var etsyProcessingBase = etsyPrice + buyerShipping + buyerTax;
+        var etsyFee = etsyOrder * 0.065 + etsyProcessingBase * 0.03 + fee.fixed;
         out.push({ price: etsyPrice, fee: etsyFee, label: "6.5% transaction + 3% processing (including applicable sales tax) + $0.45 fixed" });
       }
       return out;
