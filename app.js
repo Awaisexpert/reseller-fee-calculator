@@ -181,8 +181,8 @@
       var etsyPrice = solveLinear(
         fee.rate,
         fee.fixed,
-        buyerShipping + etsyGiftWrap,
-        buyerTax * 0.03 - etsyGiftWrap * 0.03
+        buyerShipping,
+        buyerTax * 0.03 - etsyGiftWrap * 0.935
       );
       if (etsyPrice !== null) {
         var etsyOrder = etsyPrice + buyerShipping + etsyGiftWrap;
