@@ -1198,3 +1198,42 @@ test("contact and reseller-profit pages provide clear, consistent visitor guidan
   assert.match(sitemap, /<loc>https:\/\/www\.reseller-fee-calculator\.com\/reseller-profit-calculator<\/loc><lastmod>2026-12-10<\/lastmod>/);
   assert.doesNotMatch(profit, /No\. Taxes, promoted listings, refunds/i);
 });
+
+
+test("eBay category fees match official U.S. individual-seller rates and thresholds", () => {
+  const calculator = loadCalculator();
+  const cases = [
+    ["standard", 1000, 136.40],
+    ["cards", 1000, 132.90],
+    ["books", 1000, 153.40],
+    ["guitars", 1000, 67.40],
+    ["heavy", 20000, 475.40],
+    ["bullion", 7500, 1020.40],
+    ["bullion", 8000, 560.40],
+    ["jewelry", 5000, 750.40],
+    ["jewelry", 5001, 450.49],
+    ["watches", 8000, 587.90],
+    ["handbags", 2000, 300.40],
+    ["handbags", 2001, 180.49],
+    ["nfts", 1000, 50.40],
+    ["sneakers", 150, 12.00],
+    ["sneakers", 149.99, 20.79864]
+  ];
+  for (const [category, amount, expected] of cases) {
+    const result = calculator.forward("eBay", amount, 0, 0, 0, 0, { ebayCategory: category });
+    assert.ok(Math.abs(result.fee - expected) < 0.000001,
+      category + " fee mismatch at $" + amount + ": " + result.fee + " vs " + expected);
+  }
+});
+
+test("eBay category-aware reverse prices reproduce the selected category's forward profit", () => {
+  const calculator = loadCalculator();
+  for (const category of Object.keys(calculator.EBAY_CATEGORIES)) {
+    const options = { ebayCategory: category };
+    const branches = calculator.reverse("eBay", 10, 25, 5, "amount", 4, 2, options);
+    assert.ok(branches.length, category + " should return a reverse-price estimate");
+    const result = calculator.forward("eBay", branches[0].price, 10, 5, 4, 2, options);
+    assert.ok(Math.abs(result.profit - 25) < 0.00001,
+      category + " reverse/forward profit mismatch: " + result.profit);
+  }
+});
