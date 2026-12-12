@@ -1169,6 +1169,35 @@ test("Etsy gift-wrap charge is included in transaction fee and seller proceeds, 
 });
 
 
+test("Etsy reverse prices include gift wrapping in proceeds and transaction fees, but not processing fees", () => {
+  const calculator = loadCalculator();
+  const options = { giftWrap: 4 };
+  for (const type of ["amount", "margin"]) {
+    const target = type === "amount" ? 25 : 25;
+    const branches = calculator.reverse("Etsy", 10, target, 5, type, 5, 2, options);
+    assert.equal(branches.length, 1);
+    const forward = calculator.forward("Etsy", branches[0].price, 10, 5, 5, 2, options);
+    if (type === "amount") {
+      assert.ok(Math.abs(forward.profit - target) < 0.000001,
+        "Etsy reverse dollar-profit price must include gift-wrap proceeds and fees");
+    } else {
+      assert.ok(Math.abs(forward.margin - target) < 0.000001,
+        "Etsy reverse margin price must include gift-wrap proceeds and fees");
+    }
+    const actual = calculator.minimumPriceForTarget("Etsy", branches[0], 10, target, 5, type, 5, 2, options);
+    assert.ok(actual, "Etsy should return a cent-safe price with gift wrapping");
+    const roundedForward = calculator.forward("Etsy", actual.price, 10, 5, 5, 2, options);
+    const previousCent = calculator.forward("Etsy", actual.price - 0.01, 10, 5, 5, 2, options);
+    if (type === "amount") {
+      assert.ok(roundedForward.profit >= target - 1e-8);
+      assert.ok(previousCent.profit < target + 1e-8);
+    } else {
+      assert.ok(roundedForward.margin >= target - 1e-8);
+      assert.ok(previousCent.margin < target + 1e-8);
+    }
+  }
+});
+
 test("Etsy gift-wrap fee basis is consistent across dedicated and comparison calculators", () => {
   const dedicated = readFileSync(join(root, "etsy-fee-calculator.html"), "utf8");
   assert.match(dedicated, /3% \+ \$0\.25 payment processing[\s\S]*?Item price \+ buyer-paid shipping \+ applicable sales tax/i);
