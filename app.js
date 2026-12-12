@@ -143,10 +143,11 @@
     }
 
     if (platform === "Mercari") {
-      var mercariPrice = solveLinear(0.10, 0, buyerShipping, 0);
+      var mercariPayoutFee = options.mercariInstantPay ? 3 : 0;
+      var mercariPrice = solveLinear(0.10, mercariPayoutFee, buyerShipping, 0);
       if (mercariPrice !== null) {
         var mercariFee = (mercariPrice + buyerShipping) * 0.10;
-        out.push({ price: mercariPrice, fee: mercariFee, label: feeLabel(platform) });
+        out.push({ price: mercariPrice, fee: mercariFee, payoutFee: mercariPayoutFee, label: feeLabel(platform) });
       }
       return out;
     }
@@ -175,10 +176,19 @@
     if (platform === "Etsy") {
       // Etsy transaction fees apply to item + buyer-paid shipping; processing
       // also includes applicable buyer sales tax. Fixed fees include listing + processing.
-      var etsyPrice = solveLinear(fee.rate, fee.fixed, buyerShipping, buyerTax * 0.03);
+      var etsyGiftWrap = clean(options.giftWrap);
+      // Gift wrapping is seller proceeds and part of the 6.5% transaction-fee
+      // base, but it is not part of the 3% payment-processing base.
+      var etsyPrice = solveLinear(
+        fee.rate,
+        fee.fixed,
+        buyerShipping,
+        buyerTax * 0.03 - etsyGiftWrap * 0.935
+      );
       if (etsyPrice !== null) {
-        var etsyOrder = etsyPrice + buyerShipping;
-        var etsyFee = etsyOrder * 0.065 + (etsyOrder + buyerTax) * 0.03 + fee.fixed;
+        var etsyOrder = etsyPrice + buyerShipping + etsyGiftWrap;
+        var etsyProcessingBase = etsyPrice + buyerShipping + buyerTax;
+        var etsyFee = etsyOrder * 0.065 + etsyProcessingBase * 0.03 + fee.fixed;
         out.push({ price: etsyPrice, fee: etsyFee, label: "6.5% transaction + 3% processing (including applicable sales tax) + $0.45 fixed" });
       }
       return out;
@@ -232,7 +242,7 @@
     for (var i = 0; i < 10000; i++) {
       result = forward(platform, price, cost, shipping, buyerShipping, buyerTax, options);
       var achieved = type === "margin" ? result.margin + 1e-8 >= target : result.profit + 1e-8 >= target;
-      if (achieved) return { price: price, fee: result.fee, profit: result.profit, margin: result.margin };
+      if (achieved) return { price: price, fee: result.fee, payoutFee: result.payoutFee || 0, profit: result.profit, margin: result.margin };
       price = round(price + 0.01);
     }
     return null;
@@ -241,14 +251,14 @@
   function renderReverse(root) {
     var out = root.querySelector("[data-out]"), type = read(root, "type") || "amount", target = clean(read(root, "target")), html = "";
     var cost = read(root, "cost"), shipping = read(root, "ship"), buyerShipping = read(root, "buyer"), buyerTax = read(root, "tax");
-    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap"), ebayCategory: read(root, "ebay-category") || "standard" };
+    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap"), mercariInstantPay: readChecked(root, "instantpay"), ebayCategory: read(root, "ebay-category") || "standard" };
     ALL.forEach(function (p) {
       var branches = reverse(p, cost, target, shipping, type, buyerShipping, buyerTax, options);
       if (!branches.length) { html += card("<h3>" + p + "</h3><p>This target is not achievable with the selected assumptions.</p>"); return; }
       branches.forEach(function (b) {
         var actual = minimumPriceForTarget(p, b, cost, target, shipping, type, buyerShipping, buyerTax, options);
         if (!actual) { html += card("<h3>" + p + "</h3><p>This target is not achievable with the selected assumptions.</p>"); return; }
-        html += card("<h3>" + p + '</h3><p>Minimum listing price (rounded up to cents)</p><p class="value">' + money(actual.price) + "</p><p>Estimated fee: " + money(round(actual.fee)) + "</p><p>Estimated profit: " + money(round(actual.profit)) + "</p><p>Estimated margin: " + actual.margin.toFixed(1) + "%</p><p>" + b.label + "</p><p>" + (type === "margin" ? target + "% target margin" : money(target) + " target profit") + "</p>");
+        html += card("<h3>" + p + '</h3><p>Minimum listing price (rounded up to cents)</p><p class="value">' + money(actual.price) + "</p><p>Estimated fee: " + money(round(actual.fee)) + "</p>" + (actual.payoutFee ? "<p>Optional payout fee: " + money(actual.payoutFee) + "</p>" : "") + "<p>Estimated profit: " + money(round(actual.profit)) + "</p><p>Estimated margin: " + actual.margin.toFixed(1) + "%</p><p>" + b.label + "</p><p>" + (type === "margin" ? target + "% target margin" : money(target) + " target profit") + "</p>");
       });
     });
     out.innerHTML = html;
