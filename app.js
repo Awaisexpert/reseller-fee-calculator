@@ -50,7 +50,7 @@
     cards: "Trading cards & non-bullion coins (13.25%)",
     books: "Books, movies, TV & most music (15.3%)",
     guitars: "Guitars & basses (6.7%)",
-    sneakers: "Sneakers over $150 (8%, no per-order fee)",
+    sneakers: "Athletic sneakers $150 or more (8%, no per-order fee)",
     heavy: "Heavy equipment (3% up to $15,000; 0.5% above)",
     bullion: "Bullion (13.6% up to $7,500; 7% above)",
     jewelry: "Most jewelry & watches (15% up to $5,000; 9% above)",
@@ -61,7 +61,7 @@
   function ebayFee(category, amount) {
     category = EBAY_CATEGORIES[category] ? category : "standard";
     var fixed = amount <= 10 ? 0.30 : 0.40, variable = 0;
-    if (category === "sneakers" && amount > 150) return amount * 0.08;
+    if (category === "sneakers" && amount >= 150) return amount * 0.08;
     if (category === "cards") variable = Math.min(amount, 7500) * 0.1325 + Math.max(0, amount - 7500) * 0.0235;
     else if (category === "books") variable = Math.min(amount, 7500) * 0.153 + Math.max(0, amount - 7500) * 0.0235;
     else if (category === "guitars") variable = Math.min(amount, 7500) * 0.067 + Math.max(0, amount - 7500) * 0.0235;
