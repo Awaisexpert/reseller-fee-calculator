@@ -1336,3 +1336,92 @@ test("eBay sneaker reverse-price explanation does not incorrectly promise a per-
   assert.match(result.label, /no per-order fee when the total sale amount is \$150 or more/i);
   assert.match(result.label, /below \$150, the standard rate and per-order fee apply/i);
 });
+
+
+test("Mercari reverse pricing includes the optional $3 Instant Pay withdrawal", () => {
+  const calculator = loadCalculator();
+  for (const type of ["amount", "margin"]) {
+    for (const instantPay of [false, true]) {
+      const options = { mercariInstantPay: instantPay };
+      const target = type === "amount" ? 25 : 30;
+      const branch = calculator.reverse("Mercari", 10, target, 5, type, 4, 2, options)[0];
+      assert.ok(branch, "Mercari should return a " + type + " estimate");
+      const actual = calculator.minimumPriceForTarget("Mercari", branch, 10, target, 5, type, 4, 2, options);
+      assert.ok(actual);
+      const forward = calculator.forward("Mercari", actual.price, 10, 5, 4, 2, options);
+      assert.ok(type === "amount" ? forward.profit >= target - 1e-8 : forward.margin >= target - 1e-8);
+      assert.equal(actual.payoutFee, instantPay ? 3 : 0);
+      const previous = calculator.forward("Mercari", actual.price - 0.01, 10, 5, 4, 2, options);
+      assert.ok(type === "amount" ? previous.profit < target - 1e-8 : previous.margin < target - 1e-8);
+    }
+  }
+});
+
+test("Poshmark reverse estimates respect the $15 fee boundary", () => {
+  const calculator = loadCalculator();
+  for (const targetPrice of [14.99, 15, 15.01]) {
+    const targetProfit = targetPrice - 10 - (targetPrice < 15 ? 2.95 : targetPrice * 0.20);
+    const branches = calculator.reverse("Poshmark", 10, targetProfit, 0, "amount", 0, 0);
+    const matching = branches.find((item) => Math.abs(item.price - targetPrice) < 1e-8);
+    assert.ok(matching, "expected reverse branch at $" + targetPrice);
+    const forward = calculator.forward("Poshmark", matching.price, 10, 0, 0, 0);
+    assert.ok(Math.abs(forward.profit - targetProfit) < 1e-8);
+  }
+  const atBoundary = calculator.forward("Poshmark", 15, 0, 0, 0, 0);
+  assert.equal(atBoundary.fee, 3);
+});
+
+test("Whatnot reverse/forward parity covers every public U.S. category and volume tier", () => {
+  const calculator = loadCalculator();
+  const categories = Object.keys(calculator.WHATNOT_RATES);
+  const volumes = [0, 14999.99, 15000, 34999.99, 35000, 49999.99, 50000, 99999.99, 100000, 249999.99, 250000, 499999.99, 500000];
+  for (const category of categories) {
+    for (const volume of volumes) {
+      const options = { whatnotCategory: category, whatnotVolume: volume };
+      for (const type of ["amount", "margin"]) {
+        const target = type === "amount" ? 20 : 25;
+        const branch = calculator.reverse("Whatnot", 10, target, 5, type, 4, 2, options)[0];
+        assert.ok(branch, category + " at volume " + volume + " should have a reverse estimate");
+        const actual = calculator.minimumPriceForTarget("Whatnot", branch, 10, target, 5, type, 4, 2, options);
+        assert.ok(actual, category + " at volume " + volume + " should reach target");
+        const forward = calculator.forward("Whatnot", actual.price, 10, 5, 4, 2, options);
+        assert.ok(type === "amount" ? forward.profit >= target - 1e-8 : forward.margin >= target - 1e-8,
+          category + " at volume " + volume + " failed " + type + " parity");
+        const previous = calculator.forward("Whatnot", actual.price - 0.01, 10, 5, 4, 2, options);
+        assert.ok(type === "amount" ? previous.profit < target - 1e-8 : previous.margin < target - 1e-8,
+          category + " at volume " + volume + " was not cent-minimal");
+      }
+    }
+  }
+});
+
+test("Etsy reverse pricing includes gift-wrap proceeds and transaction fee, but excludes it from processing base", () => {
+  const calculator = loadCalculator();
+  for (const type of ["amount", "margin"]) {
+    const target = type === "amount" ? 25 : 30;
+    const options = { giftWrap: 6 };
+    const branch = calculator.reverse("Etsy", 10, target, 5, type, 4, 2, options)[0];
+    assert.ok(branch);
+    const actual = calculator.minimumPriceForTarget("Etsy", branch, 10, target, 5, type, 4, 2, options);
+    assert.ok(actual);
+    const forward = calculator.forward("Etsy", actual.price, 10, 5, 4, 2, options);
+    assert.ok(type === "amount" ? forward.profit >= target - 1e-8 : forward.margin >= target - 1e-8);
+    const expectedFee = (actual.price + 4 + 6) * 0.065 + (actual.price + 4 + 2) * 0.03 + 0.45;
+    assert.ok(Math.abs(forward.fee - expectedFee) < 1e-8);
+    const previous = calculator.forward("Etsy", actual.price - 0.01, 10, 5, 4, 2, options);
+    assert.ok(type === "amount" ? previous.profit < target - 1e-8 : previous.margin < target - 1e-8);
+  }
+});
+
+test("reverse calculator exposes Mercari Instant Pay and Etsy gift wrap on both reverse interfaces", () => {
+  const home = readFileSync(join(root, "index.html"), "utf8");
+  const reverse = readFileSync(join(root, "reverse-price-calculator.html"), "utf8");
+  for (const html of [home, reverse]) {
+    assert.match(html, /data-calc="reverse"/);
+    assert.match(html, /data-in="instantpay"/);
+    assert.match(html, /Mercari Instant Pay \(\$3 per withdrawal\)/);
+    assert.match(html, /data-in="giftwrap"/);
+    assert.match(html, /successful Direct Deposit is free/i);
+    assert.match(html, /Gift-wrap proceeds are included in Etsy reverse pricing/i);
+  }
+});
