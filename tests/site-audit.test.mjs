@@ -473,6 +473,8 @@ test("Facebook Marketplace vs eBay comparison page is indexable, linked, and inc
   assert.match(html, /\$5\.90/);
   assert.match(html, /\$8\.42/);
   assert.match(html, /eligible U\.S\. shipped order/i);
+  assert.match(html, /not a verified universal Meta rate/i);
+  assert.match(html, /check the fee shown in your own seller account/i);
   assert.ok(html.includes("https://www.facebook.com/help/329122794534612"));
 });
 
@@ -663,6 +665,9 @@ test("2027 reseller tax guide uses current official IRS figures and separates se
   assert.match(html, /15\.3%/);
   assert.match(html, /\$20,000/);
   assert.match(html, /more than 200 transactions/);
+  assert.match(html, /2027 filing season specifically concerns 2026 federal returns/i);
+  assert.ok(html.includes("https://www.irs.gov/newsroom/irs-reminder-get-ready-now-for-2027-filing-season"));
+  assert.ok(html.includes("https://www.irs.gov/instructions/i1099k"));
   assert.match(html, /does not decide whether money is taxable/i);
   assert.match(html, /sales tax a buyer pays at checkout is not the same as your income tax/i);
   for (const url of [
@@ -675,7 +680,7 @@ test("2027 reseller tax guide uses current official IRS figures and separates se
     "https://depophelp.zendesk.com/hc/en-gb/articles/360012516318-State-Sales-Tax-in-the-US",
     "https://www.mercari.com/us/help_center/article/467/"
   ]) assert.ok(html.includes(url), "tax guide must link to official source " + url);
-  assert.match(sitemap, /<loc>https:\/\/www\.reseller-fee-calculator\.com\/reseller-tax-guide<\/loc><lastmod>2026-12-08<\/lastmod>/);
+  assert.match(sitemap, /<loc>https:\/\/www\.reseller-fee-calculator\.com\/reseller-tax-guide<\/loc><lastmod>2026-12-12<\/lastmod>/);
 });
 
 
@@ -834,7 +839,7 @@ test("marketplace fee guide compares fee bases and links official platform polic
 
 test("2027 tax guide includes the confirmed Social Security taxable maximum", () => {
   const html = readFileSync(join(root, "reseller-tax-guide.html"), "utf8");
-  assert.match(html, /dateModified":"2026-12-08"/);
+  assert.match(html, /dateModified":"2026-12-12"/);
   assert.match(html, /\$192,300/);
   assert.ok(html.includes("https://www.ssa.gov/oact/COLA/cbb.html"));
 });
