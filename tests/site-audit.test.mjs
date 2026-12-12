@@ -1421,7 +1421,9 @@ test("reverse calculator exposes Mercari Instant Pay and Etsy gift wrap on both 
     assert.match(html, /data-in="instantpay"/);
     assert.match(html, /Mercari Instant Pay \(\$3 per withdrawal\)/);
     assert.match(html, /data-in="giftwrap"/);
-    assert.match(html, /successful Direct Deposit is free/i);
-    assert.match(html, /Gift-wrap proceeds are included in Etsy reverse pricing/i);
   }
+  assert.match(home, /successful Direct Deposit is free/i);
+  assert.match(home, /Etsy gift-wrap proceeds are included in reverse pricing/i);
+  assert.match(reverse, /successful Direct Deposit is free/i);
+  assert.match(reverse, /Gift-wrap proceeds are included in Etsy reverse pricing/i);
 });
