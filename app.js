@@ -152,10 +152,22 @@
     }
 
     if (platform === "Depop") {
-      var depopPrice = solveLinear(0.033, 0.45, buyerShipping + buyerTax, 0);
-      if (depopPrice !== null) {
-        var depopFee = (depopPrice + buyerShipping + buyerTax) * 0.033 + 0.45;
-        out.push({ price: depopPrice, fee: depopFee, label: feeLabel(platform) });
+      // Match the forward calculator: Boosted Listings add 12% to the item
+      // price and, when the seller arranges shipping, buyer-paid shipping.
+      var depopBoostRate = options.depopBoosted ? 0.12 : 0;
+      var depopBoostShipping = options.depopBoosted && options.depopUsesOwnShipping ? buyerShipping : 0;
+      var depopDenominator = 1 - 0.033 - depopBoostRate - margin;
+      var depopPrice = depopDenominator > 0
+        ? (expenses + desiredProfit - buyerShipping + 0.033 * (buyerShipping + buyerTax) + 0.45 + depopBoostRate * depopBoostShipping) / depopDenominator
+        : null;
+      if (depopPrice !== null && Number.isFinite(depopPrice) && depopPrice >= 0) {
+        var depopFee = (depopPrice + buyerShipping + buyerTax) * 0.033 + 0.45
+          + depopBoostRate * (depopPrice + depopBoostShipping);
+        out.push({
+          price: depopPrice,
+          fee: depopFee,
+          label: depopBoostRate ? "3.3% + $0.45 processing + 12% Boosted Listing" : feeLabel(platform)
+        });
       }
       return out;
     }
@@ -229,7 +241,7 @@
   function renderReverse(root) {
     var out = root.querySelector("[data-out]"), type = read(root, "type") || "amount", target = clean(read(root, "target")), html = "";
     var cost = read(root, "cost"), shipping = read(root, "ship"), buyerShipping = read(root, "buyer"), buyerTax = read(root, "tax");
-    var options = { whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap"), ebayCategory: read(root, "ebay-category") || "standard" };
+    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap"), ebayCategory: read(root, "ebay-category") || "standard" };
     ALL.forEach(function (p) {
       var branches = reverse(p, cost, target, shipping, type, buyerShipping, buyerTax, options);
       if (!branches.length) { html += card("<h3>" + p + "</h3><p>This target is not achievable with the selected assumptions.</p>"); return; }
