@@ -25,7 +25,8 @@
       var buyerShipping = read("buyer-shipping");
       var tax = read("tax");
       var whatnotCategory = form.querySelector('[data-compare-in="whatnot-category"]');
-      var whatnotOptions = { whatnotCategory: whatnotCategory ? whatnotCategory.value : "fashion", whatnotVolume: read("whatnot-volume") };
+      var ebayCategory = form.querySelector('[data-compare-in="ebay-category"]');
+      var whatnotOptions = { whatnotCategory: whatnotCategory ? whatnotCategory.value : "fashion", whatnotVolume: read("whatnot-volume"), ebayCategory: ebayCategory ? ebayCategory.value : "standard" };
       var rows = platforms.map(function (platform) {
         return window.ResellerCalculator.forward(platform, price, cost, shipping, buyerShipping, tax, whatnotOptions);
       }).sort(function (a, b) {
