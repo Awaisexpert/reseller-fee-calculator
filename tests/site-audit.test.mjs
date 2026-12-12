@@ -733,7 +733,7 @@ test("priority marketplace calculators show dated official fee sources", () => {
   ];
   for (const [file, sourceUrl] of sources) {
     const html = readFileSync(join(root, file), "utf8");
-    assert.ok(html.includes("Fee details checked " + (file === "ebay-fee-calculator.html" || file === "poshmark-fee-calculator.html" ? "December 9, 2026" : "December 8, 2026")), file + " fee review date");
+    assert.ok(html.includes("Fee details checked " + (file === "ebay-fee-calculator.html" ? "December 12, 2026" : file === "poshmark-fee-calculator.html" ? "December 9, 2026" : "December 8, 2026")), file + " fee review date");
     assert.ok(html.includes(sourceUrl), file + " official fee source");
   }
   const ebay = readFileSync(join(root, "ebay-fee-calculator.html"), "utf8");
@@ -757,7 +757,7 @@ test("sitemap lastmod matches the December 8 fee and comparison page updates", (
       slug + " sitemap lastmod must match its December 8 content update"
     );
   }
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/ebay-fee-calculator</loc><lastmod>2026-12-09</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/ebay-fee-calculator</loc><lastmod>2026-12-12</lastmod>"));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/poshmark-fee-calculator</loc><lastmod>2026-12-09</lastmod>"));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/compare-reseller-fees</loc><lastmod>2026-12-09</lastmod>"));
 });
@@ -1236,4 +1236,25 @@ test("eBay category-aware reverse prices reproduce the selected category's forwa
     assert.ok(Math.abs(result.profit - 25) < 0.00001,
       category + " reverse/forward profit mismatch: " + result.profit);
   }
+});
+
+
+test("dedicated eBay calculator uses the shared category selector and clear fee exclusions", () => {
+  const html = readFileSync(join(root, "ebay-fee-calculator.html"), "utf8");
+  assert.match(html, /data-in="ebay-category"/);
+  for (const category of ["standard", "cards", "books", "guitars", "sneakers", "heavy", "bullion", "jewelry", "watches", "handbags", "nfts"]) {
+    assert.ok(html.includes('value="' + category + '"'), "dedicated eBay calculator must offer " + category);
+  }
+  assert.match(html, /Heavy equipment has a \$20 insertion fee that is not included/i);
+  assert.match(html, /Store-subscription discounts/i);
+  assert.match(html, /app\.js\?v=20261212-2/);
+});
+
+test("eBay sneaker reverse-price explanation does not incorrectly promise a per-order fee", () => {
+  const calculator = loadCalculator();
+  const options = { ebayCategory: "sneakers" };
+  const result = calculator.reverse("eBay", 10, 25, 5, "amount", 0, 0, options)[0];
+  assert.ok(result);
+  assert.match(result.label, /no per-order fee when the total sale amount is \$150 or more/i);
+  assert.match(result.label, /below \$150, the standard rate and per-order fee apply/i);
 });

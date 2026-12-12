@@ -75,6 +75,7 @@
     return variable + fixed;
   }
   function ebayFeeLabel(category) {
+    if (category === "sneakers") return "8% with no per-order fee when the total sale amount is $150 or more; below $150, the standard rate and per-order fee apply";
     return (EBAY_CATEGORIES[category] || EBAY_CATEGORIES.standard) + "; per-order fee usually $0.30 or $0.40";
   }
   var feeLabel = function (p) { if (p === "eBay") return "eBay category-based final value fee"; if (p === "Whatnot") return "Whatnot commission + 2.9% processing + $0.30"; var f = FEES[p]; return parseFloat((f.rate * 100).toFixed(2)) + "% fee" + (f.fixed ? " + " + money(f.fixed) : ""); };
