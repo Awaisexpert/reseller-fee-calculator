@@ -127,7 +127,7 @@
       var desired = type === "margin" ? margin : target;
       function meets(price) {
         var result = forward(platform, price, cost, shipping, buyerShipping, buyerTax, ebayOptions);
-        return type === "margin" ? result.margin + 1e-9 >= desired : result.profit + 1e-9 >= desired;
+        return type === "margin" ? result.margin / 100 + 1e-9 >= desired : result.profit + 1e-9 >= desired;
       }
       var low = 0, high = Math.max(1, expenses + desired + buyerShipping + 1);
       while (!meets(high) && high < 1000000000) high *= 2;
