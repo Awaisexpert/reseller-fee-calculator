@@ -12,6 +12,136 @@
       ],
       "destination": "https://www.reseller-fee-calculator.com/:path*",
       "statusCode": 308
+    },
+    {
+      "source": "/2026-marketplace-fee-changes.html",
+      "destination": "/2026-marketplace-fee-changes",
+      "permanent": true
+    },
+    {
+      "source": "/about.html",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/compare-reseller-fees.html",
+      "destination": "/compare-reseller-fees",
+      "permanent": true
+    },
+    {
+      "source": "/contact.html",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/depop-fee-calculator.html",
+      "destination": "/depop-fee-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/depop-vs-poshmark.html",
+      "destination": "/depop-vs-poshmark",
+      "permanent": true
+    },
+    {
+      "source": "/ebay-fee-calculator.html",
+      "destination": "/ebay-fee-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/ebay-vs-mercari.html",
+      "destination": "/ebay-vs-mercari",
+      "permanent": true
+    },
+    {
+      "source": "/etsy-fee-calculator.html",
+      "destination": "/etsy-fee-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/etsy-vs-depop.html",
+      "destination": "/etsy-vs-depop",
+      "permanent": true
+    },
+    {
+      "source": "/facebook-marketplace-vs-ebay.html",
+      "destination": "/facebook-marketplace-vs-ebay",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-price-for-resale.html",
+      "destination": "/how-to-price-for-resale",
+      "permanent": true
+    },
+    {
+      "source": "/marketplace-fee-guide.html",
+      "destination": "/marketplace-fee-guide",
+      "permanent": true
+    },
+    {
+      "source": "/mercari-fee-calculator.html",
+      "destination": "/mercari-fee-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/mercari-vs-poshmark.html",
+      "destination": "/mercari-vs-poshmark",
+      "permanent": true
+    },
+    {
+      "source": "/methodology.html",
+      "destination": "/methodology",
+      "permanent": true
+    },
+    {
+      "source": "/poshmark-fee-calculator.html",
+      "destination": "/poshmark-fee-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/poshmark-vs-ebay.html",
+      "destination": "/poshmark-vs-ebay",
+      "permanent": true
+    },
+    {
+      "source": "/reseller-fee-glossary.html",
+      "destination": "/reseller-fee-glossary",
+      "permanent": true
+    },
+    {
+      "source": "/reseller-profit-calculator.html",
+      "destination": "/reseller-profit-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/reseller-tax-guide.html",
+      "destination": "/reseller-tax-guide",
+      "permanent": true
+    },
+    {
+      "source": "/reverse-price-calculator.html",
+      "destination": "/reverse-price-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/vinted-fee-calculator.html",
+      "destination": "/vinted-fee-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/vinted-vs-depop.html",
+      "destination": "/vinted-vs-depop",
+      "permanent": true
+    },
+    {
+      "source": "/whatnot-fee-calculator.html",
+      "destination": "/whatnot-fee-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/whatnot-vs-ebay.html",
+      "destination": "/whatnot-vs-ebay",
+      "permanent": true
     }
   ],
   "headers": [
