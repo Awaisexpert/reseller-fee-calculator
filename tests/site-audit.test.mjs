@@ -1237,3 +1237,24 @@ test("eBay category-aware reverse prices reproduce the selected category's forwa
       category + " reverse/forward profit mismatch: " + result.profit);
   }
 });
+
+
+test("dedicated eBay calculator uses the shared category selector and clear fee exclusions", () => {
+  const html = readFileSync(join(root, "ebay-fee-calculator.html"), "utf8");
+  assert.match(html, /data-in="ebay-category"/);
+  for (const category of ["standard", "cards", "books", "guitars", "sneakers", "heavy", "bullion", "jewelry", "watches", "handbags", "nfts"]) {
+    assert.ok(html.includes('value="' + category + '"'), "dedicated eBay calculator must offer " + category);
+  }
+  assert.match(html, /Heavy equipment has a \$20 insertion fee that is not included/i);
+  assert.match(html, /Store-subscription discounts/i);
+  assert.match(html, /app\.js\?v=20261212-2/);
+});
+
+test("eBay sneaker reverse-price explanation does not incorrectly promise a per-order fee", () => {
+  const calculator = loadCalculator();
+  const options = { ebayCategory: "sneakers" };
+  const result = calculator.reverse("eBay", 10, 25, 5, "amount", 0, 0, options)[0];
+  assert.ok(result);
+  assert.match(result.label, /no per-order fee when the total sale amount is \$150 or more/i);
+  assert.match(result.label, /below \$150, the standard rate and per-order fee apply/i);
+});
