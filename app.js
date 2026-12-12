@@ -45,7 +45,39 @@
   var clean = function (v) { return Math.max(0, Number(v) || 0); };
   var round = function (v) { return Math.round((v + Number.EPSILON) * 100) / 100; };
   var roundUpCent = function (v) { return Math.ceil((v - 1e-9) * 100) / 100; };
-  var feeLabel = function (p) { if (p === "eBay") return "13.6% fee + $0.30-$0.40"; if (p === "Whatnot") return "Whatnot commission + 2.9% processing + $0.30"; var f = FEES[p]; return parseFloat((f.rate * 100).toFixed(2)) + "% fee" + (f.fixed ? " + " + money(f.fixed) : ""); };
+  var EBAY_CATEGORIES = {
+    standard: "Most categories (13.6%)",
+    cards: "Trading cards & non-bullion coins (13.25%)",
+    books: "Books, movies, TV & most music (15.3%)",
+    guitars: "Guitars & basses (6.7%)",
+    sneakers: "Athletic sneakers $150 or more (8%, no per-order fee)",
+    heavy: "Heavy equipment (3% up to $15,000; 0.5% above)",
+    bullion: "Bullion (13.6% up to $7,500; 7% above)",
+    jewelry: "Most jewelry & watches (15% up to $5,000; 9% above)",
+    watches: "Watches, parts & accessories (tiered rates)",
+    handbags: "Women's bags & handbags (15% up to $2,000; 9% above)",
+    nfts: "NFTs (5%)"
+  };
+  function ebayFee(category, amount) {
+    category = EBAY_CATEGORIES[category] ? category : "standard";
+    var fixed = amount <= 10 ? 0.30 : 0.40, variable = 0;
+    if (category === "sneakers" && amount >= 150) return amount * 0.08;
+    if (category === "cards") variable = Math.min(amount, 7500) * 0.1325 + Math.max(0, amount - 7500) * 0.0235;
+    else if (category === "books") variable = Math.min(amount, 7500) * 0.153 + Math.max(0, amount - 7500) * 0.0235;
+    else if (category === "guitars") variable = Math.min(amount, 7500) * 0.067 + Math.max(0, amount - 7500) * 0.0235;
+    else if (category === "heavy") variable = Math.min(amount, 15000) * 0.03 + Math.max(0, amount - 15000) * 0.005;
+    else if (category === "bullion") variable = amount * (amount > 7500 ? 0.07 : 0.136);
+    else if (category === "jewelry") variable = amount * (amount > 5000 ? 0.09 : 0.15);
+    else if (category === "watches") variable = Math.min(amount, 1000) * 0.15 + Math.min(Math.max(amount - 1000, 0), 6500) * 0.065 + Math.max(amount - 7500, 0) * 0.03;
+    else if (category === "handbags") variable = amount * (amount > 2000 ? 0.09 : 0.15);
+    else if (category === "nfts") variable = amount * 0.05;
+    else variable = Math.min(amount, 7500) * 0.136 + Math.max(0, amount - 7500) * 0.0235;
+    return variable + fixed;
+  }
+  function ebayFeeLabel(category) {
+    return (EBAY_CATEGORIES[category] || EBAY_CATEGORIES.standard) + "; per-order fee usually $0.30 or $0.40";
+  }
+  var feeLabel = function (p) { if (p === "eBay") return "eBay category-based final value fee"; if (p === "Whatnot") return "Whatnot commission + 2.9% processing + $0.30"; var f = FEES[p]; return parseFloat((f.rate * 100).toFixed(2)) + "% fee" + (f.fixed ? " + " + money(f.fixed) : ""); };
 
   function reverse(platform, cost, target, shipping, type, buyerShipping, buyerTax, options) {
     cost = clean(cost); target = clean(target); shipping = clean(shipping); buyerShipping = clean(buyerShipping); buyerTax = clean(buyerTax);
@@ -90,23 +122,22 @@
     }
 
     if (platform === "eBay") {
-      var ebayCandidates = [
-        { rate: 0.136, fixed: 0.30, constant: 0, minBase: 0, maxBase: 10 },
-        { rate: 0.136, fixed: 0.40, constant: 0, minBase: 10, maxBase: 7500 },
-        { rate: 0.0235, fixed: 0.40, constant: 843.75, minBase: 7500, maxBase: Infinity }
-      ];
-      ebayCandidates.forEach(function (tier) {
-        var price = solveLinear(tier.rate, tier.fixed, buyerShipping + buyerTax, tier.constant);
-        if (price === null) return;
-        var feeBase = price + buyerShipping + buyerTax;
-        if (feeBase <= tier.minBase || feeBase > tier.maxBase) return;
-        var result = forward(platform, price, cost, shipping, buyerShipping, buyerTax);
-        var actual = type === "margin" ? result.profit / (price || 1) : result.profit;
-        var expected = type === "margin" ? margin : target;
-        if (Math.abs(actual - expected) < 0.000001) {
-          out.push({ price: price, fee: result.fee, label: feeLabel(platform) });
-        }
-      });
+      // Search the fee schedule directly so category and threshold changes are handled.
+      var ebayOptions = options;
+      var desired = type === "margin" ? margin : target;
+      function meets(price) {
+        var result = forward(platform, price, cost, shipping, buyerShipping, buyerTax, ebayOptions);
+        return type === "margin" ? result.margin / 100 + 1e-9 >= desired : result.profit + 1e-9 >= desired;
+      }
+      var low = 0, high = Math.max(1, expenses + desired + buyerShipping + 1);
+      while (!meets(high) && high < 1000000000) high *= 2;
+      if (!meets(high)) return out;
+      for (var step = 0; step < 64; step++) {
+        var mid = (low + high) / 2;
+        if (meets(mid)) high = mid; else low = mid;
+      }
+      var estimate = forward(platform, high, cost, shipping, buyerShipping, buyerTax, ebayOptions);
+      out.push({ price: high, fee: estimate.fee, label: ebayFeeLabel(ebayOptions.ebayCategory) });
       return out;
     }
 
@@ -155,7 +186,7 @@
     var feeBase = proceedsBase, fee = 0, payoutFee = 0;
     if (platform === "eBay") {
       feeBase += buyerTax;
-      fee = Math.min(feeBase, 7500) * 0.136 + Math.max(0, feeBase - 7500) * 0.0235 + (feeBase <= 10 ? 0.30 : 0.40);
+      fee = ebayFee(options.ebayCategory, feeBase);
     } else if (platform === "Depop") {
       feeBase += buyerTax;
       fee = feeBase * 0.033 + 0.45;
@@ -197,7 +228,7 @@
   function renderReverse(root) {
     var out = root.querySelector("[data-out]"), type = read(root, "type") || "amount", target = clean(read(root, "target")), html = "";
     var cost = read(root, "cost"), shipping = read(root, "ship"), buyerShipping = read(root, "buyer"), buyerTax = read(root, "tax");
-    var options = { whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap") };
+    var options = { whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap"), ebayCategory: read(root, "ebay-category") || "standard" };
     ALL.forEach(function (p) {
       var branches = reverse(p, cost, target, shipping, type, buyerShipping, buyerTax, options);
       if (!branches.length) { html += card("<h3>" + p + "</h3><p>This target is not achievable with the selected assumptions.</p>"); return; }
@@ -213,7 +244,7 @@
   function renderForward(root) {
     var out = root.querySelector("[data-out]"), reco = root.querySelector("[data-reco]");
     var list = (root.getAttribute("data-platforms") || ALL.join(",")).split(",");
-    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", mercariInstantPay: readChecked(root, "instantpay"), whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap") };
+    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", mercariInstantPay: readChecked(root, "instantpay"), whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap"), ebayCategory: read(root, "ebay-category") || "standard" };
     var rows = list.map(function (p) { return forward(p, read(root, "price"), read(root, "cost"), read(root, "ship"), read(root, "buyer"), read(root, "tax"), options); });
     if (rows.length > 1) rows.sort(function (a, b) { return b.profit - a.profit; });
     out.innerHTML = rows.map(function (r, i) {
@@ -278,6 +309,6 @@
     document.body.appendChild(s);
   }
 
-  window.ResellerCalculator = { FEES: FEES, WHATNOT_RATES: WHATNOT_RATES, whatnotTier: whatnotTier, whatnotRate: whatnotRate, money: money, round: round, roundUpCent: roundUpCent, minimumPriceForTarget: minimumPriceForTarget, reverse: reverse, forward: forward };
+  window.ResellerCalculator = { FEES: FEES, WHATNOT_RATES: WHATNOT_RATES, EBAY_CATEGORIES: EBAY_CATEGORIES, ebayFee: ebayFee, whatnotTier: whatnotTier, whatnotRate: whatnotRate, money: money, round: round, roundUpCent: roundUpCent, minimumPriceForTarget: minimumPriceForTarget, reverse: reverse, forward: forward };
   document.addEventListener("DOMContentLoaded", function () { initCalcs(); initMenu(); injectSpeedInsights(); });
 })();
