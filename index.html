@@ -80,8 +80,10 @@
               <select data-in="whatnot-category"><option value="fashion">Fashion</option><option value="sports">Sports</option><option value="tcg">Trading cards (TCG)</option><option value="collectibles">Other collectibles</option><option value="coins">Coins</option><option value="other">Other categories</option></select>
             </label>
             <label>Whatnot completed sales in the previous 4-week period (USD)<input type="number" inputmode="decimal" min="0" step="1" value="0" data-in="whatnot-volume"></label>
+            <label class="check-label"><input type="checkbox" data-in="boost"> Depop Boosted Listing (12%)</label>
+            <label>Depop shipping method for boost fee<select data-in="depop-shipping"><option value="label">Depop shipping label</option><option value="own">I arrange my own shipping</option></select></label>
           </div>
-          <p class="fine-print">eBay's standard individual-seller final value fees vary by category; choose the closest category above. Listing/insertion fees (including the $20 heavy-equipment insertion fee where applicable), Store-subscription rates, and optional fees are not included. Buyer-paid shipping is included in fee or proceeds estimates for eBay, Mercari, Etsy, Depop, and Whatnot; Poshmark shipping is excluded unless you offer a shipping discount. Buyer sales tax is included in eBay and Depop percentage-fee estimates, Etsy payment processing, and Whatnot payment processing.</p>
+          <p class="fine-print">eBay's standard individual-seller final value fees vary by category; choose the closest category above. Listing/insertion fees (including the $20 heavy-equipment insertion fee where applicable), Store-subscription rates, and optional fees are not included. Buyer-paid shipping is included in fee or proceeds estimates for eBay, Mercari, Etsy, Depop, and Whatnot; Poshmark shipping is excluded unless you offer a shipping discount. Buyer sales tax is included in eBay and Depop percentage-fee estimates, Etsy payment processing, and Whatnot payment processing. Select the Depop Boosted Listing option to include its additional 12% fee where applicable.</p>
           <div class="results" data-out aria-live="polite"></div>
           <p class="fine-print">These are planning estimates. The selected eBay category is included in the fee calculation; optional promoted listings, refunds, taxes on seller services, Store-subscription discounts, and marketplace rate changes are not included.</p>
           <p><a href="/reverse-price-calculator">See the complete reverse price calculator and pricing guide →</a></p>
@@ -265,7 +267,7 @@
     </div>
   </footer>
   
-  <script src="/app.js?v=20261212-2" defer></script>
+  <script src="/app.js?v=20261212-3" defer></script>
   <script src="/comparison.js?v=20261210-2" defer></script>
 </body>
 </html>
