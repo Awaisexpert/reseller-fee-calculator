@@ -258,7 +258,7 @@
       branches.forEach(function (b) {
         var actual = minimumPriceForTarget(p, b, cost, target, shipping, type, buyerShipping, buyerTax, options);
         if (!actual) { html += card("<h3>" + p + "</h3><p>This target is not achievable with the selected assumptions.</p>"); return; }
-        html += card("<h3>" + p + '</h3><p>Minimum listing price (rounded up to cents)</p><p class="value">' + money(actual.price) + "</p><p>Estimated fee: " + money(round(actual.fee)) + "</p><p>Estimated profit: " + money(round(actual.profit)) + "</p><p>Estimated margin: " + actual.margin.toFixed(1) + "%</p><p>" + b.label + "</p><p>" + (type === "margin" ? target + "% target margin" : money(target) + " target profit") + "</p>");
+        html += card("<h3>" + p + '</h3><p>Minimum listing price (rounded up to cents)</p><p class="value">' + money(actual.price) + "</p><p>Estimated fee: " + money(round(actual.fee)) + "</p>" + (actual.payoutFee ? "<p>Optional payout fee: " + money(actual.payoutFee) + "</p>" : "") + "<p>Estimated profit: " + money(round(actual.profit)) + "</p><p>Estimated margin: " + actual.margin.toFixed(1) + "%</p><p>" + b.label + "</p><p>" + (type === "margin" ? target + "% target margin" : money(target) + " target profit") + "</p>");
       });
     });
     out.innerHTML = html;
