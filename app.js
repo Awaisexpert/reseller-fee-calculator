@@ -143,10 +143,11 @@
     }
 
     if (platform === "Mercari") {
-      var mercariPrice = solveLinear(0.10, 0, buyerShipping, 0);
+      var mercariPayoutFee = options.mercariInstantPay ? 3 : 0;
+      var mercariPrice = solveLinear(0.10, mercariPayoutFee, buyerShipping, 0);
       if (mercariPrice !== null) {
         var mercariFee = (mercariPrice + buyerShipping) * 0.10;
-        out.push({ price: mercariPrice, fee: mercariFee, label: feeLabel(platform) });
+        out.push({ price: mercariPrice, fee: mercariFee, payoutFee: mercariPayoutFee, label: feeLabel(platform) });
       }
       return out;
     }
@@ -241,7 +242,7 @@
     for (var i = 0; i < 10000; i++) {
       result = forward(platform, price, cost, shipping, buyerShipping, buyerTax, options);
       var achieved = type === "margin" ? result.margin + 1e-8 >= target : result.profit + 1e-8 >= target;
-      if (achieved) return { price: price, fee: result.fee, profit: result.profit, margin: result.margin };
+      if (achieved) return { price: price, fee: result.fee, payoutFee: result.payoutFee || 0, profit: result.profit, margin: result.margin };
       price = round(price + 0.01);
     }
     return null;
@@ -250,7 +251,7 @@
   function renderReverse(root) {
     var out = root.querySelector("[data-out]"), type = read(root, "type") || "amount", target = clean(read(root, "target")), html = "";
     var cost = read(root, "cost"), shipping = read(root, "ship"), buyerShipping = read(root, "buyer"), buyerTax = read(root, "tax");
-    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap"), ebayCategory: read(root, "ebay-category") || "standard" };
+    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap"), mercariInstantPay: readChecked(root, "instantpay"), ebayCategory: read(root, "ebay-category") || "standard" };
     ALL.forEach(function (p) {
       var branches = reverse(p, cost, target, shipping, type, buyerShipping, buyerTax, options);
       if (!branches.length) { html += card("<h3>" + p + "</h3><p>This target is not achievable with the selected assumptions.</p>"); return; }
