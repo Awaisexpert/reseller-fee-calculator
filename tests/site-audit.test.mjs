@@ -209,6 +209,50 @@ test("Depop includes tax in payment processing and applies optional 12% boost fe
   assert.ok(Math.abs(boostedWithDepopLabel.fee - (60 * 0.033 + 0.45 + 50 * 0.12)) < 0.000001);
 });
 
+test("Depop reverse dollar-profit prices match forward results with and without Boosted Listing", () => {
+  const calculator = loadCalculator();
+  const cases = [
+    { options: {}, expectedBoost: 0 },
+    { options: { depopBoosted: true, depopUsesOwnShipping: false }, expectedBoost: 0.12 },
+    { options: { depopBoosted: true, depopUsesOwnShipping: true }, expectedBoost: 0.12 }
+  ];
+  for (const scenario of cases) {
+    const branches = calculator.reverse("Depop", 10, 25, 5, "amount", 5, 5, scenario.options);
+    assert.equal(branches.length, 1);
+    const forward = calculator.forward("Depop", branches[0].price, 10, 5, 5, 5, scenario.options);
+    assert.ok(Math.abs(forward.profit - 25) < 0.000001, "reverse/forward profit mismatch for " + JSON.stringify(scenario.options));
+    const expectedFee = (branches[0].price + 10) * 0.033 + 0.45
+      + scenario.expectedBoost * (branches[0].price + (scenario.options.depopUsesOwnShipping ? 5 : 0));
+    assert.ok(Math.abs(forward.fee - expectedFee) < 0.000001);
+  }
+});
+
+test("Depop reverse margin and cent-rounded minimum price match forward results when boosted", () => {
+  const calculator = loadCalculator();
+  for (const ownShipping of [false, true]) {
+    const options = { depopBoosted: true, depopUsesOwnShipping: ownShipping };
+    const branch = calculator.reverse("Depop", 10, 30, 5, "margin", 5, 5, options)[0];
+    assert.ok(branch);
+    const actual = calculator.minimumPriceForTarget("Depop", branch, 10, 30, 5, "margin", 5, 5, options);
+    assert.ok(actual);
+    const forward = calculator.forward("Depop", actual.price, 10, 5, 5, 5, options);
+    assert.ok(forward.margin >= 30 - 1e-8);
+    const previousCent = calculator.forward("Depop", actual.price - 0.01, 10, 5, 5, 5, options);
+    assert.ok(previousCent.margin < 30 - 1e-8, "returned price should be the minimum cent-safe price");
+  }
+});
+
+test("reverse calculator exposes Depop Boosted Listing controls on the homepage and dedicated page", () => {
+  const home = readFileSync(join(root, "index.html"), "utf8");
+  const reverse = readFileSync(join(root, "reverse-price-calculator.html"), "utf8");
+  for (const html of [home, reverse]) {
+    assert.match(html, /data-in="boost"/);
+    assert.match(html, /data-in="depop-shipping"/);
+    assert.match(html, /app\.js\?v=20261212-3/);
+  }
+  assert.match(reverse, /Depop Boosted Listing adds 12%/);
+});
+
 test("Mercari Instant Pay is an optional $3 payout cost, not a selling fee", () => {
   const calculator = loadCalculator();
   const standard = calculator.forward("Mercari", 50, 10, 5, 5, 0);
