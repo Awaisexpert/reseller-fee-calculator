@@ -1009,12 +1009,12 @@ test("three core marketplace comparisons show current official fee sources and r
   const cases = [
     ["poshmark-vs-ebay.html", ["https://www.ebay.com/help/selling/fees-credits-invoices/fee-tables?id=4822", "https://support.poshmark.com/s/article/297755057?language=en_US"]],
     ["depop-vs-poshmark.html", ["https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges", "https://depophelp.zendesk.com/hc/en-gb/articles/9253129255569-Boosted-Listings-Policy", "https://support.poshmark.com/s/article/297755057?language=en_US"]],
-    ["mercari-vs-poshmark.html", ["https://www.mercari.com/us/help_center/article/169/", "https://support.poshmark.com/s/article/297755057?language=en_US"]]
+    ["mercari-vs-poshmark.html", ["https://www.mercari.com/us/help_center/article/169/", "https://support.poshmark.com/s/article/297755057?language=en_US", "https://support.poshmark.com/s/article/Texas-Seller-Fee-Tax"]]
   ];
   for (const [file, urls] of cases) {
     const html = readFileSync(join(root, file), "utf8");
-    const expectedDate = file === "depop-vs-poshmark.html" ? "December 13, 2026" : (file === "poshmark-vs-ebay.html" ? "December 9, 2026" : "December 8, 2026");
-    const expectedJsonDate = file === "depop-vs-poshmark.html" ? "2026-12-13" : (file === "poshmark-vs-ebay.html" ? "2026-12-09" : "2026-12-08");
+    const expectedDate = file === "depop-vs-poshmark.html" ? "December 13, 2026" : (file === "poshmark-vs-ebay.html" ? "December 9, 2026" : "December 13, 2026");
+    const expectedJsonDate = file === "depop-vs-poshmark.html" ? "2026-12-13" : (file === "poshmark-vs-ebay.html" ? "2026-12-09" : "2026-12-13");
     assert.ok(html.includes("Fee details checked " + expectedDate + "."));
     assert.ok(html.includes('"dateModified":"' + expectedJsonDate + '"'));
     if (file === "poshmark-vs-ebay.html") assert.match(html, /dateModified":"2026-12-09"/);
@@ -1038,9 +1038,8 @@ test("Mercari comparison separates buyer protection charges from seller fees", (
 
 test("updated comparison page lastmod dates match the content review", () => {
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
-  for (const slug of ["depop-vs-poshmark", "mercari-vs-poshmark"]) {
-    assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/" + slug + "</loc><lastmod>2026-12-08</lastmod>"));
-  }
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/depop-vs-poshmark</loc><lastmod>2026-12-08</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/mercari-vs-poshmark</loc><lastmod>2026-12-13</lastmod>"));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/poshmark-vs-ebay</loc><lastmod>2026-12-09</lastmod>"));
 });
 
