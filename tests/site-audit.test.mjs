@@ -297,10 +297,10 @@ test("Etsy vs Depop comparison page is indexable, linked, and included in the si
   assert.ok(html.includes("https://help.etsy.com/hc/en-us/articles/115015628847-What-are-Payment-Processing-Fees-for-Selling-on-Etsy"));
   assert.ok(html.includes("https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges"));
   assert.ok(html.includes("https://depophelp.zendesk.com/hc/en-gb/articles/9253129255569-Boosted-Listings-Policy"));
-  assert.match(html, /Fee assumptions checked December 9, 2026/i);
+  assert.match(html, /Fee assumptions checked December 13, 2026/i);
   assert.match(html, /one-time shop setup fee/i);
   assert.match(html, /dateModified":"2026-12-13"/);
-  assert.match(html, /Offsite Ads are estimated on the order total[\\s\\S]*gift wrapping charged[\\s\\S]*U\\.S\\. buyer sales tax is excluded/i);
+  assert.ok(html.includes("Offsite Ads are estimated on the order total (item price, buyer-paid shipping, and any gift wrapping charged; U.S. buyer sales tax is excluded) and capped at $100 per order."));
 });
 
 test("Etsy vs Depop calculator includes fixed, percentage, tax, and optional ad fees", () => {
