@@ -1,6 +1,15 @@
 name: Submit sitemap URLs to IndexNow
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "**/*.html"
+      - "sitemap.xml"
+      - "robots.txt"
+      - "llms.txt"
+      - "vercel.json"
   workflow_dispatch:
 
 permissions:
