@@ -297,9 +297,10 @@ test("Etsy vs Depop comparison page is indexable, linked, and included in the si
   assert.ok(html.includes("https://help.etsy.com/hc/en-us/articles/115015628847-What-are-Payment-Processing-Fees-for-Selling-on-Etsy"));
   assert.ok(html.includes("https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges"));
   assert.ok(html.includes("https://depophelp.zendesk.com/hc/en-gb/articles/9253129255569-Boosted-Listings-Policy"));
-  assert.match(html, /Fee assumptions checked December 9, 2026/i);
+  assert.match(html, /Fee assumptions checked December 13, 2026/i);
   assert.match(html, /one-time shop setup fee/i);
-  assert.match(html, /dateModified":"2026-12-09"/);
+  assert.match(html, /dateModified":"2026-12-13"/);
+  assert.ok(html.includes("Offsite Ads are estimated on the order total (item price, buyer-paid shipping, and any gift wrapping charged; U.S. buyer sales tax is excluded) and capped at $100 per order."));
 });
 
 test("Etsy vs Depop calculator includes fixed, percentage, tax, and optional ad fees", () => {
@@ -388,6 +389,56 @@ test("Whatnot vs eBay comparison page is indexable, linked, and included in the 
   assert.match(html, /Whatnot calculates fees separately for each transaction, even if purchases are later bundled/i);
   assert.match(html, /Are Whatnot fees calculated separately when purchases are bundled/i);
   assert.ok(html.includes("https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees"));
+});
+
+test("Etsy Offsite Ads base includes gift wrap but excludes U.S. buyer sales tax", () => {
+  const context = {
+    window: {},
+    document: { querySelector() { return null; } },
+    Intl, Math, Number
+  };
+  vm.runInNewContext(readFileSync(join(root, "etsy-depop.js"), "utf8"), context, { filename: "etsy-depop.js" });
+  const row = context.window.EtsyDepopCalculator.calculate({
+    price: 50, cost: 0, sellerShipping: 0, buyerShipping: 5, buyerTax: 5,
+    giftWrap: 8, etsyAdsRate: 0.15, depopBoosted: false, depopOwnShipping: false
+  }).find((item) => item.name === "Etsy");
+  assert.equal(row.breakdown.ads, 9.45);
+});
+
+test("Whatnot U.S. commission matrix matches all seven official tiers for every category", () => {
+  const expected = {
+    sports: [0.08, 0.0775, 0.075, 0.0725, 0.07, 0.0675, 0.065],
+    tcg: [0.08, 0.0775, 0.075, 0.0725, 0.07, 0.0675, 0.065],
+    fashion: [0.08, 0.07, 0.065, 0.055, 0.05, 0.045, 0.045],
+    collectibles: [0.08, 0.0725, 0.065, 0.06, 0.05, 0.05, 0.05],
+    coins: [0.04, 0.039, 0.038, 0.037, 0.036, 0.0355, 0.035],
+    other: [0.08, 0.07, 0.065, 0.055, 0.04, 0.04, 0.04]
+  };
+  const shared = loadCalculator();
+  const standaloneContext = {
+    window: {}, document: { querySelector() { return null; } }, Intl, Math, Number
+  };
+  vm.runInNewContext(readFileSync(join(root, "whatnot-fee.js"), "utf8"), standaloneContext, { filename: "whatnot-fee.js" });
+  const comparisonContext = {
+    window: {}, document: { querySelector() { return null; } }, Intl, Math, Number
+  };
+  vm.runInNewContext(readFileSync(join(root, "whatnot-ebay.js"), "utf8"), comparisonContext, { filename: "whatnot-ebay.js" });
+  const standalone = standaloneContext.window.WhatnotFeeCalculator;
+  const comparison = comparisonContext.window.WhatnotEbayCalculator;
+  for (const [category, rates] of Object.entries(expected)) {
+    assert.deepEqual(Array.from(shared.WHATNOT_RATES[category]), rates, "shared calculator: " + category);
+    assert.deepEqual(Array.from(standalone.rates[category]), rates, "standalone calculator: " + category);
+    assert.deepEqual(Array.from(comparison.rates[category]), rates, "comparison calculator: " + category);
+  }
+  const boundaries = [[0, 0], [14999, 0], [15000, 1], [34999, 1], [35000, 2],
+    [49999, 2], [50000, 3], [99999, 3], [100000, 4], [249999, 4],
+    [250000, 5], [499999, 5], [500000, 6]];
+  for (const [volume, tier] of boundaries) {
+    assert.equal(shared.whatnotTier(volume), tier, "shared tier at $" + volume);
+    assert.equal(comparison.tierFor(volume), tier, "comparison tier at $" + volume);
+    assert.equal(standalone.calculate({ price: 100, category: "fashion", volume }).tier, tier,
+      "standalone tier at $" + volume);
+  }
 });
 
 test("Whatnot vs eBay calculator applies Whatnot category tiers and separate processing base", () => {
