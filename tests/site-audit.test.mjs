@@ -817,9 +817,9 @@ test("Depop vs Poshmark comparison matches its two-platform calculator and expla
   assert.ok(html.includes('data-platforms="Depop,Poshmark"'));
   assert.ok(html.includes('data-in="tax"'));
   assert.match(html, /3\.3% \+ \$0\.45 payment processing/i);
-  assert.match(html, /eligible Boosted Listings can add a 12% fee/i);
+  assert.match(html, /eligible U\.S\. Boosted Listings for new listings from March 23, 2026 can add 12%/i);
   assert.match(html, /\$2\.95 on sales under \$15 and 20% at \$15/i);
-  assert.match(html, /Depop processing includes buyer-paid shipping/i);
+  assert.match(html, /Depop payment processing includes buyer-paid shipping/i);
   assert.doesNotMatch(html, /Compare all five marketplaces/i);
 });
 
@@ -1006,8 +1006,10 @@ test("three core marketplace comparisons show current official fee sources and r
   ];
   for (const [file, urls] of cases) {
     const html = readFileSync(join(root, file), "utf8");
-    assert.ok(html.includes("Fee details checked " + (file === "poshmark-vs-ebay.html" ? "December 9, 2026" : "December 8, 2026") + "."));
-    assert.match(html, /dateModified":"2026-12-0[89]"/);
+    const expectedDate = file === "depop-vs-poshmark.html" ? "December 13, 2026" : (file === "poshmark-vs-ebay.html" ? "December 9, 2026" : "December 8, 2026");
+    const expectedJsonDate = file === "depop-vs-poshmark.html" ? "2026-12-13" : (file === "poshmark-vs-ebay.html" ? "2026-12-09" : "2026-12-08");
+    assert.ok(html.includes("Fee details checked " + expectedDate + "."));
+    assert.ok(html.includes('"dateModified":"' + expectedJsonDate + '"'));
     if (file === "poshmark-vs-ebay.html") assert.match(html, /dateModified":"2026-12-09"/);
     for (const url of urls) assert.ok(html.includes(url), file + " must link to " + url);
   }
@@ -1015,8 +1017,8 @@ test("three core marketplace comparisons show current official fee sources and r
 
 test("Depop comparison states the correct U.S. boosted-fee base and excludes Depop-label shipping", () => {
   const html = readFileSync(join(root, "depop-vs-poshmark.html"), "utf8");
-  assert.match(html, /12% fee on the item price excluding tax/i);
-  assert.match(html, /Depop-label shipping is excluded/i);
+  assert.match(html, /12% on the item sale price excluding taxes, plus shipping costs when you arrange shipping yourself/i);
+  assert.match(html, /Depop-label postage is excluded from this boost-fee base/i);
   assert.match(html, /3.3% \+ \$0.45/i);
 });
 
