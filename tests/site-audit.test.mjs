@@ -344,6 +344,15 @@ test("Depop Boosted Listing fee excludes sales tax and Depop shipping labels", (
   }).find((row) => row.name === "Depop");
   assert.ok(Math.abs(label.breakdown.boost - 6) < 0.000001);
   assert.ok(Math.abs(own.breakdown.boost - 6.6) < 0.000001);
+  const page = readFileSync(join(root, "vinted-vs-depop.html"), "utf8");
+  assert.ok(page.includes("purchases it within 28 days of that view"));
+  assert.ok(page.includes("The buyer does not need to click the tile"));
+  assert.ok(page.includes("official Boosted Listings Policy"));
+  assert.ok(page.includes('"dateModified":"2026-12-13"'));
+  assert.ok(page.includes("Fee assumptions checked December 13, 2026."));
+  assert.ok(page.includes("When does Depop charge the 12% Boosted Listing fee?"));
+  const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/vinted-vs-depop</loc><lastmod>2026-12-13</lastmod>"));
 });
 
 test("Etsy Offsite Ads estimate respects the $100 per-order cap", () => {
