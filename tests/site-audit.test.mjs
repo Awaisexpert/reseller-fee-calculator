@@ -748,21 +748,25 @@ test("reseller fee glossary distinguishes seller fees, buyer fees, and platform-
   ]) assert.ok(html.includes(url), "glossary must link to official source " + url);
 });
 
-test("reseller fee comparison explains shipping fee bases by fee type and links official policies", () => {
+test("reseller fee comparison hub uses cautious fee assumptions and routes to detailed guides", () => {
   const html = readFileSync(join(root, "compare-reseller-fees.html"), "utf8");
   assert.match(html, /eight resale marketplaces/i);
   assert.match(html, /Does the seller fee include buyer-paid shipping/i);
   assert.match(html, /Commission: no; processing: yes/i);
   assert.match(html, /Boosting: only seller-arranged shipping without a Depop label/i);
-  assert.match(html, /Checked December 9, 2026/i);
+  assert.match(html, /Page reviewed December 13, 2026/i);
   assert.match(html, /\$2\.95 under \$15; 20% at \$15\+/i);
   assert.ok(html.includes("https://www.facebook.com/legal/merchant_policies"));
   assert.match(html, /What the headline fee does not tell you/i);
-  assert.match(html, /Worked example: a \$50 item/i);
-  assert.match(html, /10% of the \$50 item and \$5 buyer-paid shipping/i);
+  assert.match(html, /no selling fee listed for in-person local pickup/i);
+  assert.match(html, /Do not assume a universal shipped-order fee base/i);
+  assert.match(html, /Do not treat a 10% shipped-checkout estimate.*verified universal Meta rate/i);
+  assert.match(html, /dedicated comparisons explain the relevant fee bases/i);
   assert.match(html, /Vinted's U\.S\. platform is intended for personal rather than professional selling/i);
-  assert.match(html, /\$8\.42/);
-  assert.match(html, /\$5\.80/);
+  assert.doesNotMatch(html, /Worked example: a \$50 item/i);
+  for (const slug of ["/ebay-vs-mercari", "/etsy-vs-depop", "/mercari-vs-poshmark", "/poshmark-vs-ebay", "/depop-vs-poshmark", "/whatnot-vs-ebay", "/vinted-vs-depop", "/facebook-marketplace-vs-ebay"]) {
+    assert.ok(html.includes('href="' + slug + '"'), "comparison hub should link to " + slug);
+  }
   for (const url of [
     "https://www.ebay.com/help/selling/fees-credits-invoices/fee-tables?id=4822",
     "https://www.mercari.com/us/help_center/article/169/",
@@ -808,7 +812,7 @@ test("sitemap lastmod matches the December 8 fee and comparison page updates", (
   }
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/ebay-fee-calculator</loc><lastmod>2026-12-12</lastmod>"));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/poshmark-fee-calculator</loc><lastmod>2026-12-09</lastmod>"));
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/compare-reseller-fees</loc><lastmod>2026-12-09</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/compare-reseller-fees</loc><lastmod>2026-12-13</lastmod>"));
 });
 
 
