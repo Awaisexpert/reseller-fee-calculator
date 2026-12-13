@@ -1436,3 +1436,16 @@ test("reverse calculator exposes Mercari Instant Pay and Etsy gift wrap on both 
   assert.match(reverse, /successful Direct Deposit is free/i);
   assert.match(reverse, /Gift-wrap proceeds are included in Etsy reverse pricing/i);
 });
+
+
+test("Mercari vs Poshmark explains the Texas Seller Fee Tax base and keeps it outside calculator estimates", () => {
+  const html = readFileSync(join(root, "mercari-vs-poshmark.html"), "utf8");
+  assert.match(html, /Texas Seller Fee Tax to 80% of its seller commission/i);
+  assert.match(html, /6.25% Texas state sales tax rate plus applicable local tax/i);
+  assert.match(html, /illustrative combined rate of 8.25%, the tax is \\$1.32/i);
+  assert.match(html, /not included in this calculator/i);
+  assert.match(html, /Texas Seller Fee Tax explanation/i);
+  assert.match(html, /"name":"How does the Texas Seller Fee Tax affect Poshmark sellers\?"/);
+  const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  assert.match(sitemap, /mercari-vs-poshmark<\\/loc><lastmod>2026-12-13<\\/lastmod>/);
+});
