@@ -517,7 +517,7 @@ test("Facebook Marketplace vs eBay comparison page is indexable, linked, and inc
   assert.match(html, /\$5\.90/);
   assert.match(html, /\$8\.42/);
   assert.match(html, /eligible U\.S\. shipped order/i);
-  assert.match(html, /Do not treat a 10% shipped-checkout estimate.*verified universal Meta rate/i);
+  assert.match(html, /not a verified universal Meta rate/i);
   assert.match(html, /check the fee shown in your own seller account/i);
   assert.ok(html.includes("https://www.facebook.com/help/329122794534612"));
 });
@@ -760,7 +760,7 @@ test("reseller fee comparison hub uses cautious fee assumptions and routes to de
   assert.match(html, /What the headline fee does not tell you/i);
   assert.match(html, /no selling fee listed for in-person local pickup/i);
   assert.match(html, /Do not assume a universal shipped-order fee base/i);
-  assert.match(html, /not a verified universal Meta rate/i);
+  assert.match(html, /Do not treat a 10% shipped-checkout estimate.*verified universal Meta rate/i);
   assert.match(html, /dedicated comparisons explain the relevant fee bases/i);
   assert.match(html, /Vinted's U\.S\. platform is intended for personal rather than professional selling/i);
   assert.doesNotMatch(html, /Worked example: a \$50 item/i);
