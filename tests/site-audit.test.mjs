@@ -1507,3 +1507,12 @@ test("Mercari vs Poshmark explains the Texas Seller Fee Tax base and keeps it ou
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/mercari-vs-poshmark</loc><lastmod>2026-12-13</lastmod>"));
 });
+
+test("marketplace fee guide provides contextual next steps to fee changes and practical pricing", () => {
+  const guide = readFileSync(join(root, "marketplace-fee-guide.html"), "utf8");
+  assert.ok(guide.includes('href="/2026-marketplace-fee-changes"'));
+  assert.ok(guide.includes('href="/how-to-price-for-resale"'));
+  assert.match(guide, /dateModified":"2026-12-13"/);
+  const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/marketplace-fee-guide</loc><lastmod>2026-12-13</lastmod>"));
+});
