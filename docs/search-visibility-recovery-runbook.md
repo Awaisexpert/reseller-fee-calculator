@@ -101,7 +101,7 @@ Use GSC page/query data to identify pages with meaningful impressions and positi
 
 ### 6. Bing discovery and indexing
 
-The repository's IndexNow workflow now submits the canonical sitemap after changes to HTML, sitemap, robots.txt, llms.txt, or Vercel routing on main. IndexNow is a notification mechanism; it does not guarantee indexing or replace Bing Webmaster Tools diagnostics.
+The repository's IndexNow workflow now submits only the canonical URLs corresponding to changed HTML files when those changes reach main. A manual workflow dispatch can submit the current sitemap URL list for an intentional bulk refresh; avoid repeating bulk submissions for unchanged pages. IndexNow is a notification mechanism; it does not guarantee indexing or replace Bing Webmaster Tools diagnostics.
 
 In Bing Webmaster Tools, confirm the sitemap is processed and inspect any affected URLs. Do not repeatedly submit unchanged URLs without a reason.
 
