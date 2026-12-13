@@ -817,7 +817,7 @@ test("Depop vs Poshmark comparison matches its two-platform calculator and expla
   assert.ok(html.includes('data-platforms="Depop,Poshmark"'));
   assert.ok(html.includes('data-in="tax"'));
   assert.match(html, /3\.3% \+ \$0\.45 payment processing/i);
-  assert.match(html, /eligible U\.S\. Boosted Listings can add 12%/i);
+  assert.match(html, /eligible U\.S\. Boosted Listings for new listings from March 23, 2026 can add 12%/i);
   assert.match(html, /\$2\.95 on sales under \$15 and 20% at \$15/i);
   assert.match(html, /Depop processing includes buyer-paid shipping/i);
   assert.doesNotMatch(html, /Compare all five marketplaces/i);
