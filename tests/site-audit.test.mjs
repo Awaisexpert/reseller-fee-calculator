@@ -374,7 +374,10 @@ test("Whatnot vs eBay comparison page is indexable, linked, and included in the 
   assert.match(html, /Worked example: the same \$50 item/i);
   assert.match(html, /\$6\.01/);
   assert.match(html, /\$8\.42/);
-  assert.match(html, /Fee assumptions checked December 8, 2026/i);
+  assert.match(html, /Fee assumptions checked December 13, 2026/i);
+  assert.match(html, /dateModified":"2026-12-13"/i);
+  assert.match(html, /Whatnot calculates fees separately for each transaction, even if purchases are later bundled/i);
+  assert.match(html, /Are Whatnot fees calculated separately when purchases are bundled/i);
   assert.ok(html.includes("https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees"));
 });
 
