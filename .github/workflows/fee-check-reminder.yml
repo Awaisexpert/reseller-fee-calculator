@@ -1,10 +1,14 @@
-name: Fee rate check reminder
+name: Monthly search and fee review reminder
+
 on:
   schedule:
-    - cron: "0 9 1 */2 *"
+    # 09:00 UTC on the first day of each month (14:00 Pakistan time).
+    - cron: "0 9 1 * *"
   workflow_dispatch: {}
+
 permissions:
   issues: write
+
 jobs:
   remind:
     runs-on: ubuntu-latest
@@ -12,21 +16,53 @@ jobs:
       - uses: actions/github-script@v7
         with:
           script: |
+            const title = "Monthly SEO, indexing, and marketplace fee review";
+            const body = [
+              "Monthly review for https://www.reseller-fee-calculator.com.",
+              "",
+              "## Google Search Console",
+              "- [ ] Compare the latest 28 days with the previous 28 days: clicks, impressions, CTR, and average position.",
+              "- [ ] Export Queries and Pages; identify queries with impressions but weak positions/CTR and pages with impressions but no clicks.",
+              "- [ ] Review Page indexing reasons: crawled-not-indexed, discovered-not-indexed, duplicate/canonical, redirect, blocked, and server errors.",
+              "- [ ] Inspect priority canonical URLs; compare user-declared canonical with Google's selected canonical.",
+              "- [ ] Check sitemap processing and confirm sitemap URLs are canonical, indexable, and return HTTP 200.",
+              "",
+              "## Bing Webmaster Tools",
+              "- [ ] Compare Search Performance clicks, impressions, CTR, and average position for the latest 28 days.",
+              "- [ ] Review Index Explorer, crawl information, sitemap status, URL inspection, and crawl errors.",
+              "- [ ] Confirm IndexNow submission history after page/sitemap changes; remember submission is a discovery signal, not an indexing guarantee.",
+              "",
+              "## Technical and content checks",
+              "- [ ] Check old .html URLs redirect directly to the matching extensionless www URL in one hop.",
+              "- [ ] Check canonical tags, robots directives, robots.txt, sitemap, and internal links agree.",
+              "- [ ] Review high-value pages for unique search intent, direct answers, fee tables, worked examples, clear assumptions, and official source links.",
+              "- [ ] Review internal links to pages with low inlink counts, especially useful calculator and comparison pages.",
+              "- [ ] Review long meta descriptions for clarity and snippet fit; do not treat description length as a ranking fix.",
+              "- [ ] Treat missing X/Twitter cards as social-preview issues, not Google/Bing indexing blockers.",
+              "",
+              "## Official marketplace fee verification",
+              "- [ ] eBay: category rates, per-order fee, and international/currency conversion rules.",
+              "- [ ] Poshmark: under-$15 and $15+ fee rules, plus location-specific deductions.",
+              "- [ ] Mercari: seller fee base, buyer-paid shipping, and optional payout charges.",
+              "- [ ] Etsy: listing, transaction, processing, Offsite Ads, and applicable thresholds.",
+              "- [ ] Depop (U.S.): selling fee, processing, and Boosted Listings.",
+              "- [ ] Vinted (U.S.): personal-selling rules and seller/buyer charges.",
+              "- [ ] Whatnot: category commission, tier thresholds, and payment processing.",
+              "- [ ] Use official primary sources and record the exact source URL, effective date, and date checked.",
+              "",
+              "## Release rules",
+              "- [ ] Do not create new website pages until GSC confirms organic clicks, unless explicitly approved.",
+              "- [ ] Do not change calculator rates or formulas without official source verification and regression tests.",
+              "- [ ] Bundle related fixes into one feature branch and one PR; never edit main directly.",
+              "- [ ] Record the before/after GSC and Bing metrics so traffic changes can be attributed to the batch.",
+              "",
+              "Paste the current exports and official source excerpts into the Website Reseller Calculator project audit conversation for analysis. Do not use third-party fee summaries as fee authority."
+            ].join("\n");
+
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
               assignees: [context.repo.owner],
-              title: "Fee rate check due",
-              body: [
-                "Time to re-check marketplace fees (every 2 months).",
-                "",
-                "- [ ] eBay: final value fee %, per-order fee, what it applies to",
-                "- [ ] Poshmark: fee under $15 and at $15 or more",
-                "- [ ] Mercari: selling fee %, payment processing",
-                "- [ ] Etsy: listing, transaction, processing, Offsite Ads",
-                "- [ ] Depop (US): selling fee, processing, Boost",
-                "- [ ] Vinted (US): seller fee",
-                "",
-                "Copy the fee text from each OFFICIAL fee page, start a new chat with Claude, paste the text with the current rates, and ask for the update.",
-              ].join("\n"),
+              title,
+              body
             });
