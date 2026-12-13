@@ -517,7 +517,7 @@ test("Facebook Marketplace vs eBay comparison page is indexable, linked, and inc
   assert.match(html, /\$5\.90/);
   assert.match(html, /\$8\.42/);
   assert.match(html, /eligible U\.S\. shipped order/i);
-  assert.match(html, /not a verified universal Meta rate/i);
+  assert.match(html, /Do not treat a 10% shipped-checkout estimate.*verified universal Meta rate/i);
   assert.match(html, /check the fee shown in your own seller account/i);
   assert.ok(html.includes("https://www.facebook.com/help/329122794534612"));
 });
