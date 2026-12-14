@@ -20,4 +20,4 @@ jobs:
         with:
           node-version: 22
       - name: Run static site and calculator tests
-        run: node --test tests/site-audit.test.mjs
+        run: node --test tests/*.test.mjs

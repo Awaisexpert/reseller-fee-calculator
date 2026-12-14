@@ -799,7 +799,7 @@ test("reseller fee glossary distinguishes seller fees, buyer fees, and platform-
   assert.match(html, /seller-arranged shipping/i);
   assert.match(html, /Depop shipping label is excluded/i);
   assert.match(html, /buyer sales tax collected and remitted by a marketplace/i);
-  assert.match(html, /dateModified":"2026-12-08"/);
+  assert.match(html, /dateModified":"2026-12-14"/);
   for (const url of [
     "https://www.ebay.com/help/selling/fees-credits-invoices/fee-tables?id=4822",
     "https://www.mercari.com/us/help_center/article/169/",
@@ -866,7 +866,7 @@ test("sitemap lastmod matches the dates of fee and comparison page updates", () 
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
   const expected = [
     ["depop-fee-calculator", "2026-12-14"],
-    ["reseller-fee-glossary", "2026-12-08"]
+    ["reseller-fee-glossary", "2026-12-14"]
   ];
   for (const [slug, lastmod] of expected) {
     assert.ok(
@@ -937,11 +937,11 @@ test("resale pricing guide uses current platform-specific fee bases and avoids u
 
 test("marketplace fee guide compares fee bases and links official platform policies", () => {
   const html = readFileSync(join(root, "marketplace-fee-guide.html"), "utf8");
-  assert.match(html, /U\.S\. marketplace seller fees at a glance/i);
+  assert.match(html, /Fee bases matter more than headline percentages/i);
   for (const platform of ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Whatnot", "Vinted", "Facebook Marketplace"]) {
     assert.ok(html.includes(platform), "fee guide should include " + platform);
   }
-  assert.match(html, /buyer-paid shipping, sales tax/i);
+  assert.match(html, /buyer-paid shipping or tax/i);
   assert.ok(html.includes("https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees"));
   assert.equal((html.match(/"@type":"Article"/g) || []).length, 1, "fee guide should have one Article entity");
 });
@@ -1071,8 +1071,8 @@ test("three core marketplace comparisons show current official fee sources and r
   ];
   for (const [file, urls] of cases) {
     const html = readFileSync(join(root, file), "utf8");
-    const expectedDate = file === "depop-vs-poshmark.html" ? "December 13, 2026" : (file === "poshmark-vs-ebay.html" ? "December 9, 2026" : "December 13, 2026");
-    const expectedJsonDate = file === "depop-vs-poshmark.html" ? "2026-12-13" : (file === "poshmark-vs-ebay.html" ? "2026-12-09" : "2026-12-13");
+    const expectedDate = file === "depop-vs-poshmark.html" ? "December 14, 2026" : (file === "poshmark-vs-ebay.html" ? "December 9, 2026" : "December 13, 2026");
+    const expectedJsonDate = file === "depop-vs-poshmark.html" ? "2026-12-14" : (file === "poshmark-vs-ebay.html" ? "2026-12-09" : "2026-12-13");
     assert.ok(html.includes("Fee details checked " + expectedDate + "."));
     assert.ok(html.includes('"dateModified":"' + expectedJsonDate + '"'));
     if (file === "poshmark-vs-ebay.html") assert.match(html, /dateModified":"2026-12-09"/);
@@ -1096,7 +1096,7 @@ test("Mercari comparison separates buyer protection charges from seller fees", (
 
 test("updated comparison page lastmod dates match the content review", () => {
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/depop-vs-poshmark</loc><lastmod>2026-12-08</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/depop-vs-poshmark</loc><lastmod>2026-12-14</lastmod>"));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/mercari-vs-poshmark</loc><lastmod>2026-12-13</lastmod>"));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/poshmark-vs-ebay</loc><lastmod>2026-12-09</lastmod>"));
 });
@@ -1510,9 +1510,9 @@ test("marketplace fee guide provides contextual next steps to fee changes and pr
   const guide = readFileSync(join(root, "marketplace-fee-guide.html"), "utf8");
   assert.ok(guide.includes('href="/2026-marketplace-fee-changes"'));
   assert.ok(guide.includes('href="/how-to-price-for-resale"'));
-  assert.match(guide, /dateModified":"2026-12-13"/);
+  assert.match(guide, /dateModified":"2026-12-14"/);
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/marketplace-fee-guide</loc><lastmod>2026-12-13</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/marketplace-fee-guide</loc><lastmod>2026-12-14</lastmod>"));
 });
 
 test("GSC-driven core calculator pages include clear worked payout examples", () => {
