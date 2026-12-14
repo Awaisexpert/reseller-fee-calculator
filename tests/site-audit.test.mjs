@@ -862,20 +862,18 @@ test("priority marketplace calculators show dated official fee sources", () => {
 });
 
 
-test("sitemap lastmod matches the December 8 fee and comparison page updates", () => {
+test("sitemap lastmod matches the dates of fee and comparison page updates", () => {
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
-  for (const slug of [
-    "depop-fee-calculator",
-    "reseller-fee-glossary"
-  ]) {
+  const expected = [
+    ["depop-fee-calculator", "2026-12-14"],
+    ["reseller-fee-glossary", "2026-12-08"]
+  ];
+  for (const [slug, lastmod] of expected) {
     assert.ok(
-      sitemap.includes("<loc>https://www.reseller-fee-calculator.com/" + slug + "</loc><lastmod>2026-12-08</lastmod>"),
-      slug + " sitemap lastmod must match its December 8 content update"
+      sitemap.includes("<loc>https://www.reseller-fee-calculator.com/" + slug + "</loc><lastmod>" + lastmod + "</lastmod>"),
+      slug + " sitemap lastmod must match its content update"
     );
   }
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/ebay-fee-calculator</loc><lastmod>2026-12-12</lastmod>"));
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/poshmark-fee-calculator</loc><lastmod>2026-12-09</lastmod>"));
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/compare-reseller-fees</loc><lastmod>2026-12-13</lastmod>"));
 });
 
 
@@ -1515,4 +1513,36 @@ test("marketplace fee guide provides contextual next steps to fee changes and pr
   assert.match(guide, /dateModified":"2026-12-13"/);
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/marketplace-fee-guide</loc><lastmod>2026-12-13</lastmod>"));
+});
+
+test("GSC-driven core calculator pages include clear worked payout examples", () => {
+  const examples = [
+    ["ebay-fee-calculator.html", ["$58.00", "$8.29", "$41.71", "$26.71"]],
+    ["poshmark-fee-calculator.html", ["$50.00", "$10.00", "$35.00", "$20.00"]],
+    ["mercari-fee-calculator.html", ["$55.00", "$5.50", "$44.50", "$29.50"]],
+    ["depop-fee-calculator.html", ["$2.27", "$6.60", "$8.87", "$32.73", "$26.13"]]
+  ];
+  for (const [file, values] of examples) {
+    const html = readFileSync(join(root, file), "utf8");
+    assert.match(html, /class=["']card section worked-example["']/i, file + " worked example section");
+    assert.match(html, /<\/section><section class=["']card section worked-example["']/i, file + " example must be a sibling section");
+    assert.match(html, /<\/section><section class=["']card faq section["']/i, file + " FAQ must follow the worked example");
+    for (const value of values) assert.ok(html.includes(value), file + " must show " + value);
+  }
+});
+
+test("homepage title aligns with the leading GSC query wording", () => {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  assert.match(html, /<title>All-in-One Reseller Fee Calculator \| Compare 6 Marketplaces<\/title>/i);
+  assert.match(html, /<meta property=["']og:title["'] content=["']All-in-One Reseller Fee Calculator \| Compare 6 Marketplaces["']/i);
+  assert.match(html, /<meta name=["']twitter:title["'] content=["']All-in-One Reseller Fee Calculator \| Compare 6 Marketplaces["']/i);
+});
+
+test("sitemap lastmod dates reflect the GSC-driven calculator content updates", () => {
+  const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  for (const slug of ["", "ebay-fee-calculator", "poshmark-fee-calculator", "mercari-fee-calculator", "depop-fee-calculator"]) {
+    const url = "https://www.reseller-fee-calculator.com/" + slug;
+    const escaped = url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    assert.match(sitemap, new RegExp("<loc>" + escaped + "</loc>\\s*<lastmod>2026-12-14</lastmod>"));
+  }
 });
