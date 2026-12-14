@@ -718,7 +718,7 @@ test("Whatnot calculator page contains original practical guidance and current U
 
 test("2026 fee-change guide distinguishes confirmed changes from unchanged base fees", () => {
   const html = readFileSync(join(root, "2026-marketplace-fee-changes.html"), "utf8");
-  assert.match(html, /Checked December 10, 2026/);
+  assert.match(html, /Checked December 14, 2026/);
   assert.match(html, /September 21, 2026/);
   assert.match(html, /March 23, 2026/);
   assert.match(html, /October 14, 2026/);
@@ -1309,7 +1309,7 @@ test("Mercari fee guidance and the maintenance helper do not describe processing
   assert.match(guide, /10% of the item price plus buyer-paid shipping/i);
   assert.match(guide, /does not apply a separate payment-processing fee to new or updated listings/i);
   assert.doesNotMatch(guide, /seller fee includes payment processing/i);
-  assert.match(guide, /dateModified":"2026-12-10"/);
+  assert.match(guide, /dateModified":"2026-12-13"/);
   const helper = readFileSync(join(root, "_build/update_fees.py"), "utf8");
   assert.match(helper, /no separate seller payment-processing fee applies/i);
   assert.match(helper, /no separate seller payment-processing fee\. Instant Pay costs an optional \$3/i);
