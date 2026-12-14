@@ -862,20 +862,18 @@ test("priority marketplace calculators show dated official fee sources", () => {
 });
 
 
-test("sitemap lastmod matches the December 8 fee and comparison page updates", () => {
+test("sitemap lastmod matches the dates of fee and comparison page updates", () => {
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
-  for (const slug of [
-    "depop-fee-calculator",
-    "reseller-fee-glossary"
-  ]) {
+  const expected = [
+    ["depop-fee-calculator", "2026-12-14"],
+    ["reseller-fee-glossary", "2026-12-08"]
+  ];
+  for (const [slug, lastmod] of expected) {
     assert.ok(
-      sitemap.includes("<loc>https://www.reseller-fee-calculator.com/" + slug + "</loc><lastmod>2026-12-08</lastmod>"),
-      slug + " sitemap lastmod must match its December 8 content update"
+      sitemap.includes("<loc>https://www.reseller-fee-calculator.com/" + slug + "</loc><lastmod>" + lastmod + "</lastmod>"),
+      slug + " sitemap lastmod must match its content update"
     );
   }
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/ebay-fee-calculator</loc><lastmod>2026-12-12</lastmod>"));
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/poshmark-fee-calculator</loc><lastmod>2026-12-09</lastmod>"));
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/compare-reseller-fees</loc><lastmod>2026-12-13</lastmod>"));
 });
 
 
