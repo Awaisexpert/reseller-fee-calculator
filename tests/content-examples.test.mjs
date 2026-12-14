@@ -105,7 +105,7 @@ test("reverse-price worked example reaches the target in the shared fee engine",
 test("reverse-price page publishes the same six-platform worked example", () => {
   const html = readFileSync(root + "/reverse-price-calculator.html", "utf8");
   assert.match(html, /Worked example: price needed to keep \$25 profit/);
-  assert.match(html, /Illustrative minimum listing price for a $25 target profit/);
+  assert.match(html, /Illustrative minimum listing price for a \\$25 target profit/);
   assert.match(html, /<th scope="row">eBay<\/th><td>\$42\.39<\/td>/);
   assert.match(html, /<th scope="row">Poshmark<\/th><td>\$50\.00<\/td>/);
   assert.match(html, /<th scope="row">Depop<\/th><td>\$36\.97<\/td>/);
