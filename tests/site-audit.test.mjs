@@ -718,7 +718,7 @@ test("Whatnot calculator page contains original practical guidance and current U
 
 test("2026 fee-change guide distinguishes confirmed changes from unchanged base fees", () => {
   const html = readFileSync(join(root, "2026-marketplace-fee-changes.html"), "utf8");
-  assert.match(html, /Checked December 10, 2026/);
+  assert.match(html, /Checked December 14, 2026/);
   assert.match(html, /September 21, 2026/);
   assert.match(html, /March 23, 2026/);
   assert.match(html, /October 14, 2026/);
@@ -986,7 +986,7 @@ test("Whatnot calculator discloses state-specific taxes on platform fees", () =>
   const html = readFileSync(join(root, "whatnot-fee-calculator.html"), "utf8");
   assert.match(html, /Some U\.S\. states require Whatnot to collect tax on commission or processing fees/i);
   assert.ok(html.includes("https://help.whatnot.com/hc/en-us/articles/32083195713421-Taxes-on-Whatnot-commissions-and-fees"));
-  assert.match(html, /reviewed December 8, 2026/i);
+  assert.match(html, /reviewed December 14, 2026/i);
 });
 
 
@@ -1309,7 +1309,7 @@ test("Mercari fee guidance and the maintenance helper do not describe processing
   assert.match(guide, /10% of the item price plus buyer-paid shipping/i);
   assert.match(guide, /does not apply a separate payment-processing fee to new or updated listings/i);
   assert.doesNotMatch(guide, /seller fee includes payment processing/i);
-  assert.match(guide, /dateModified":"2026-12-10"/);
+  assert.match(guide, /dateModified":"2026-12-14"/);
   const helper = readFileSync(join(root, "_build/update_fees.py"), "utf8");
   assert.match(helper, /no separate seller payment-processing fee applies/i);
   assert.match(helper, /no separate seller payment-processing fee\. Instant Pay costs an optional \$3/i);
@@ -1545,4 +1545,18 @@ test("sitemap lastmod dates reflect the GSC-driven calculator content updates", 
     const escaped = url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     assert.match(sitemap, new RegExp("<loc>" + escaped + "</loc>\\s*<lastmod>2026-12-14</lastmod>"));
   }
+});
+
+
+test("Whatnot pages explain the official January 2027 Sports and TCG transition", () => {
+  const calculator = readFileSync(join(root, "whatnot-fee-calculator.html"), "utf8");
+  const changes = readFileSync(join(root, "2026-marketplace-fee-changes.html"), "utf8");
+  const official = "https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees";
+  assert.ok(calculator.includes("Sports and TCG fee update effective January 1, 2027"));
+  assert.ok(calculator.includes(official));
+  assert.ok(changes.includes("Upcoming January 1, 2027: Whatnot Sports and TCG commission transition"));
+  assert.ok(changes.includes(official));
+  const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/whatnot-fee-calculator</loc><lastmod>2026-12-14</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/2026-marketplace-fee-changes</loc><lastmod>2026-12-14</lastmod>"));
 });
