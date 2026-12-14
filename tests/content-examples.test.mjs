@@ -59,3 +59,54 @@ test("worked example labels buyer sales tax as a fee-base input, not seller inco
   assert.match(html, /<th scope="row">Depop<\/th><td>\$2\.40<\/td><td>\$47\.60<\/td><td>\$37\.60<\/td>/);
   assert.match(html, /<th scope="row">Poshmark<\/th><td>\$10\.00<\/td><td>\$35\.00<\/td><td>\$25\.00<\/td>/);
 });
+
+
+test("reverse-price worked example reaches the target in the shared fee engine", () => {
+  const calculator = loadCalculator();
+  const inputs = { cost: 10, target: 25, sellerShipping: 5, buyerShipping: 5, buyerTax: 4 };
+  const expectedPrices = {
+    eBay: 42.39,
+    Poshmark: 50.00,
+    Mercari: 39.45,
+    Etsy: 39.83,
+    Depop: 36.97,
+    Whatnot: 39.92
+  };
+  const options = { whatnotCategory: "fashion", whatnotVolume: 0 };
+  for (const [platform, expectedPrice] of Object.entries(expectedPrices)) {
+    const branches = calculator.reverse(
+      platform,
+      inputs.cost,
+      inputs.target,
+      inputs.sellerShipping,
+      "amount",
+      inputs.buyerShipping,
+      inputs.buyerTax,
+      options
+    );
+    assert.ok(branches.length, platform + " should return a target-price branch");
+    const actual = calculator.minimumPriceForTarget(
+      platform,
+      branches[0],
+      inputs.cost,
+      inputs.target,
+      inputs.sellerShipping,
+      "amount",
+      inputs.buyerShipping,
+      inputs.buyerTax,
+      options
+    );
+    assert.ok(actual, platform + " should reach the target");
+    assert.equal(actual.price, expectedPrice, platform + " minimum listing price");
+    assert.ok(actual.profit + 1e-8 >= inputs.target, platform + " must meet the target");
+  }
+});
+
+test("reverse-price page publishes the same six-platform worked example", () => {
+  const html = readFileSync(root + "/reverse-price-calculator.html", "utf8");
+  assert.match(html, /Worked example: price needed to keep \$25 profit/);
+  assert.match(html, /Minimum listing price for a \$25 target profit/);
+  assert.match(html, /<th scope="row">eBay<\/th><td>\$42\.39<\/td>/);
+  assert.match(html, /<th scope="row">Poshmark<\/th><td>\$50\.00<\/td>/);
+  assert.match(html, /<th scope="row">Depop<\/th><td>\$36\.97<\/td>/);
+});
