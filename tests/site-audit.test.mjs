@@ -1096,7 +1096,7 @@ test("Mercari comparison separates buyer protection charges from seller fees", (
 
 test("updated comparison page lastmod dates match the content review", () => {
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/depop-vs-poshmark</loc><lastmod>2026-12-08</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/depop-vs-poshmark</loc><lastmod>2026-12-14</lastmod>"));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/mercari-vs-poshmark</loc><lastmod>2026-12-13</lastmod>"));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/poshmark-vs-ebay</loc><lastmod>2026-12-09</lastmod>"));
 });
