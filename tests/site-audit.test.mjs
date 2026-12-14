@@ -1560,3 +1560,34 @@ test("Whatnot pages explain the official January 2027 Sports and TCG transition"
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/whatnot-fee-calculator</loc><lastmod>2026-12-14</lastmod>"));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/2026-marketplace-fee-changes</loc><lastmod>2026-12-14</lastmod>"));
 });
+
+
+test("Marketplace shipping FAQs explain platform-specific fee treatment", () => {
+  const ebay = readFileSync(join(root, "ebay-fee-calculator.html"), "utf8");
+  const mercari = readFileSync(join(root, "mercari-fee-calculator.html"), "utf8");
+  const depop = readFileSync(join(root, "depop-fee-calculator.html"), "utf8");
+  const depopPoshmark = readFileSync(join(root, "depop-vs-poshmark.html"), "utf8");
+  const mercariPoshmark = readFileSync(join(root, "mercari-vs-poshmark.html"), "utf8");
+  const generic = "Yes. Shipping you pay as the seller is subtracted from your payout. If the buyer pays shipping, enter it separately so the estimate reflects it.";
+  for (const html of [ebay, mercari, depop, depopPoshmark, mercariPoshmark]) {
+    assert.ok(!html.includes(generic), "Generic shipping FAQ should not be reused");
+  }
+  assert.ok(ebay.includes("eBay's final value fee generally includes buyer-paid shipping"));
+  assert.ok(mercari.includes("Mercari's seller-fee base includes the item price plus buyer-paid shipping"));
+  assert.ok(depop.includes("Depop's payment-processing fee is based on the buyer-paid amount"));
+  assert.ok(depopPoshmark.includes("the fee treatment differs"));
+  assert.ok(mercariPoshmark.includes("Mercari includes buyer-paid shipping in its seller-fee base"));
+});
+
+test("Marketplace comparison CTAs explain the actual comparison inputs", () => {
+  const poshmarkEbay = readFileSync(join(root, "poshmark-vs-ebay.html"), "utf8");
+  const depopPoshmark = readFileSync(join(root, "depop-vs-poshmark.html"), "utf8");
+  const mercariPoshmark = readFileSync(join(root, "mercari-vs-poshmark.html"), "utf8");
+  const generic = "Enter your sale price, item cost, and shipping to see estimated fees and profit side by side.";
+  for (const html of [poshmarkEbay, depopPoshmark, mercariPoshmark]) {
+    assert.ok(!html.includes(generic), "Generic comparison CTA should not be reused");
+  }
+  assert.ok(poshmarkEbay.includes("eBay's total-sale fee base with Poshmark's order-price commission"));
+  assert.ok(depopPoshmark.includes("Depop's processing and optional boost charges"));
+  assert.ok(mercariPoshmark.includes("Mercari's buyer-paid shipping fee base"));
+});
