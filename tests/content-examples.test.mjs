@@ -56,6 +56,7 @@ test("worked example labels buyer sales tax as a fee-base input, not seller inco
   const html = readFileSync(root + "/reseller-profit-calculator.html", "utf8");
   assert.match(html, /Buyer sales tax is not counted as seller income/);
   assert.match(html, /Illustrative net payout and profit for the same \$50 item/);
+  assert.match(html, /Displayed fee amounts are rounded to cents/);
   assert.match(html, /<th scope="row">Depop<\/th><td>\$2\.40<\/td><td>\$47\.60<\/td><td>\$37\.60<\/td>/);
   assert.match(html, /<th scope="row">Poshmark<\/th><td>\$10\.00<\/td><td>\$35\.00<\/td><td>\$25\.00<\/td>/);
 });
