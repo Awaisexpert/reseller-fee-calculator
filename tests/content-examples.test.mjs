@@ -105,7 +105,7 @@ test("reverse-price worked example reaches the target in the shared fee engine",
 test("reverse-price page publishes the same six-platform worked example", () => {
   const html = readFileSync(root + "/reverse-price-calculator.html", "utf8");
   assert.match(html, /Worked example: price needed to keep \$25 profit/);
-  assert.match(html, /Minimum listing price for a \$25 target profit/);
+  assert.match(html, /Illustrative minimum listing price for a $25 target profit/);
   assert.match(html, /<th scope="row">eBay<\/th><td>\$42\.39<\/td>/);
   assert.match(html, /<th scope="row">Poshmark<\/th><td>\$50\.00<\/td>/);
   assert.match(html, /<th scope="row">Depop<\/th><td>\$36\.97<\/td>/);
@@ -130,4 +130,18 @@ test("Depop versus Poshmark page states the same-order assumptions and shipping 
   assert.match(html, /Not part of seller proceeds or commission base/);
   assert.match(html, /\$32\.60/);
   assert.match(html, /\$20\.00/);
+});
+
+
+test("methodology, fee guide, and glossary now have distinct editorial roles", () => {
+  const methodology = readFileSync(root + "/methodology.html", "utf8");
+  const guide = readFileSync(root + "/marketplace-fee-guide.html", "utf8");
+  const glossary = readFileSync(root + "/reseller-fee-glossary.html", "utf8");
+  assert.match(methodology, /How official fee policies become calculator rules/);
+  assert.match(methodology, /calculation method, not a second marketplace rate directory/);
+  assert.match(guide, /Fee bases matter more than headline percentages/);
+  assert.match(guide, /Common pricing mistake/);
+  assert.match(glossary, /A marketplace charge applied when an item sells/);
+  assert.match(glossary, /Payment processing fee/);
+  assert.doesNotMatch(glossary, /eBay's percentage-based selling charge/);
 });
