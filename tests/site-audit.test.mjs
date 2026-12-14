@@ -1606,3 +1606,20 @@ test("contact and marketplace fee changes pages expose complete Open Graph image
     assert.equal((head.match(/property="og:image"/gi) || []).length, 1, file + " must have one Open Graph image");
   }
 });
+
+
+test("homepage links directly to every published marketplace comparison page", () => {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  for (const [slug, label] of [
+    ["/poshmark-vs-ebay", "Poshmark vs eBay fees"],
+    ["/depop-vs-poshmark", "Depop vs Poshmark fees"],
+    ["/mercari-vs-poshmark", "Mercari vs Poshmark fees"],
+    ["/ebay-vs-mercari", "eBay vs Mercari fees"],
+    ["/etsy-vs-depop", "Etsy vs Depop fees"],
+    ["/facebook-marketplace-vs-ebay", "Facebook Marketplace vs eBay fees"],
+    ["/vinted-vs-depop", "Vinted vs Depop fees"],
+    ["/whatnot-vs-ebay", "Whatnot vs eBay fees"]
+  ]) {
+    assert.ok(html.includes('href="' + slug + '">' + label + '</a>'), "homepage must link to " + slug);
+  }
+});
