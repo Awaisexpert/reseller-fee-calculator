@@ -986,7 +986,7 @@ test("Whatnot calculator discloses state-specific taxes on platform fees", () =>
   const html = readFileSync(join(root, "whatnot-fee-calculator.html"), "utf8");
   assert.match(html, /Some U\.S\. states require Whatnot to collect tax on commission or processing fees/i);
   assert.ok(html.includes("https://help.whatnot.com/hc/en-us/articles/32083195713421-Taxes-on-Whatnot-commissions-and-fees"));
-  assert.match(html, /reviewed December 8, 2026/i);
+  assert.match(html, /reviewed December 14, 2026/i);
 });
 
 
