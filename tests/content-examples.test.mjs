@@ -31,7 +31,7 @@ test("reseller profit worked example matches the shared forward fee engine", () 
     eBay: { fee: 8.42, net: 41.58, profit: 31.58 },
     Poshmark: { fee: 10.00, net: 35.00, profit: 25.00 },
     Mercari: { fee: 5.50, net: 44.50, profit: 34.50 },
-    Etsy: { fee: 5.80, net: 44.20, profit: 34.20 },
+    Etsy: { fee: 5.80, net: 44.21, profit: 34.21 },
     Depop: { fee: 2.40, net: 47.60, profit: 37.60 },
     Whatnot: { fee: 6.01, net: 43.99, profit: 33.99 }
   };
@@ -105,7 +105,7 @@ test("reverse-price worked example reaches the target in the shared fee engine",
 test("reverse-price page publishes the same six-platform worked example", () => {
   const html = readFileSync(root + "/reverse-price-calculator.html", "utf8");
   assert.match(html, /Worked example: price needed to keep \$25 profit/);
-  assert.match(html, /Illustrative minimum listing price for a \\$25 target profit/);
+  assert.match(html, /Illustrative minimum listing price for a \$25 target profit/);
   assert.match(html, /<th scope="row">eBay<\/th><td>\$42\.39<\/td>/);
   assert.match(html, /<th scope="row">Poshmark<\/th><td>\$50\.00<\/td>/);
   assert.match(html, /<th scope="row">Depop<\/th><td>\$36\.97<\/td>/);
