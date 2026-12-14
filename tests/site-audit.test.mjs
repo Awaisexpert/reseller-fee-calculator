@@ -1527,6 +1527,8 @@ test("GSC-driven core calculator pages include clear worked payout examples", ()
   for (const [file, values] of examples) {
     const html = readFileSync(join(root, file), "utf8");
     assert.match(html, /class=["']card section worked-example["']/i, file + " worked example section");
+    assert.match(html, /<\/section><section class=["']card section worked-example["']/i, file + " example must be a sibling section");
+    assert.match(html, /<\/section><section class=["']card faq section["']/i, file + " FAQ must follow the worked example");
     for (const value of values) assert.ok(html.includes(value), file + " must show " + value);
   }
 });
