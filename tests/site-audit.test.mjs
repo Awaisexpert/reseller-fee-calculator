@@ -1309,7 +1309,7 @@ test("Mercari fee guidance and the maintenance helper do not describe processing
   assert.match(guide, /10% of the item price plus buyer-paid shipping/i);
   assert.match(guide, /does not apply a separate payment-processing fee to new or updated listings/i);
   assert.doesNotMatch(guide, /seller fee includes payment processing/i);
-  assert.match(guide, /dateModified":"2026-12-13"/);
+  assert.match(guide, /dateModified":"2026-12-14"/);
   const helper = readFileSync(join(root, "_build/update_fees.py"), "utf8");
   assert.match(helper, /no separate seller payment-processing fee applies/i);
   assert.match(helper, /no separate seller payment-processing fee\. Instant Pay costs an optional \$3/i);
