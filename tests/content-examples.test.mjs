@@ -110,3 +110,24 @@ test("reverse-price page publishes the same six-platform worked example", () => 
   assert.match(html, /<th scope="row">Poshmark<\/th><td>\$50\.00<\/td>/);
   assert.match(html, /<th scope="row">Depop<\/th><td>\$36\.97<\/td>/);
 });
+
+
+test("Depop versus Poshmark same-order example matches the shared fee engine", () => {
+  const calculator = loadCalculator();
+  const depop = calculator.forward("Depop", 50, 15, 5, 5, 4);
+  const poshmark = calculator.forward("Poshmark", 50, 15, 5, 5, 4);
+  assert.equal(Math.round(depop.fee * 100) / 100, 2.40);
+  assert.equal(Math.round(depop.net * 100) / 100, 47.60);
+  assert.equal(Math.round(depop.profit * 100) / 100, 32.60);
+  assert.equal(Math.round(poshmark.fee * 100) / 100, 10.00);
+  assert.equal(Math.round(poshmark.net * 100) / 100, 35.00);
+  assert.equal(Math.round(poshmark.profit * 100) / 100, 20.00);
+});
+
+test("Depop versus Poshmark page states the same-order assumptions and shipping distinction", () => {
+  const html = readFileSync(root + "/depop-vs-poshmark.html", "utf8");
+  assert.match(html, /Same-order profit example: Depop versus Poshmark/);
+  assert.match(html, /Not part of seller proceeds or commission base/);
+  assert.match(html, /\$32\.60/);
+  assert.match(html, /\$20\.00/);
+});
