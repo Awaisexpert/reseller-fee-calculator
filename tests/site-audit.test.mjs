@@ -1591,3 +1591,16 @@ test("Marketplace comparison CTAs explain the actual comparison inputs", () => {
   assert.ok(depopPoshmark.includes("Depop's processing and optional boost charges"));
   assert.ok(mercariPoshmark.includes("Mercari's buyer-paid shipping fee base"));
 });
+
+
+test("contact and marketplace fee changes pages expose complete Open Graph image metadata", () => {
+  for (const file of ["contact.html", "2026-marketplace-fee-changes.html"]) {
+    const html = readFileSync(join(root, file), "utf8");
+    const head = (html.match(/<head[\\s\\S]*?<\\/head>/i) || [])[0] || "";
+    assert.match(head, /<meta\\s+property=["']og:image["']\\s+content=["']https:\\/\\/www\\.reseller-fee-calculator\\.com\\/og-image\\.jpg["']/i, file + " Open Graph image");
+    assert.match(head, /<meta\\s+property=["']og:title["']/i, file + " Open Graph title");
+    assert.match(head, /<meta\\s+property=["']og:description["']/i, file + " Open Graph description");
+    assert.match(head, /<meta\\s+name=["']twitter:card["']\\s+content=["']summary_large_image["']/i, file + " X card");
+    assert.equal((head.match(/property=["']og:image["']/gi) || []).length, 1, file + " must have one Open Graph image");
+  }
+});
