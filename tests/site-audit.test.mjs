@@ -1546,3 +1546,17 @@ test("sitemap lastmod dates reflect the GSC-driven calculator content updates", 
     assert.match(sitemap, new RegExp("<loc>" + escaped + "</loc>\\s*<lastmod>2026-12-14</lastmod>"));
   }
 });
+
+
+test("Whatnot pages explain the official January 2027 Sports and TCG transition", () => {
+  const calculator = readFileSync(join(root, "whatnot-fee-calculator.html"), "utf8");
+  const changes = readFileSync(join(root, "2026-marketplace-fee-changes.html"), "utf8");
+  const official = "https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees";
+  assert.ok(calculator.includes("Sports and TCG fee update effective January 1, 2027"));
+  assert.ok(calculator.includes(official));
+  assert.ok(changes.includes("Upcoming January 1, 2027: Whatnot Sports and TCG commission transition"));
+  assert.ok(changes.includes(official));
+  const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/whatnot-fee-calculator</loc><lastmod>2026-12-14</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/2026-marketplace-fee-changes</loc><lastmod>2026-12-14</lastmod>"));
+});
