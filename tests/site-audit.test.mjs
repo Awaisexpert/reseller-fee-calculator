@@ -1387,7 +1387,7 @@ test("dedicated eBay calculator uses the shared category selector and clear fee 
   }
   assert.match(html, /Heavy equipment has a \$20 insertion fee that is not included/i);
   assert.match(html, /Store-subscription discounts/i);
-  assert.match(html, /app\\.js\\?v=20261217-1/);
+  assert.match(html, /app\.js\?v=20261217-1/);
 });
 
 test("eBay sneaker reverse-price explanation does not incorrectly promise a per-order fee", () => {
