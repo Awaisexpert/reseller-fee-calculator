@@ -319,6 +319,7 @@
           "<p>Sale price after offer discount: " + money(soldPrice) + "</p>" +
           "<p>Estimated marketplace fees: " + money(round(r.fee)) + "</p>" +
           (r.payoutFee ? "<p>Optional payout fee: " + money(r.payoutFee) + "</p>" : "") +
+          (r.promotedFee ? "<p>eBay Promoted Listings estimate: " + money(round(r.promotedFee)) + "</p>" : "") +
           "<p>Estimated net payout after seller shipping: " + money(round(r.net)) + "</p>" +
           "<p><strong>Estimated net profit: " + money(round(r.profit)) + "</strong></p>" +
           "<p>Profit margin: " + r.margin.toFixed(1) + "%</p>", i === 0 ? "result-card--best" : "");
