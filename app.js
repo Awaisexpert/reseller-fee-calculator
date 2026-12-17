@@ -386,6 +386,9 @@
           window.gtag("event", "calculator_used", {
             calculator_type: root.getAttribute("data-calc") || "calculator"
           });
+          if (root.getAttribute("data-calc") === "compare") {
+            window.gtag("event", "marketplace_comparison_used", { marketplace_count: 7 });
+          }
         }
       };
       root.addEventListener("input", go); root.addEventListener("change", go);
