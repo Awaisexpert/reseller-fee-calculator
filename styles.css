@@ -33,3 +33,5 @@ label.check-label input[type="checkbox"]{width:20px;min-width:20px;min-height:20
 
 /* Seven-platform comparison controls */
 .cross-platform-comparison{margin:1.25rem 0}.cross-platform-comparison .optional-adjustments{margin:1rem 0;padding:.85rem 1rem;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.cross-platform-comparison .optional-adjustments summary{cursor:pointer;font-weight:700;color:var(--brand-dark)}.cross-platform-comparison .optional-adjustments .form-grid{margin-top:1rem}.verified-note{margin:.75rem 0 1rem;padding:.65rem .85rem;border-left:3px solid var(--brand);background:var(--soft);border-radius:0 10px 10px 0;color:var(--muted);font-size:.94rem}.contextual-calculator-links{margin-block:1.5rem}.contextual-calculator-links .related-links{display:flex;flex-wrap:wrap;gap:.65rem 1rem}
+
+.verified-badge{display:inline-block;padding:.16rem .55rem;border:1px solid var(--line);border-radius:999px;background:var(--soft);color:var(--ink);font-size:.82rem;font-weight:700;white-space:nowrap}
