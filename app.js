@@ -40,7 +40,7 @@
     return WHATNOT_RATES[category][whatnotTier(volume)];
   }
   var ALL = Object.keys(FEES);
-  var COMPARE_ALL = ALL.concat(["Vinted"]);
+  var COMPARE_ALL = ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Vinted", "Whatnot"];
   var usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
   var money = function (v) { return usd.format(Number.isFinite(v) ? v : 0); };
   var clean = function (v) { return Math.max(0, Number(v) || 0); };
