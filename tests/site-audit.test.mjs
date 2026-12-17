@@ -246,7 +246,7 @@ test("reverse calculator exposes Depop Boosted Listing controls on the homepage 
   for (const html of [home, reverse]) {
     assert.match(html, /data-in="boost"/);
     assert.match(html, /data-in="depop-shipping"/);
-    assert.match(html, /app\.js\?v=20261212-3/);
+    assert.match(html, /app\\.js\\?v=20261217-1/);
   }
   assert.match(reverse, /Depop Boosted Listing adds 12%/);
 });
@@ -1387,7 +1387,7 @@ test("dedicated eBay calculator uses the shared category selector and clear fee 
   }
   assert.match(html, /Heavy equipment has a \$20 insertion fee that is not included/i);
   assert.match(html, /Store-subscription discounts/i);
-  assert.match(html, /app\.js\?v=20261212-2/);
+  assert.match(html, /app\\.js\\?v=20261217-1/);
 });
 
 test("eBay sneaker reverse-price explanation does not incorrectly promise a per-order fee", () => {
@@ -1623,7 +1623,7 @@ test("homepage links directly to every published marketplace comparison page", (
 
 test("seven-platform comparison includes the requested marketplaces and estimates optional eBay ads", () => {
   const calculator = loadCalculator();
-  assert.deepEqual(calculator.COMPARE_PLATFORMS, ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Vinted", "Whatnot"]);
+  assert.deepEqual(Array.from(calculator.COMPARE_PLATFORMS), ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Vinted", "Whatnot"]);
   const personalSale = calculator.forward("Vinted", 50, 10, 5, 8, 4, {});
   assert.equal(personalSale.fee, 0);
   assert.equal(personalSale.net, 45);
