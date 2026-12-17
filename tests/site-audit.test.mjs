@@ -524,7 +524,7 @@ test("Vinted vs Depop comparison page is indexable, linked, and included in the 
   assert.ok(readFileSync(join(root, "compare-reseller-fees.html"), "utf8").includes("/vinted-vs-depop"));
   assert.match(html, /Worked example: a \$50 personal secondhand item/i);
   assert.match(html, /\$2\.27/);
-  assert.match(html, /Vinted Pro is not offered in the U\.S\./i);
+  assert.match(html, /Vinted Pro is not currently available in the U.S./i);
   assert.match(html, /cannot be used for professional selling/i);
   assert.ok(html.includes("https://www.vinted.com/help/1120-commerciele-verkoop"));
   assert.ok(html.includes("https://www.vinted.com/pricelist"));
@@ -943,7 +943,7 @@ test("marketplace fee guide compares fee bases and links official platform polic
 
 test("2027 tax guide includes the confirmed Social Security taxable maximum", () => {
   const html = readFileSync(join(root, "reseller-tax-guide.html"), "utf8");
-  assert.match(html, /dateModified":"2026-12-12"/);
+  assert.match(html, /dateModified":"2026-12-17"/);
   assert.match(html, /\$192,300/);
   assert.ok(html.includes("https://www.ssa.gov/oact/COLA/cbb.html"));
 });
@@ -1215,7 +1215,7 @@ test("Etsy calculator includes gift wrapping in the transaction-fee basis and te
   const html = readFileSync(join(root, "etsy-fee-calculator.html"), "utf8");
   assert.match(html, /6\.5% transaction fee applies to item price, buyer-paid shipping, and gift wrapping/i);
   assert.match(html, /data-in="giftwrap"/i);
-  assert.match(html, /3% \+ \$0\.25 to item price, buyer-paid shipping, and the buyer sales tax/i);
+  assert.match(html, /3% \+ \$0\.25 on the item price, buyer-paid shipping, and the buyer sales tax/i);
   assert.match(html, /U\.S\. fee details reviewed December 9, 2026/i);
 });
 
