@@ -1066,7 +1066,7 @@ test("three core marketplace comparisons show current official fee sources and r
   ];
   for (const [file, urls] of cases) {
     const html = readFileSync(join(root, file), "utf8");
-    const expectedDate = file === "depop-vs-poshmark.html" ? "December 17, 2026" : (file === "poshmark-vs-ebay.html" ? "December 9, 2026" : "December 13, 2026");
+    const expectedDate = file === "depop-vs-poshmark.html" ? "December 14, 2026" : (file === "poshmark-vs-ebay.html" ? "December 9, 2026" : "December 13, 2026");
     const expectedJsonDate = file === "depop-vs-poshmark.html" ? "2026-12-17" : (file === "poshmark-vs-ebay.html" ? "2026-12-09" : "2026-12-13");
     assert.ok(html.includes("Fee details checked " + expectedDate + "."));
     assert.ok(html.includes('"dateModified":"' + expectedJsonDate + '"'));
