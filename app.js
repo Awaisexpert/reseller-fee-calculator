@@ -213,11 +213,11 @@
     options = options || {};
     var giftWrap = platform === "Etsy" ? clean(options.giftWrap) : 0;
     var proceedsBase = (platform === "Poshmark" || platform === "Vinted") ? price : price + buyerShipping + giftWrap;
-    var feeBase = proceedsBase, fee = 0, payoutFee = 0;
+    var feeBase = proceedsBase, fee = 0, payoutFee = 0, promotedFee = 0;
     if (platform === "eBay") {
       feeBase += buyerTax;
       fee = ebayFee(options.ebayCategory, feeBase);
-      if (options.ebayPromotedRate) fee += feeBase * options.ebayPromotedRate;
+      if (options.ebayPromotedRate) { promotedFee = feeBase * options.ebayPromotedRate; fee += promotedFee; }
     } else if (platform === "Depop") {
       feeBase += buyerTax;
       fee = feeBase * 0.033 + 0.45;
@@ -240,7 +240,7 @@
       fee = feeBase * FEES[platform].rate + FEES[platform].fixed;
     }
     var net = proceedsBase - fee - payoutFee - shipping;
-    return { name: platform, fee: fee, payoutFee: payoutFee, net: net, profit: net - cost, margin: price ? ((net - cost) / price) * 100 : 0 };
+    return { name: platform, fee: fee, payoutFee: payoutFee, promotedFee: promotedFee, net: net, profit: net - cost, margin: price ? ((net - cost) / price) * 100 : 0 };
   }
 
   var read = function (root, key) { var el = root.querySelector('[data-in="' + key + '"]'); return el ? el.value : ""; };
@@ -252,7 +252,7 @@
     for (var i = 0; i < 10000; i++) {
       result = forward(platform, price, cost, shipping, buyerShipping, buyerTax, options);
       var achieved = type === "margin" ? result.margin + 1e-8 >= target : result.profit + 1e-8 >= target;
-      if (achieved) return { price: price, fee: result.fee, payoutFee: result.payoutFee || 0, profit: result.profit, margin: result.margin };
+      if (achieved) return { price: price, fee: result.fee, payoutFee: result.payoutFee || 0, promotedFee: result.promotedFee || 0, profit: result.profit, margin: result.margin };
       price = round(price + 0.01);
     }
     return null;
@@ -281,7 +281,8 @@
     var rows = list.map(function (p) { return forward(p, read(root, "price"), read(root, "cost"), read(root, "ship"), read(root, "buyer"), read(root, "tax"), options); });
     if (rows.length > 1) rows.sort(function (a, b) { return b.profit - a.profit; });
     out.innerHTML = rows.map(function (r, i) {
-      return card("<h3>" + r.name + "</h3>" + (rows.length > 1 && i === 0 ? '<p class="badge">Best estimated profit</p>' : "") + "<p>Estimated fees: " + money(r.fee) + "</p>" + (r.payoutFee ? "<p>Optional payout fee: " + money(r.payoutFee) + "</p>" : "") + "<p>Net payout: " + money(r.net) + '</p><p>Estimated profit: <strong>' + money(r.profit) + "</strong></p><p>Profit margin: " + r.margin.toFixed(1) + "%</p>", rows.length > 1 && i === 0 ? "result-card--best" : "");
+      return card("<h3>" + r.name + "</h3>" + (rows.length > 1 && i === 0 ? '<p class="badge">Best estimated profit</p>' : "") + "<p>Estimated fees: " + money(r.fee) + "</p>" + (r.payoutFee ? "<p>Optional payout fee: " + money(r.payoutFee) + "</p>" : "") +
+          (r.promotedFee ? "<p>eBay Promoted Listings estimate: " + money(round(r.promotedFee)) + "</p>" : "") + "<p>Net payout: " + money(r.net) + '</p><p>Estimated profit: <strong>' + money(r.profit) + "</strong></p><p>Profit margin: " + r.margin.toFixed(1) + "%</p>", rows.length > 1 && i === 0 ? "result-card--best" : "");
     }).join("");
     if (reco && rows.length > 1) reco.innerHTML = "<p>Based on these assumptions, <strong>" + rows[0].name + "</strong> produces the highest estimated profit at <strong>" + money(rows[0].profit) + "</strong>.</p>";
   }
@@ -358,6 +359,7 @@
           "<p>Estimated sale price after discount: " + money(best.effectivePrice) + "</p>" +
           "<p>Estimated fees: " + money(round(best.result.fee)) + "</p>" +
           (best.result.payoutFee ? "<p>Optional payout fee: " + money(best.result.payoutFee) + "</p>" : "") +
+          (best.result.promotedFee ? "<p>eBay Promoted Listings estimate: " + money(round(best.result.promotedFee)) + "</p>" : "") +
           "<p>Estimated net profit: " + money(round(best.result.profit)) + "</p>" +
           "<p>Estimated margin: " + best.result.margin.toFixed(1) + "%</p>");
       });
