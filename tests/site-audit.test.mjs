@@ -1685,3 +1685,21 @@ test("indexed pages link contextually to all seven dedicated marketplace fee cal
     for (const slug of ["ebay","poshmark","mercari","etsy","depop","vinted","whatnot"]) assert.ok(html.includes('href="/' + slug + '-fee-calculator"'), file + " missing " + slug);
   }
 });
+
+test("reverse-pricing returns a cent-rounded minimum for every comparison platform", () => {
+  const calculator = loadCalculator();
+  const options = { ebayCategory: "standard", ebayPromotedRate: 0.02, whatnotCategory: "fashion", whatnotVolume: 0 };
+  for (const platform of calculator.COMPARE_PLATFORMS) {
+    const branches = calculator.reverse(platform, 10, 25, 5, "amount", 4, 2, options);
+    assert.ok(branches.length, platform + " must return a reverse-price branch");
+    const candidates = branches.map(branch => calculator.minimumPriceForTarget(platform, branch, 10, 25, 5, "amount", 4, 2, options)).filter(Boolean);
+    assert.ok(candidates.length, platform + " must produce a verified minimum price");
+    const best = candidates.sort((a, b) => a.price - b.price)[0];
+    const result = calculator.forward(platform, best.price, 10, 5, 4, 2, options);
+    assert.ok(result.profit >= 25 - 1e-8, platform + " must meet target profit");
+    if (best.price >= 0.01) {
+      const prior = calculator.forward(platform, calculator.round(best.price - 0.01), 10, 5, 4, 2, options);
+      assert.ok(prior.profit < 25 + 1e-8, platform + " price should be the minimum cent");
+    }
+  }
+});
