@@ -524,7 +524,7 @@ test("Vinted vs Depop comparison page is indexable, linked, and included in the 
   assert.ok(readFileSync(join(root, "compare-reseller-fees.html"), "utf8").includes("/vinted-vs-depop"));
   assert.match(html, /Worked example: a \$50 personal secondhand item/i);
   assert.match(html, /\$2\.27/);
-  assert.match(html, /Vinted Pro is not currently available in the U\.S\./i);
+  assert.match(html, /Vinted Pro is not offered in the U\.S\./i);
   assert.match(html, /cannot be used for professional selling/i);
   assert.ok(html.includes("https://www.vinted.com/help/1120-commerciele-verkoop"));
   assert.ok(html.includes("https://www.vinted.com/pricelist"));
@@ -970,10 +970,10 @@ test("Etsy fee calculator asks for buyer sales tax and explains its processing f
 test("Vinted U.S. calculator clearly limits the no-seller-fee estimate to personal-use accounts", () => {
   const html = readFileSync(join(root, "vinted-fee-calculator.html"), "utf8");
   assert.match(html, /personal-use accounts/i);
-  assert.match(html, /professional purposes/i);
+  assert.match(html, /professional activity/i);
   assert.match(html, /Vinted Pro is not currently available in the U\.S\./i);
   assert.match(html, /varies by item and order/i);
-  assert.ok(html.includes("https://www.vinted.com/help/1120-commercial-selling"));
+  assert.ok(html.includes("https://www.vinted.com/help/1120-commerciele-verkoop"));
   assert.ok(html.includes("https://www.vinted.com/pricelist"));
 });
 
