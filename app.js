@@ -40,6 +40,7 @@
     return WHATNOT_RATES[category][whatnotTier(volume)];
   }
   var ALL = Object.keys(FEES);
+  var COMPARE_ALL = ALL.concat(["Vinted"]);
   var usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
   var money = function (v) { return usd.format(Number.isFinite(v) ? v : 0); };
   var clean = function (v) { return Math.max(0, Number(v) || 0); };
@@ -107,6 +108,12 @@
         var poshPctPrice = (expenses + target) / (1 - fee.rate);
         if (poshPctPrice >= 15) out.push({ price: poshPctPrice, fee: poshPctPrice * fee.rate, label: "20% fee" });
       }
+      return out;
+    }
+
+    if (platform === "Vinted") {
+      var vintedPrice = type === "margin" ? (1 - margin > 0 ? expenses / (1 - margin) : null) : expenses + desiredProfit;
+      if (vintedPrice !== null && Number.isFinite(vintedPrice) && vintedPrice >= 0) out.push({ price: vintedPrice, fee: 0, label: "No standard seller fee for eligible U.S. personal sales" });
       return out;
     }
 
@@ -205,11 +212,12 @@
     price = clean(price); cost = clean(cost); shipping = clean(shipping); buyerShipping = clean(buyerShipping); buyerTax = clean(buyerTax);
     options = options || {};
     var giftWrap = platform === "Etsy" ? clean(options.giftWrap) : 0;
-    var proceedsBase = platform === "Poshmark" ? price : price + buyerShipping + giftWrap;
+    var proceedsBase = (platform === "Poshmark" || platform === "Vinted") ? price : price + buyerShipping + giftWrap;
     var feeBase = proceedsBase, fee = 0, payoutFee = 0;
     if (platform === "eBay") {
       feeBase += buyerTax;
       fee = ebayFee(options.ebayCategory, feeBase);
+      if (options.ebayPromotedRate) fee += feeBase * options.ebayPromotedRate;
     } else if (platform === "Depop") {
       feeBase += buyerTax;
       fee = feeBase * 0.033 + 0.45;
@@ -222,6 +230,8 @@
       payoutFee = options.mercariInstantPay ? 3 : 0;
     } else if (platform === "Poshmark") {
       fee = price < 15 ? 2.95 : price * 0.20;
+    } else if (platform === "Vinted") {
+      fee = 0;
     } else if (platform === "Whatnot") {
       fee = price * whatnotRate(options.whatnotCategory, options.whatnotVolume) + (price + buyerShipping + buyerTax) * 0.029 + 0.30;
     } else if (platform === "Etsy") {
@@ -251,7 +261,7 @@
   function renderReverse(root) {
     var out = root.querySelector("[data-out]"), type = read(root, "type") || "amount", target = clean(read(root, "target")), html = "";
     var cost = read(root, "cost"), shipping = read(root, "ship"), buyerShipping = read(root, "buyer"), buyerTax = read(root, "tax");
-    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap"), mercariInstantPay: readChecked(root, "instantpay"), ebayCategory: read(root, "ebay-category") || "standard" };
+    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap"), mercariInstantPay: readChecked(root, "instantpay"), ebayCategory: read(root, "ebay-category") || "standard", ebayPromotedRate: clean(read(root, "promoted")) / 100 };
     ALL.forEach(function (p) {
       var branches = reverse(p, cost, target, shipping, type, buyerShipping, buyerTax, options);
       if (!branches.length) { html += card("<h3>" + p + "</h3><p>This target is not achievable with the selected assumptions.</p>"); return; }
@@ -267,7 +277,7 @@
   function renderForward(root) {
     var out = root.querySelector("[data-out]"), reco = root.querySelector("[data-reco]");
     var list = (root.getAttribute("data-platforms") || ALL.join(",")).split(",");
-    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", mercariInstantPay: readChecked(root, "instantpay"), whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap"), ebayCategory: read(root, "ebay-category") || "standard" };
+    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", mercariInstantPay: readChecked(root, "instantpay"), whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap"), ebayCategory: read(root, "ebay-category") || "standard", ebayPromotedRate: clean(read(root, "promoted")) / 100 };
     var rows = list.map(function (p) { return forward(p, read(root, "price"), read(root, "cost"), read(root, "ship"), read(root, "buyer"), read(root, "tax"), options); });
     if (rows.length > 1) rows.sort(function (a, b) { return b.profit - a.profit; });
     out.innerHTML = rows.map(function (r, i) {
@@ -276,12 +286,94 @@
     if (reco && rows.length > 1) reco.innerHTML = "<p>Based on these assumptions, <strong>" + rows[0].name + "</strong> produces the highest estimated profit at <strong>" + money(rows[0].profit) + "</strong>.</p>";
   }
 
+
+  function renderCompare(root) {
+    var out = root.querySelector("[data-out]");
+    var mode = read(root, "compare-mode") || "forward";
+    var discount = Math.min(90, clean(read(root, "discount")));
+    var factor = 1 - discount / 100;
+    var cost = clean(read(root, "cost")) + clean(read(root, "packaging"));
+    var shipping = clean(read(root, "ship")) + clean(read(root, "shipdiscount"));
+    var buyerShipping = clean(read(root, "buyer"));
+    var buyerTax = clean(read(root, "tax"));
+    var options = {
+      ebayCategory: read(root, "ebay-category") || "standard",
+      ebayPromotedRate: Math.min(100, clean(read(root, "promoted"))) / 100,
+      whatnotCategory: read(root, "whatnot-category") || "fashion",
+      whatnotVolume: clean(read(root, "whatnot-volume")),
+      depopBoosted: readChecked(root, "boost"),
+      depopUsesOwnShipping: read(root, "depop-shipping") === "own",
+      mercariInstantPay: readChecked(root, "instantpay"),
+      giftWrap: 0
+    };
+    var html = "";
+    if (mode === "forward") {
+      var gross = clean(read(root, "price"));
+      var soldPrice = round(gross * factor);
+      var rows = COMPARE_ALL.map(function (p) { return forward(p, soldPrice, cost, shipping, buyerShipping, buyerTax, options); });
+      rows.sort(function (a, b) { return b.profit - a.profit; });
+      rows.forEach(function (r, i) {
+        html += card("<h3>" + r.name + (r.name === "Vinted" ? " · personal-sale reference" : "") + "</h3>" +
+          (i === 0 ? '<p class="badge">Highest estimated profit</p>' : "") +
+          "<p>Sale price after offer discount: " + money(soldPrice) + "</p>" +
+          "<p>Estimated marketplace fees: " + money(round(r.fee)) + "</p>" +
+          (r.payoutFee ? "<p>Optional payout fee: " + money(r.payoutFee) + "</p>" : "") +
+          "<p>Estimated net payout after seller shipping: " + money(round(r.net)) + "</p>" +
+          "<p><strong>Estimated net profit: " + money(round(r.profit)) + "</strong></p>" +
+          "<p>Profit margin: " + r.margin.toFixed(1) + "%</p>", i === 0 ? "result-card--best" : "");
+      });
+      html = "<p class='fine-print'>Offer discount applied: " + discount.toFixed(1) + "%. Packaging/sourcing and seller-paid shipping adjustments are included in costs.</p>" + html;
+    } else {
+      var target = clean(read(root, "target"));
+      var type = read(root, "type") || "amount";
+      if (type === "margin" && target >= 100) {
+        out.innerHTML = "<p>Enter a target margin below 100%.</p>";
+        return;
+      }
+      COMPARE_ALL.forEach(function (p) {
+        var branches = reverse(p, cost, target, shipping, type, buyerShipping, buyerTax, options);
+        if (!branches.length) {
+          html += card("<h3>" + p + "</h3><p>This target cannot be reached with the selected assumptions.</p>");
+          return;
+        }
+        var best = null;
+        branches.forEach(function (b) {
+          var actual = minimumPriceForTarget(p, b, cost, target, shipping, type, buyerShipping, buyerTax, options);
+          if (!actual) return;
+          var grossPrice = roundUpCent(actual.price / factor);
+          var effectivePrice = round(grossPrice * factor);
+          while (effectivePrice + 1e-8 < actual.price) {
+            grossPrice = round(grossPrice + 0.01);
+            effectivePrice = round(grossPrice * factor);
+          }
+          var verified = forward(p, effectivePrice, cost, shipping, buyerShipping, buyerTax, options);
+          if (!best || grossPrice < best.grossPrice) best = { grossPrice: grossPrice, effectivePrice: effectivePrice, result: verified };
+        });
+        if (!best) {
+          html += card("<h3>" + p + "</h3><p>This target cannot be reached with the selected assumptions.</p>");
+          return;
+        }
+        html += card("<h3>" + p + (p === "Vinted" ? " · personal-sale reference" : "") + "</h3>" +
+          "<p>Minimum listing price before offer discount</p><p class='value'>" + money(best.grossPrice) + "</p>" +
+          "<p>Estimated sale price after discount: " + money(best.effectivePrice) + "</p>" +
+          "<p>Estimated fees: " + money(round(best.result.fee)) + "</p>" +
+          (best.result.payoutFee ? "<p>Optional payout fee: " + money(best.result.payoutFee) + "</p>" : "") +
+          "<p>Estimated net profit: " + money(round(best.result.profit)) + "</p>" +
+          "<p>Estimated margin: " + best.result.margin.toFixed(1) + "%</p>");
+      });
+      html = "<p class='fine-print'>Minimum listing prices are rounded up to the cent before applying the offer discount. " +
+        (type === "margin" ? target + "% target margin." : money(target) + " target net profit.") + "</p>" + html;
+    }
+    html += "<p class='fine-print'>Vinted is shown only as a U.S. personal-sale payout reference. Vinted's U.S. standard accounts prohibit professional sourcing and resale for profit; do not use this row as a business-reseller recommendation.</p>";
+    out.innerHTML = html;
+  }
+
   function renderVinted(root) {
     var p = clean(read(root, "price")), s = clean(read(root, "ship"));
     root.querySelector("[data-out]").innerHTML = "<strong>Seller receives: " + money(p - s) + "</strong><br><small>Vinted selling fee: $0.00 · Buyer Protection is paid by the buyer</small>";
   }
 
-  var RENDER = { reverse: renderReverse, forward: renderForward, vinted: renderVinted };
+  var RENDER = { reverse: renderReverse, forward: renderForward, vinted: renderVinted, compare: renderCompare };
   function initCalcs() {
     document.querySelectorAll("[data-calc]").forEach(function (root) {
       var fn = RENDER[root.getAttribute("data-calc")];
@@ -332,6 +424,6 @@
     document.body.appendChild(s);
   }
 
-  window.ResellerCalculator = { FEES: FEES, WHATNOT_RATES: WHATNOT_RATES, EBAY_CATEGORIES: EBAY_CATEGORIES, ebayFee: ebayFee, whatnotTier: whatnotTier, whatnotRate: whatnotRate, money: money, round: round, roundUpCent: roundUpCent, minimumPriceForTarget: minimumPriceForTarget, reverse: reverse, forward: forward };
+  window.ResellerCalculator = { FEES: FEES, WHATNOT_RATES: WHATNOT_RATES, EBAY_CATEGORIES: EBAY_CATEGORIES, COMPARE_PLATFORMS: COMPARE_ALL, ebayFee: ebayFee, whatnotTier: whatnotTier, whatnotRate: whatnotRate, money: money, round: round, roundUpCent: roundUpCent, minimumPriceForTarget: minimumPriceForTarget, reverse: reverse, forward: forward };
   document.addEventListener("DOMContentLoaded", function () { initCalcs(); initMenu(); injectSpeedInsights(); });
 })();
