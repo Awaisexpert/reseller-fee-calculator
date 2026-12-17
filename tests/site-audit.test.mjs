@@ -1543,7 +1543,7 @@ test("sitemap lastmod dates reflect the GSC-driven calculator content updates", 
   for (const slug of ["", "ebay-fee-calculator", "poshmark-fee-calculator", "mercari-fee-calculator", "depop-fee-calculator"]) {
     const url = "https://www.reseller-fee-calculator.com/" + slug;
     const escaped = url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    assert.match(sitemap, new RegExp("<loc>" + escaped + "</loc>\\s*<lastmod>2026-12-14</lastmod>"));
+    assert.match(sitemap, new RegExp("<loc>" + escaped + "</loc>\\s*<lastmod>2026-12-17</lastmod>"));
   }
 });
 
@@ -1557,7 +1557,7 @@ test("Whatnot pages explain the official January 2027 Sports and TCG transition"
   assert.ok(changes.includes("Upcoming January 1, 2027: Whatnot Sports and TCG commission transition"));
   assert.ok(changes.includes(official));
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/whatnot-fee-calculator</loc><lastmod>2026-12-14</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/whatnot-fee-calculator</loc><lastmod>2026-12-17</lastmod>"));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/2026-marketplace-fee-changes</loc><lastmod>2026-12-14</lastmod>"));
 });
 
@@ -1621,5 +1621,71 @@ test("homepage links directly to every published marketplace comparison page", (
     ["/whatnot-vs-ebay", "Whatnot vs eBay fees"]
   ]) {
     assert.ok(html.includes('href="' + slug + '">' + label + '</a>'), "homepage must link to " + slug);
+  }
+});
+
+
+test("seven-platform comparison includes the requested marketplaces and estimates optional eBay ads", () => {
+  const calculator = loadCalculator();
+  assert.deepEqual(calculator.COMPARE_PLATFORMS, ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Vinted", "Whatnot"]);
+  const personalSale = calculator.forward("Vinted", 50, 10, 5, 8, 4, {});
+  assert.equal(personalSale.fee, 0);
+  assert.equal(personalSale.net, 45);
+  assert.equal(personalSale.profit, 35);
+  const standard = calculator.forward("eBay", 50, 10, 5, 5, 4, {});
+  const promoted = calculator.forward("eBay", 50, 10, 5, 5, 4, { ebayPromotedRate: 0.05 });
+  assert.ok(promoted.fee > standard.fee);
+  assert.equal(calculator.round(promoted.fee - standard.fee), calculator.round((50 + 5 + 4) * 0.05));
+});
+
+test("Vinted reverse pricing does not count buyer-paid shipping as seller proceeds", () => {
+  const calculator = loadCalculator();
+  const branch = calculator.reverse("Vinted", 10, 25, 5, "amount", 99, 99, {})[0];
+  assert.ok(branch);
+  assert.equal(calculator.round(branch.price), 40);
+  const actual = calculator.minimumPriceForTarget("Vinted", branch, 10, 25, 5, "amount", 99, 99, {});
+  assert.equal(actual.price, 40);
+  assert.equal(calculator.forward("Vinted", 40, 10, 5, 99, 99, {}).profit, 25);
+});
+
+test("homepage and all marketplace calculators expose the seven-platform comparison and verified guide notes", () => {
+  for (const file of ["index.html", "ebay-fee-calculator.html", "poshmark-fee-calculator.html", "mercari-fee-calculator.html", "etsy-fee-calculator.html", "depop-fee-calculator.html", "vinted-fee-calculator.html", "whatnot-fee-calculator.html"]) {
+    const html = readFileSync(join(root, file), "utf8");
+    assert.match(html, /data-calc="compare"/, file + " comparison mode");
+    assert.match(html, /value="reverse">Find minimum listing price for target profit/, file + " reverse mode");
+    assert.match(html, /Vinted is included only as a U\.S\. personal-sale payout reference/i, file + " Vinted restriction");
+    if (file !== "index.html") {
+      assert.match(html, /Last verified: December 2026/i, file + " verified note");
+      assert.match(html, /"@type":"WebApplication"/, file + " WebApplication schema");
+      assert.match(html, /"@type":"FAQPage"/, file + " FAQPage schema");
+    }
+  }
+});
+
+test("each marketplace calculator contains the three requested worked price tiers and edge cases", () => {
+  for (const [file, platform] of [["ebay-fee-calculator.html","eBay"],["poshmark-fee-calculator.html","Poshmark"],["mercari-fee-calculator.html","Mercari"],["etsy-fee-calculator.html","Etsy"],["depop-fee-calculator.html","Depop"],["vinted-fee-calculator.html","Vinted"],["whatnot-fee-calculator.html","Whatnot"]]) {
+    const html = readFileSync(join(root, file), "utf8");
+    assert.ok(html.includes("Three " + platform + " pricing scenarios: $15, $75, and $275") || html.includes("Three " + platform + " personal-sale scenarios: $15, $75, and $275"));
+    assert.ok(html.includes(platform + " platform edge cases &amp; gotchas"));
+    for (const price of ["$15.00", "$75.00", "$275.00"]) assert.ok(html.includes(price), file + " " + price);
+  }
+});
+
+test("FAQPage structured data matches the visible platform FAQ questions", () => {
+  for (const file of ["ebay-fee-calculator.html","poshmark-fee-calculator.html","mercari-fee-calculator.html","etsy-fee-calculator.html","depop-fee-calculator.html","vinted-fee-calculator.html","whatnot-fee-calculator.html"]) {
+    const html = readFileSync(join(root, file), "utf8");
+    const visible = [...html.matchAll(/<section\b[^>]*class=["'][^"']*\bfaq\b[^"']*["'][^>]*>([\s\S]*?)<\/section>/gi)].map(m => m[1]).join("\n");
+    const visibleCount = [...visible.matchAll(/<h3[^>]*>[\s\S]*?<\/h3>\s*<p[^>]*>[\s\S]*?<\/p>/gi)].length;
+    const schemas = [...html.matchAll(/<script type=["']application\/ld\+json["']>([\s\S]*?)<\/script>/gi)].map(m => JSON.parse(m[1]));
+    const faq = schemas.flatMap(s => s["@graph"] || [s]).find(s => s["@type"] === "FAQPage");
+    assert.ok(faq, file + " FAQPage schema");
+    assert.equal(faq.mainEntity.length, visibleCount, file + " FAQ count");
+  }
+});
+
+test("indexed pages link contextually to all seven dedicated marketplace fee calculators", () => {
+  for (const file of ["index.html","reseller-tax-guide.html","depop-vs-poshmark.html"]) {
+    const html = readFileSync(join(root, file), "utf8");
+    for (const slug of ["ebay","poshmark","mercari","etsy","depop","vinted","whatnot"]) assert.ok(html.includes('href="/' + slug + '-fee-calculator"'), file + " missing " + slug);
   }
 });
