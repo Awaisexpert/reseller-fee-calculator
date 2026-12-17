@@ -151,40 +151,38 @@ test("public URLs consistently use clean paths without .html extensions", () => 
 });
 
 
-test("homepage includes a six-marketplace comparison tool with accessible results", () => {
+test("homepage exposes the unified seven-platform comparison with forward and reverse modes", () => {
   const html = readFileSync(join(root, "index.html"), "utf8");
-  assert.ok(html.includes('<h2 id="compare-h">Compare reseller fees, payouts, and profit</h2>'));
-  assert.ok(html.includes("data-comparison-form"));
-  assert.ok(html.includes("data-comparison-out"));
-  assert.ok(html.includes("Illustrative results for a $50 sale, ranked by estimated profit"));
-  assert.ok(html.includes('Depop <span class="best-label">Highest estimate</span>'));
-  assert.ok(html.includes("$32.90"));
-  assert.ok(html.includes("fee methodology and source notes"));
-  assert.ok(html.includes("comparison.js?v=20261210-2"));
-  for (const platform of ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Whatnot"]) {
+  assert.ok(html.includes('data-calc="compare"'));
+  assert.ok(html.includes('data-in="compare-mode"'));
+  assert.ok(html.includes('value="forward"'));
+  assert.ok(html.includes('value="reverse"'));
+  assert.ok(html.includes('data-in="target"'));
+  assert.ok(html.includes('data-in="packaging"'));
+  assert.ok(html.includes('data-in="promoted"'));
+  assert.ok(html.includes("Compare profit across all 7 platforms"));
+  assert.ok(!html.includes("data-comparison-form"));
+  assert.ok(!html.includes("comparison.js?v="));
+  for (const platform of ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Vinted", "Whatnot"]) {
     assert.ok(html.includes(platform), "homepage comparison should identify " + platform);
   }
 });
 
-test("calculator engagement events record use without sending entered values", () => {
+test("calculator engagement events record tool usage without sending entered values", () => {
   const app = readFileSync(join(root, "app.js"), "utf8");
-  const comparison = readFileSync(join(root, "comparison.js"), "utf8");
   assert.ok(app.includes('"calculator_used"'));
   assert.ok(app.includes('"calculator_mode_selected"'));
   assert.ok(app.includes('data-analytics-tracked'));
   assert.ok(app.includes('calculator_type: root.getAttribute("data-calc")'));
-  assert.ok(comparison.includes('"marketplace_comparison_used"'));
-  assert.ok(comparison.includes('marketplace_count: 6'));
-  assert.ok(comparison.includes("comparisonTracked"));
+  assert.ok(app.includes('"marketplace_comparison_used"'));
+  assert.ok(app.includes('marketplace_count: 7'));
 });
 
-test("homepage comparison script uses the shared forward fee engine for all six marketplaces", () => {
-  const source = readFileSync(join(root, "comparison.js"), "utf8");
-  assert.ok(source.includes("window.ResellerCalculator.forward"));
-  assert.ok(source.includes("return b.profit - a.profit"));
-  for (const platform of ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Whatnot"]) {
-    assert.ok(source.includes('"' + platform + '"'), "comparison should include " + platform);
-  }
+test("shared calculator engine exposes the seven comparison platforms and uses the same forward fee engine", () => {
+  const source = readFileSync(join(root, "app.js"), "utf8");
+  assert.ok(source.includes("var COMPARE_ALL = [\"eBay\", \"Poshmark\", \"Mercari\", \"Etsy\", \"Depop\", \"Vinted\", \"Whatnot\"]"));
+  assert.ok(source.includes("forward(p, soldPrice, cost, shipping, buyerShipping, buyerTax, options)"));
+  assert.ok(source.includes("reverse(p, cost, target, shipping, type, buyerShipping, buyerTax, options)"));
 });
 
 
@@ -675,15 +673,12 @@ test("shared calculator applies Whatnot category-specific four-week commission t
   assert.ok(Math.abs(reverseForward.profit - 25) < 0.000001);
 });
 
-test("homepage exposes Whatnot category and four-week sales inputs in every shared calculator", () => {
+test("homepage exposes Whatnot category and four-week sales inputs in the seven-platform comparison", () => {
   const html = readFileSync(join(root, "index.html"), "utf8");
   assert.ok((html.match(/data-in="whatnot-category"/g) || []).length >= 2);
   assert.ok((html.match(/data-in="whatnot-volume"/g) || []).length >= 2);
-  assert.ok(html.includes('data-compare-in="whatnot-category"'));
-  assert.ok(html.includes('data-compare-in="whatnot-volume"'));
-  const comparison = readFileSync(join(root, "comparison.js"), "utf8");
-  assert.ok(comparison.includes("whatnotCategory"));
-  assert.ok(comparison.includes("whatnotVolume"));
+  assert.ok(html.includes("Whatnot completed sales in previous 4 weeks"));
+  assert.ok(html.includes('data-calc="compare"'));
 });
 
 test("methodology explains the difference between tax liability and marketplace fee bases", () => {
@@ -865,7 +860,7 @@ test("priority marketplace calculators show dated official fee sources", () => {
 test("sitemap lastmod matches the dates of fee and comparison page updates", () => {
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
   const expected = [
-    ["depop-fee-calculator", "2026-12-14"],
+    ["depop-fee-calculator", "2026-12-17"],
     ["reseller-fee-glossary", "2026-12-14"]
   ];
   for (const [slug, lastmod] of expected) {
@@ -1096,7 +1091,7 @@ test("Mercari comparison separates buyer protection charges from seller fees", (
 
 test("updated comparison page lastmod dates match the content review", () => {
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/depop-vs-poshmark</loc><lastmod>2026-12-14</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/depop-vs-poshmark</loc><lastmod>2026-12-17</lastmod>"));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/mercari-vs-poshmark</loc><lastmod>2026-12-13</lastmod>"));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/poshmark-vs-ebay</loc><lastmod>2026-12-09</lastmod>"));
 });
@@ -1195,7 +1190,8 @@ test("touch devices do not trigger decorative button hover movement", () => {
 test("all public pages use the current cache-busted shared stylesheet URL", () => {
   for (const file of publicHtmlFiles) {
     const html = readFileSync(join(root, file), "utf8");
-    assert.match(html, /styles\.css\?v=20261208-1/, file + " must reference the current stylesheet version");
+    assert.match(html, /styles\.css\?v=[0-9-]+/, file + " must reference a cache-busted stylesheet URL");
+    if (["index.html", "ebay-fee-calculator.html", "poshmark-fee-calculator.html", "mercari-fee-calculator.html", "etsy-fee-calculator.html", "depop-fee-calculator.html", "vinted-fee-calculator.html", "whatnot-fee-calculator.html"].includes(file)) assert.match(html, /styles\.css\?v=20261217-1/, file + " must load the updated comparison styles");
   }
 });
 
