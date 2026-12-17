@@ -213,7 +213,7 @@
     options = options || {};
     var giftWrap = platform === "Etsy" ? clean(options.giftWrap) : 0;
     var proceedsBase = (platform === "Poshmark" || platform === "Vinted") ? price : price + buyerShipping + giftWrap;
-    var feeBase = proceedsBase, fee = 0, payoutFee = 0, promotedFee = 0;
+    var feeBase = proceedsBase, fee = 0, payoutFee = 0, promotedFee = 0, boostFee = 0;
     if (platform === "eBay") {
       feeBase += buyerTax;
       fee = ebayFee(options.ebayCategory, feeBase);
@@ -223,7 +223,8 @@
       fee = feeBase * 0.033 + 0.45;
       if (options.depopBoosted) {
         var boostBase = price + (options.depopUsesOwnShipping ? buyerShipping : 0);
-        fee += boostBase * 0.12;
+        boostFee = boostBase * 0.12;
+        fee += boostFee;
       }
     } else if (platform === "Mercari") {
       fee = proceedsBase * 0.10;
@@ -240,7 +241,7 @@
       fee = feeBase * FEES[platform].rate + FEES[platform].fixed;
     }
     var net = proceedsBase - fee - payoutFee - shipping;
-    return { name: platform, fee: fee, payoutFee: payoutFee, promotedFee: promotedFee, net: net, profit: net - cost, margin: price ? ((net - cost) / price) * 100 : 0 };
+    return { name: platform, fee: fee, payoutFee: payoutFee, promotedFee: promotedFee, boostFee: boostFee, net: net, profit: net - cost, margin: price ? ((net - cost) / price) * 100 : 0 };
   }
 
   var read = function (root, key) { var el = root.querySelector('[data-in="' + key + '"]'); return el ? el.value : ""; };
@@ -252,7 +253,7 @@
     for (var i = 0; i < 10000; i++) {
       result = forward(platform, price, cost, shipping, buyerShipping, buyerTax, options);
       var achieved = type === "margin" ? result.margin + 1e-8 >= target : result.profit + 1e-8 >= target;
-      if (achieved) return { price: price, fee: result.fee, payoutFee: result.payoutFee || 0, promotedFee: result.promotedFee || 0, profit: result.profit, margin: result.margin };
+      if (achieved) return { price: price, fee: result.fee, payoutFee: result.payoutFee || 0, promotedFee: result.promotedFee || 0, boostFee: result.boostFee || 0, profit: result.profit, margin: result.margin };
       price = round(price + 0.01);
     }
     return null;
@@ -320,6 +321,7 @@
           "<p>Estimated marketplace fees: " + money(round(r.fee)) + "</p>" +
           (r.payoutFee ? "<p>Optional payout fee: " + money(r.payoutFee) + "</p>" : "") +
           (r.promotedFee ? "<p>eBay Promoted Listings estimate: " + money(round(r.promotedFee)) + "</p>" : "") +
+          (r.boostFee ? "<p>Depop Boost estimate: " + money(round(r.boostFee)) + "</p>" : "") +
           "<p>Estimated net payout after seller shipping: " + money(round(r.net)) + "</p>" +
           "<p><strong>Estimated net profit: " + money(round(r.profit)) + "</strong></p>" +
           "<p>Profit margin: " + r.margin.toFixed(1) + "%</p>", i === 0 ? "result-card--best" : "");
@@ -361,6 +363,7 @@
           "<p>Estimated fees: " + money(round(best.result.fee)) + "</p>" +
           (best.result.payoutFee ? "<p>Optional payout fee: " + money(best.result.payoutFee) + "</p>" : "") +
           (best.result.promotedFee ? "<p>eBay Promoted Listings estimate: " + money(round(best.result.promotedFee)) + "</p>" : "") +
+          (best.result.boostFee ? "<p>Depop Boost estimate: " + money(round(best.result.boostFee)) + "</p>" : "") +
           "<p>Estimated net profit: " + money(round(best.result.profit)) + "</p>" +
           "<p>Estimated margin: " + best.result.margin.toFixed(1) + "%</p>");
       });
