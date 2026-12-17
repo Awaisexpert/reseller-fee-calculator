@@ -246,7 +246,7 @@ test("reverse calculator exposes Depop Boosted Listing controls on the homepage 
   for (const html of [home, reverse]) {
     assert.match(html, /data-in="boost"/);
     assert.match(html, /data-in="depop-shipping"/);
-    assert.match(html, /app\\.js\\?v=20261217-1/);
+    assert.match(html, /app\.js\?v=20261217-1/);
   }
   assert.match(reverse, /Depop Boosted Listing adds 12%/);
 });
