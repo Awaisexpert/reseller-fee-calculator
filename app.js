@@ -373,7 +373,7 @@
 
   function renderVinted(root) {
     var p = clean(read(root, "price")), s = clean(read(root, "ship"));
-    root.querySelector("[data-out]").innerHTML = "<strong>Seller receives: " + money(p - s) + "</strong><br><small>Vinted selling fee: $0.00 · Buyer Protection is paid by the buyer</small>";
+    root.querySelector("[data-out]").innerHTML = "<strong>Seller receives: " + money(p - s) + "</strong><br><small>Vinted selling fee: $0.00 · Vinted fee is paid by the buyer</small>";
   }
 
   var RENDER = { reverse: renderReverse, forward: renderForward, vinted: renderVinted, compare: renderCompare };
