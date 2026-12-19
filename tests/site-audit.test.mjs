@@ -697,7 +697,7 @@ test("methodology explains the difference between tax liability and marketplace 
     "https://www.vinted.com/help/1120-commerciele-verkoop",
     "https://www.facebook.com/help/329122794534612"
   ]) assert.ok(html.includes(url), "methodology must link to " + url);
-  assert.match(html, /reviewed on <strong>December 8, 2026/i);
+  assert.match(html, /reviewed on <strong>December 19, 2026/i);
 });
 
 test("Whatnot calculator page contains original practical guidance and current U.S. tier schedule", () => {
@@ -1651,7 +1651,7 @@ test("homepage and all marketplace calculators expose the seven-platform compari
     assert.match(html, /value="reverse">Find minimum listing price for target profit/, file + " reverse mode");
     assert.match(html, /Vinted is included only as a U\.S\. personal-sale payout reference/i, file + " Vinted restriction");
     if (file !== "index.html") {
-      assert.match(html, /Last verified: December 2026/i, file + " verified note");
+      assert.match(html, /Last verified: December 19, 2026/i, file + " verified note");
       assert.match(html, /"@type":"WebApplication"/, file + " WebApplication schema");
       assert.match(html, /"@type":"FAQPage"/, file + " FAQPage schema");
     }
