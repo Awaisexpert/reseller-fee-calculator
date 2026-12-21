@@ -1703,3 +1703,30 @@ test("reverse-pricing returns a cent-rounded minimum for every comparison platfo
     }
   }
 });
+
+
+test("Poshmark Texas Seller Fee Tax is optional and applies the combined rate to 80% of commission", () => {
+  const calculator = loadCalculator();
+  const ordinary = calculator.forward("Poshmark", 100, 0, 0, 0, 0, {});
+  assert.equal(ordinary.fee, 20);
+  const texas = calculator.forward("Poshmark", 100, 0, 0, 0, 0, {
+    poshmarkTexasSeller: true,
+    poshmarkTexasTaxRate: 8.25
+  });
+  assert.equal(calculator.round(texas.fee), 21.32);
+  assert.equal(calculator.round(texas.profit), 78.68);
+  const flatFee = calculator.forward("Poshmark", 10, 0, 0, 0, 0, {
+    poshmarkTexasSeller: true,
+    poshmarkTexasTaxRate: 8.25
+  });
+  assert.equal(calculator.round(flatFee.fee), 3.14);
+  const zeroRate = calculator.forward("Poshmark", 100, 0, 0, 0, 0, {
+    poshmarkTexasSeller: true,
+    poshmarkTexasTaxRate: 0
+  });
+  assert.equal(zeroRate.fee, 20);
+  const page = readFileSync(join(root, "poshmark-fee-calculator.html"), "utf8");
+  assert.ok(page.includes('data-in="poshmark-texas"'));
+  assert.ok(page.includes('data-in="poshmark-texas-rate"'));
+  assert.ok(page.includes("80% of its seller commission"));
+});
