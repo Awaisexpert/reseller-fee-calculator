@@ -1753,3 +1753,44 @@ test("Poshmark reverse pricing includes optional Texas Seller Fee Tax", () => {
   const marginBest = marginCandidates.sort((a, b) => a.price - b.price)[0];
   assert.ok(marginBest.margin >= 25 - 1e-8, "reverse price must achieve target margin");
 });
+
+
+test("Poshmark Texas forward and reverse calculations stay correct around the $15 fee threshold", () => {
+  const calculator = loadCalculator();
+  const taxRates = [0, 6.25, 8.25];
+  const cost = 2;
+  for (const taxRate of taxRates) {
+    const options = { poshmarkTexasSeller: true, poshmarkTexasTaxRate: taxRate };
+    for (const targetPrice of [14.99, 15, 15.01]) {
+      const commission = targetPrice < 15 ? 2.95 : targetPrice * 0.20;
+      const expectedFee = commission * (1 + 0.80 * taxRate / 100);
+      const forward = calculator.forward("Poshmark", targetPrice, cost, 0, 0, 0, options);
+      assert.ok(Math.abs(forward.fee - expectedFee) < 1e-8,
+        "forward fee at $" + targetPrice + " with " + taxRate + "% Texas rate");
+      const targetProfit = targetPrice - cost - expectedFee;
+      const profitBranches = calculator.reverse("Poshmark", cost, targetProfit, 0, "amount", 0, 0, options);
+      const profitCandidates = profitBranches.map(branch =>
+        calculator.minimumPriceForTarget("Poshmark", branch, cost, targetProfit, 0, "amount", 0, 0, options)
+      ).filter(Boolean);
+      assert.ok(profitCandidates.length, "reverse profit branch at $" + targetPrice);
+      const profitBest = profitCandidates.sort((a, b) => a.price - b.price)[0];
+      assert.equal(calculator.round(profitBest.price), targetPrice,
+        "reverse profit price should preserve $" + targetPrice + " threshold case");
+      assert.ok(profitBest.profit + 1e-8 >= targetProfit);
+      const previousCent = calculator.forward("Poshmark", calculator.round(targetPrice - 0.01), cost, 0, 0, 0, options);
+      assert.ok(previousCent.profit < targetProfit + 1e-8,
+        "previous cent should not also meet target at $" + targetPrice);
+
+      const targetMargin = (targetProfit / targetPrice) * 100;
+      const marginBranches = calculator.reverse("Poshmark", cost, targetMargin, 0, "margin", 0, 0, options);
+      const marginCandidates = marginBranches.map(branch =>
+        calculator.minimumPriceForTarget("Poshmark", branch, cost, targetMargin, 0, "margin", 0, 0, options)
+      ).filter(Boolean);
+      assert.ok(marginCandidates.length, "reverse margin branch at $" + targetPrice);
+      const marginBest = marginCandidates.sort((a, b) => a.price - b.price)[0];
+      assert.equal(calculator.round(marginBest.price), targetPrice,
+        "reverse margin price should preserve $" + targetPrice + " threshold case");
+      assert.ok(marginBest.margin + 1e-8 >= targetMargin);
+    }
+  }
+});
