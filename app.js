@@ -231,6 +231,9 @@
       payoutFee = options.mercariInstantPay ? 3 : 0;
     } else if (platform === "Poshmark") {
       fee = price < 15 ? 2.95 : price * 0.20;
+      // Texas Seller Fee Tax applies to 80% of Poshmark's seller commission.
+      var poshmarkTexasTaxRate = options.poshmarkTexasSeller ? clean(options.poshmarkTexasTaxRate) / 100 : 0;
+      fee += fee * 0.80 * poshmarkTexasTaxRate;
     } else if (platform === "Vinted") {
       fee = 0;
     } else if (platform === "Whatnot") {
@@ -262,7 +265,7 @@
   function renderReverse(root) {
     var out = root.querySelector("[data-out]"), type = read(root, "type") || "amount", target = clean(read(root, "target")), html = "";
     var cost = read(root, "cost"), shipping = read(root, "ship"), buyerShipping = read(root, "buyer"), buyerTax = read(root, "tax");
-    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap"), mercariInstantPay: readChecked(root, "instantpay"), ebayCategory: read(root, "ebay-category") || "standard", ebayPromotedRate: clean(read(root, "promoted")) / 100 };
+    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap"), mercariInstantPay: readChecked(root, "instantpay"), poshmarkTexasSeller: readChecked(root, "poshmark-texas"), poshmarkTexasTaxRate: read(root, "poshmark-texas-rate"), ebayCategory: read(root, "ebay-category") || "standard", ebayPromotedRate: clean(read(root, "promoted")) / 100 };
     ALL.forEach(function (p) {
       var branches = reverse(p, cost, target, shipping, type, buyerShipping, buyerTax, options);
       if (!branches.length) { html += card("<h3>" + p + "</h3><p>This target is not achievable with the selected assumptions.</p>"); return; }
@@ -278,7 +281,7 @@
   function renderForward(root) {
     var out = root.querySelector("[data-out]"), reco = root.querySelector("[data-reco]");
     var list = (root.getAttribute("data-platforms") || ALL.join(",")).split(",");
-    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", mercariInstantPay: readChecked(root, "instantpay"), whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap"), ebayCategory: read(root, "ebay-category") || "standard", ebayPromotedRate: clean(read(root, "promoted")) / 100 };
+    var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", mercariInstantPay: readChecked(root, "instantpay"), whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap"), poshmarkTexasSeller: readChecked(root, "poshmark-texas"), poshmarkTexasTaxRate: read(root, "poshmark-texas-rate"), ebayCategory: read(root, "ebay-category") || "standard", ebayPromotedRate: clean(read(root, "promoted")) / 100 };
     var rows = list.map(function (p) { return forward(p, read(root, "price"), read(root, "cost"), read(root, "ship"), read(root, "buyer"), read(root, "tax"), options); });
     if (rows.length > 1) rows.sort(function (a, b) { return b.profit - a.profit; });
     out.innerHTML = rows.map(function (r, i) {
