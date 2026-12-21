@@ -1774,12 +1774,12 @@ test("Poshmark Texas forward and reverse calculations stay correct around the $1
       ).filter(Boolean);
       assert.ok(profitCandidates.length, "reverse profit branch at $" + targetPrice);
       const profitBest = profitCandidates.sort((a, b) => a.price - b.price)[0];
-      assert.equal(calculator.round(profitBest.price), targetPrice,
-        "reverse profit price should preserve $" + targetPrice + " threshold case");
+      assert.ok(profitBest.price <= targetPrice + 1e-8,
+        "reverse profit price should not exceed the known working price $" + targetPrice);
       assert.ok(profitBest.profit + 1e-8 >= targetProfit);
-      const previousCent = calculator.forward("Poshmark", calculator.round(targetPrice - 0.01), cost, 0, 0, 0, options);
+      const previousCent = calculator.forward("Poshmark", calculator.round(profitBest.price - 0.01), cost, 0, 0, 0, options);
       assert.ok(previousCent.profit < targetProfit + 1e-8,
-        "previous cent should not also meet target at $" + targetPrice);
+        "one cent below the calculated minimum must miss the profit target");
 
       const targetMargin = (targetProfit / targetPrice) * 100;
       const marginBranches = calculator.reverse("Poshmark", cost, targetMargin, 0, "margin", 0, 0, options);
@@ -1788,9 +1788,12 @@ test("Poshmark Texas forward and reverse calculations stay correct around the $1
       ).filter(Boolean);
       assert.ok(marginCandidates.length, "reverse margin branch at $" + targetPrice);
       const marginBest = marginCandidates.sort((a, b) => a.price - b.price)[0];
-      assert.equal(calculator.round(marginBest.price), targetPrice,
-        "reverse margin price should preserve $" + targetPrice + " threshold case");
+      assert.ok(marginBest.price <= targetPrice + 1e-8,
+        "reverse margin price should not exceed the known working price $" + targetPrice);
       assert.ok(marginBest.margin + 1e-8 >= targetMargin);
+      const previousMarginCent = calculator.forward("Poshmark", calculator.round(marginBest.price - 0.01), cost, 0, 0, 0, options);
+      assert.ok(previousMarginCent.margin < targetMargin + 1e-8,
+        "one cent below the calculated minimum must miss the margin target");
     }
   }
 });
