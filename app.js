@@ -97,16 +97,20 @@
     }
 
     if (platform === "Poshmark") {
+      // Texas Seller Fee Tax is calculated on 80% of the Poshmark commission.
+      var poshTexasRate = options.poshmarkTexasSeller ? clean(options.poshmarkTexasTaxRate) / 100 : 0;
+      var poshEffectiveRate = fee.rate * (1 + 0.80 * poshTexasRate);
+      var poshFlatFee = 2.95 * (1 + 0.80 * poshTexasRate);
       if (type === "margin") {
-        var flatMargin = (expenses + 2.95) / (1 - margin);
-        if (flatMargin < 15) out.push({ price: flatMargin, fee: 2.95, label: "Flat $2.95 fee" });
-        var poshMarginDen = 1 - fee.rate - margin;
+        var flatMargin = (expenses + poshFlatFee) / (1 - margin);
+        if (flatMargin < 15) out.push({ price: flatMargin, fee: poshFlatFee, label: "Flat $2.95 fee" + (poshTexasRate ? " + Texas Seller Fee Tax" : "") });
+        var poshMarginDen = 1 - poshEffectiveRate - margin;
         var poshMarginPrice = poshMarginDen > 0 ? expenses / poshMarginDen : Infinity;
-        if (Number.isFinite(poshMarginPrice) && poshMarginPrice >= 15) out.push({ price: poshMarginPrice, fee: poshMarginPrice * fee.rate, label: "20% fee" });
+        if (Number.isFinite(poshMarginPrice) && poshMarginPrice >= 15) out.push({ price: poshMarginPrice, fee: poshMarginPrice * poshEffectiveRate, label: "20% fee" + (poshTexasRate ? " + Texas Seller Fee Tax" : "") });
       } else {
-        if (expenses + target + 2.95 < 15) out.push({ price: expenses + target + 2.95, fee: 2.95, label: "Flat $2.95 fee" });
-        var poshPctPrice = (expenses + target) / (1 - fee.rate);
-        if (poshPctPrice >= 15) out.push({ price: poshPctPrice, fee: poshPctPrice * fee.rate, label: "20% fee" });
+        if (expenses + target + poshFlatFee < 15) out.push({ price: expenses + target + poshFlatFee, fee: poshFlatFee, label: "Flat $2.95 fee" + (poshTexasRate ? " + Texas Seller Fee Tax" : "") });
+        var poshPctPrice = (expenses + target) / (1 - poshEffectiveRate);
+        if (poshPctPrice >= 15) out.push({ price: poshPctPrice, fee: poshPctPrice * poshEffectiveRate, label: "20% fee" + (poshTexasRate ? " + Texas Seller Fee Tax" : "") });
       }
       return out;
     }
