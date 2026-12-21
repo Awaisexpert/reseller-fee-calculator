@@ -1730,3 +1730,26 @@ test("Poshmark Texas Seller Fee Tax is optional and applies the combined rate to
   assert.ok(page.includes('data-in="poshmark-texas-rate"'));
   assert.ok(page.includes("80% of its seller commission"));
 });
+
+
+test("Poshmark reverse pricing includes optional Texas Seller Fee Tax", () => {
+  const calculator = loadCalculator();
+  const options = { poshmarkTexasSeller: true, poshmarkTexasTaxRate: 8.25 };
+  for (const target of [10, 30]) {
+    const branches = calculator.reverse("Poshmark", 0, target, 0, "amount", 0, 0, options);
+    assert.ok(branches.length, "Texas Poshmark reverse pricing should return a branch");
+    const candidates = branches.map(branch => calculator.minimumPriceForTarget("Poshmark", branch, 0, target, 0, "amount", 0, 0, options)).filter(Boolean);
+    assert.ok(candidates.length, "Texas Poshmark should produce a verified minimum price");
+    const best = candidates.sort((a, b) => a.price - b.price)[0];
+    const result = calculator.forward("Poshmark", best.price, 0, 0, 0, 0, options);
+    assert.ok(result.profit >= target - 1e-8, "reverse price must achieve target profit");
+    const prior = calculator.forward("Poshmark", calculator.round(best.price - 0.01), 0, 0, 0, 0, options);
+    assert.ok(prior.profit < target + 1e-8, "reverse price must be the minimum cent");
+    assert.ok(result.fee > (best.price < 15 ? 2.95 : best.price * 0.20), "Texas seller tax must be included in estimated fees");
+  }
+  const marginBranches = calculator.reverse("Poshmark", 10, 25, 0, "margin", 0, 0, options);
+  const marginCandidates = marginBranches.map(branch => calculator.minimumPriceForTarget("Poshmark", branch, 10, 25, 0, "margin", 0, 0, options)).filter(Boolean);
+  assert.ok(marginCandidates.length, "Texas Poshmark target-margin pricing should be calculated");
+  const marginBest = marginCandidates.sort((a, b) => a.price - b.price)[0];
+  assert.ok(marginBest.margin >= 25 - 1e-8, "reverse price must achieve target margin");
+});
