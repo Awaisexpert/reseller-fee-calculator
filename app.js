@@ -67,10 +67,10 @@
     else if (category === "books") variable = Math.min(amount, 7500) * 0.153 + Math.max(0, amount - 7500) * 0.0235;
     else if (category === "guitars") variable = Math.min(amount, 7500) * 0.067 + Math.max(0, amount - 7500) * 0.0235;
     else if (category === "heavy") variable = Math.min(amount, 15000) * 0.03 + Math.max(0, amount - 15000) * 0.005;
-    else if (category === "bullion") variable = amount * (amount > 7500 ? 0.07 : 0.136);
-    else if (category === "jewelry") variable = amount * (amount > 5000 ? 0.09 : 0.15);
+    else if (category === "bullion") variable = Math.min(amount, 7500) * 0.136 + Math.max(0, amount - 7500) * 0.07;
+    else if (category === "jewelry") variable = Math.min(amount, 5000) * 0.15 + Math.max(0, amount - 5000) * 0.09;
     else if (category === "watches") variable = Math.min(amount, 1000) * 0.15 + Math.min(Math.max(amount - 1000, 0), 6500) * 0.065 + Math.max(amount - 7500, 0) * 0.03;
-    else if (category === "handbags") variable = amount * (amount > 2000 ? 0.09 : 0.15);
+    else if (category === "handbags") variable = Math.min(amount, 2000) * 0.15 + Math.max(0, amount - 2000) * 0.09;
     else if (category === "nfts") variable = amount * 0.05;
     else variable = Math.min(amount, 7500) * 0.136 + Math.max(0, amount - 7500) * 0.0235;
     return variable + fixed;
