@@ -844,7 +844,7 @@ test("priority marketplace calculators show dated official fee sources", () => {
   ];
   for (const [file, sourceUrl] of sources) {
     const html = readFileSync(join(root, file), "utf8");
-    assert.ok(html.includes("Fee details checked " + (file === "ebay-fee-calculator.html" ? "December 12, 2026" : file === "poshmark-fee-calculator.html" ? "December 9, 2026" : "December 8, 2026")), file + " fee review date");
+    assert.ok(html.includes("Fee details checked " + (file === "ebay-fee-calculator.html" ? "December 12, 2026" : file === "poshmark-fee-calculator.html" ? "December 21, 2026" : "December 8, 2026")), file + " fee review date");
     assert.ok(html.includes(sourceUrl), file + " official fee source");
   }
   const ebay = readFileSync(join(root, "ebay-fee-calculator.html"), "utf8");
