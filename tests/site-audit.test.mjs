@@ -1651,7 +1651,8 @@ test("homepage and all marketplace calculators expose the seven-platform compari
     assert.match(html, /value="reverse">Find minimum listing price for target profit/, file + " reverse mode");
     assert.match(html, /Vinted is included only as a U\.S\. personal-sale payout reference/i, file + " Vinted restriction");
     if (file !== "index.html") {
-      assert.match(html, /Last verified: December 19, 2026/i, file + " verified note");
+      const verifiedDate = file === "poshmark-fee-calculator.html" ? /Last verified: December 21, 2026/i : /Last verified: December 19, 2026/i;
+      assert.match(html, verifiedDate, file + " verified note");
       assert.match(html, /"@type":"WebApplication"/, file + " WebApplication schema");
       assert.match(html, /"@type":"FAQPage"/, file + " FAQPage schema");
     }
