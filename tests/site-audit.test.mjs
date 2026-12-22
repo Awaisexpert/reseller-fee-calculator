@@ -1706,7 +1706,8 @@ test("reverse-pricing returns a cent-rounded minimum for every comparison platfo
 
 test("calculator recalculates once per input event without duplicate change listeners", () => {
   const app = readFileSync(join(root, "app.js"), "utf8");
-  assert.match(app, /root\\.addEventListener\\("input", go\\)/);
-  assert.match(app, /root\\.addEventListener\\("input", trackUse\\)/);
-  assert.doesNotMatch(app, /root\\.addEventListener\\("change", (?:go|trackUse)\\)/);
+  assert.ok(app.includes('root.addEventListener("input", go);'));
+  assert.ok(app.includes('root.addEventListener("input", trackUse);'));
+  assert.ok(!app.includes('root.addEventListener("change", go)'));
+  assert.ok(!app.includes('root.addEventListener("change", trackUse)'));
 });
