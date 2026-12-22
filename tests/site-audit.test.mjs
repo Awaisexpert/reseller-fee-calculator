@@ -794,7 +794,7 @@ test("reseller fee glossary distinguishes seller fees, buyer fees, and platform-
   assert.match(html, /seller-arranged shipping/i);
   assert.match(html, /Depop shipping label is excluded/i);
   assert.match(html, /buyer sales tax collected and remitted by a marketplace/i);
-  assert.match(html, /dateModified":"2026-12-22"/);
+  assert.match(html, /dateModified":"2026-12-14"/);
   for (const url of [
     "https://www.ebay.com/help/selling/fees-credits-invoices/fee-tables?id=4822",
     "https://www.mercari.com/us/help_center/article/169/",
@@ -1493,11 +1493,11 @@ test("reverse calculator exposes Mercari Instant Pay and Etsy gift wrap on both 
 test("Mercari vs Poshmark explains the December 2026 end of Texas tax on qualifying platform fees", () => {
   const html = readFileSync(join(root, "mercari-vs-poshmark.html"), "utf8");
   assert.ok(html.includes("stopped deducting the Texas Seller Fee Tax on applicable sales made on or after December 7, 2026"));
-  assert.ok(html.includes("former charge applied to 80% of Poshmark’s seller commission"));
+  assert.ok(html.includes("The former tax was separate from buyer sales tax"));
   assert.ok(html.includes("What changed for the former Texas Seller Fee Tax on Poshmark?"));
   assert.ok(!html.includes("at an illustrative combined rate of 8.25%, the tax is $1.32"));
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/mercari-vs-poshmark</loc><lastmod>2026-12-13</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/mercari-vs-poshmark</loc><lastmod>2026-12-22</lastmod>"));
 });
 
 test("marketplace fee guide provides contextual next steps to fee changes and practical pricing", () => {
