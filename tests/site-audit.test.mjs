@@ -1729,6 +1729,10 @@ test("Poshmark Texas Seller Fee Tax is optional and applies the combined rate to
   assert.ok(page.includes('data-in="poshmark-texas"'));
   assert.ok(page.includes('data-in="poshmark-texas-rate"'));
   assert.ok(page.includes("80% of its seller commission"));
+  assert.ok(page.includes("which this calculator does not estimate") === false, "FAQ must not claim the Texas tax is unsupported");
+  assert.ok(page.includes("Texas Seller Fee Tax. Turn on the Texas seller option above"));
+  assert.ok(page.includes('data-in="poshmark-texas-compare"'));
+  assert.ok(page.includes('data-in="poshmark-texas-compare-rate"'));
 });
 
 
