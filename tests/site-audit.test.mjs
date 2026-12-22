@@ -351,7 +351,7 @@ test("Depop Boosted Listing fee excludes sales tax and Depop shipping labels", (
   assert.ok(page.includes("Fee assumptions checked December 13, 2026."));
   assert.ok(page.includes("When does Depop charge the 12% Boosted Listing fee?"));
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/vinted-vs-depop</loc><lastmod>2026-12-13</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/vinted-vs-depop</loc><lastmod>2026-12-22</lastmod>"));
 });
 
 test("Etsy Offsite Ads estimate respects the $100 per-order cap", () => {
@@ -713,7 +713,7 @@ test("Whatnot calculator page contains original practical guidance and current U
 
 test("2026 fee-change guide distinguishes confirmed changes from unchanged base fees", () => {
   const html = readFileSync(join(root, "2026-marketplace-fee-changes.html"), "utf8");
-  assert.match(html, /Checked December 14, 2026/);
+  assert.match(html, /Checked December 22, 2026/);
   assert.match(html, /September 21, 2026/);
   assert.match(html, /March 23, 2026/);
   assert.match(html, /October 14, 2026/);
@@ -1493,7 +1493,7 @@ test("reverse calculator exposes Mercari Instant Pay and Etsy gift wrap on both 
 test("Mercari vs Poshmark explains the December 2026 end of Texas tax on qualifying platform fees", () => {
   const html = readFileSync(join(root, "mercari-vs-poshmark.html"), "utf8");
   assert.ok(html.includes("stopped deducting the Texas Seller Fee Tax on applicable sales made on or after December 7, 2026"));
-  assert.ok(html.includes("former tax was separate from buyer sales tax"));
+  assert.ok(html.includes("former charge applied to 80% of Poshmark’s seller commission"));
   assert.ok(html.includes("What changed for the former Texas Seller Fee Tax on Poshmark?"));
   assert.ok(!html.includes("at an illustrative combined rate of 8.25%, the tax is $1.32"));
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
