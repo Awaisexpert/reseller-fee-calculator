@@ -351,7 +351,7 @@ test("Depop Boosted Listing fee excludes sales tax and Depop shipping labels", (
   assert.ok(page.includes("Fee assumptions checked December 13, 2026."));
   assert.ok(page.includes("When does Depop charge the 12% Boosted Listing fee?"));
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/vinted-vs-depop</loc><lastmod>2026-12-22</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/vinted-vs-depop</loc><lastmod>2026-12-13</lastmod>"));
 });
 
 test("Etsy Offsite Ads estimate respects the $100 per-order cap", () => {
@@ -794,7 +794,7 @@ test("reseller fee glossary distinguishes seller fees, buyer fees, and platform-
   assert.match(html, /seller-arranged shipping/i);
   assert.match(html, /Depop shipping label is excluded/i);
   assert.match(html, /buyer sales tax collected and remitted by a marketplace/i);
-  assert.match(html, /dateModified":"2026-12-14"/);
+  assert.match(html, /dateModified":"2026-12-22"/);
   for (const url of [
     "https://www.ebay.com/help/selling/fees-credits-invoices/fee-tables?id=4822",
     "https://www.mercari.com/us/help_center/article/169/",
@@ -1066,8 +1066,8 @@ test("three core marketplace comparisons show current official fee sources and r
   ];
   for (const [file, urls] of cases) {
     const html = readFileSync(join(root, file), "utf8");
-    const expectedDate = file === "depop-vs-poshmark.html" ? "December 14, 2026" : (file === "poshmark-vs-ebay.html" ? "December 9, 2026" : "December 13, 2026");
-    const expectedJsonDate = file === "depop-vs-poshmark.html" ? "2026-12-17" : (file === "poshmark-vs-ebay.html" ? "2026-12-09" : "2026-12-13");
+    const expectedDate = file === "depop-vs-poshmark.html" ? "December 14, 2026" : (file === "poshmark-vs-ebay.html" ? "December 9, 2026" : "December 22, 2026");
+    const expectedJsonDate = file === "depop-vs-poshmark.html" ? "2026-12-17" : (file === "poshmark-vs-ebay.html" ? "2026-12-09" : "2026-12-22");
     assert.ok(html.includes("Fee details checked " + expectedDate + "."));
     assert.ok(html.includes('"dateModified":"' + expectedJsonDate + '"'));
     if (file === "poshmark-vs-ebay.html") assert.match(html, /dateModified":"2026-12-09"/);
@@ -1092,7 +1092,7 @@ test("Mercari comparison separates buyer protection charges from seller fees", (
 test("updated comparison page lastmod dates match the content review", () => {
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/depop-vs-poshmark</loc><lastmod>2026-12-17</lastmod>"));
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/mercari-vs-poshmark</loc><lastmod>2026-12-13</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/mercari-vs-poshmark</loc><lastmod>2026-12-22</lastmod>"));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/poshmark-vs-ebay</loc><lastmod>2026-12-09</lastmod>"));
 });
 
@@ -1552,7 +1552,7 @@ test("Whatnot pages explain the official January 2027 Sports and TCG transition"
   assert.ok(changes.includes(official));
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/whatnot-fee-calculator</loc><lastmod>2026-12-17</lastmod>"));
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/2026-marketplace-fee-changes</loc><lastmod>2026-12-14</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/2026-marketplace-fee-changes</loc><lastmod>2026-12-22</lastmod>"));
 });
 
 
