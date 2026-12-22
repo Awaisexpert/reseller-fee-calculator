@@ -1062,7 +1062,7 @@ test("three core marketplace comparisons show current official fee sources and r
   const cases = [
     ["poshmark-vs-ebay.html", ["https://www.ebay.com/help/selling/fees-credits-invoices/fee-tables?id=4822", "https://support.poshmark.com/s/article/297755057?language=en_US"]],
     ["depop-vs-poshmark.html", ["https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges", "https://depophelp.zendesk.com/hc/en-gb/articles/9253129255569-Boosted-Listings-Policy", "https://support.poshmark.com/s/article/297755057?language=en_US"]],
-    ["mercari-vs-poshmark.html", ["https://www.mercari.com/us/help_center/article/169/", "https://support.poshmark.com/s/article/297755057?language=en_US", "https://support.poshmark.com/s/article/Texas-Seller-Fee-Tax"]]
+    ["mercari-vs-poshmark.html", ["https://www.mercari.com/us/help_center/article/169/", "https://support.poshmark.com/s/article/297755057?language=en_US", "https://support.poshmark.com/s/article/What-does-sales-tax-mean-for-me"]]
   ];
   for (const [file, urls] of cases) {
     const html = readFileSync(join(root, file), "utf8");
