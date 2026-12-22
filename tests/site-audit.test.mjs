@@ -713,7 +713,7 @@ test("Whatnot calculator page contains original practical guidance and current U
 
 test("2026 fee-change guide distinguishes confirmed changes from unchanged base fees", () => {
   const html = readFileSync(join(root, "2026-marketplace-fee-changes.html"), "utf8");
-  assert.match(html, /Checked December 14, 2026/);
+  assert.match(html, /Checked December 22, 2026/);
   assert.match(html, /September 21, 2026/);
   assert.match(html, /March 23, 2026/);
   assert.match(html, /October 14, 2026/);
@@ -782,7 +782,7 @@ test("2027 reseller tax guide uses current official IRS figures and separates se
     "https://depophelp.zendesk.com/hc/en-gb/articles/360012516318-State-Sales-Tax-in-the-US",
     "https://www.mercari.com/us/help_center/article/467/"
   ]) assert.ok(html.includes(url), "tax guide must link to official source " + url);
-  assert.match(sitemap, /<loc>https:\/\/www\.reseller-fee-calculator\.com\/reseller-tax-guide<\/loc><lastmod>2026-12-17<\/lastmod>/);
+  assert.match(sitemap, /<loc>https:\/\/www\.reseller-fee-calculator\.com\/reseller-tax-guide<\/loc><lastmod>2026-12-22<\/lastmod>/);
 });
 
 
@@ -844,7 +844,7 @@ test("priority marketplace calculators show dated official fee sources", () => {
   ];
   for (const [file, sourceUrl] of sources) {
     const html = readFileSync(join(root, file), "utf8");
-    assert.ok(html.includes("Fee details checked " + (file === "ebay-fee-calculator.html" ? "December 12, 2026" : file === "poshmark-fee-calculator.html" ? "December 9, 2026" : "December 8, 2026")), file + " fee review date");
+    assert.ok(html.includes("Fee details checked " + (file === "ebay-fee-calculator.html" ? "December 12, 2026" : file === "poshmark-fee-calculator.html" ? "December 22, 2026" : "December 8, 2026")), file + " fee review date");
     assert.ok(html.includes(sourceUrl), file + " official fee source");
   }
   const ebay = readFileSync(join(root, "ebay-fee-calculator.html"), "utf8");
@@ -1062,12 +1062,12 @@ test("three core marketplace comparisons show current official fee sources and r
   const cases = [
     ["poshmark-vs-ebay.html", ["https://www.ebay.com/help/selling/fees-credits-invoices/fee-tables?id=4822", "https://support.poshmark.com/s/article/297755057?language=en_US"]],
     ["depop-vs-poshmark.html", ["https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges", "https://depophelp.zendesk.com/hc/en-gb/articles/9253129255569-Boosted-Listings-Policy", "https://support.poshmark.com/s/article/297755057?language=en_US"]],
-    ["mercari-vs-poshmark.html", ["https://www.mercari.com/us/help_center/article/169/", "https://support.poshmark.com/s/article/297755057?language=en_US", "https://support.poshmark.com/s/article/Texas-Seller-Fee-Tax"]]
+    ["mercari-vs-poshmark.html", ["https://www.mercari.com/us/help_center/article/169/", "https://support.poshmark.com/s/article/297755057?language=en_US", "https://support.poshmark.com/s/article/What-does-sales-tax-mean-for-me"]]
   ];
   for (const [file, urls] of cases) {
     const html = readFileSync(join(root, file), "utf8");
-    const expectedDate = file === "depop-vs-poshmark.html" ? "December 14, 2026" : (file === "poshmark-vs-ebay.html" ? "December 9, 2026" : "December 13, 2026");
-    const expectedJsonDate = file === "depop-vs-poshmark.html" ? "2026-12-17" : (file === "poshmark-vs-ebay.html" ? "2026-12-09" : "2026-12-13");
+    const expectedDate = file === "depop-vs-poshmark.html" ? "December 14, 2026" : (file === "poshmark-vs-ebay.html" ? "December 9, 2026" : "December 22, 2026");
+    const expectedJsonDate = file === "depop-vs-poshmark.html" ? "2026-12-17" : (file === "poshmark-vs-ebay.html" ? "2026-12-09" : "2026-12-22");
     assert.ok(html.includes("Fee details checked " + expectedDate + "."));
     assert.ok(html.includes('"dateModified":"' + expectedJsonDate + '"'));
     if (file === "poshmark-vs-ebay.html") assert.match(html, /dateModified":"2026-12-09"/);
@@ -1092,7 +1092,7 @@ test("Mercari comparison separates buyer protection charges from seller fees", (
 test("updated comparison page lastmod dates match the content review", () => {
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/depop-vs-poshmark</loc><lastmod>2026-12-17</lastmod>"));
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/mercari-vs-poshmark</loc><lastmod>2026-12-13</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/mercari-vs-poshmark</loc><lastmod>2026-12-22</lastmod>"));
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/poshmark-vs-ebay</loc><lastmod>2026-12-09</lastmod>"));
 });
 
@@ -1305,7 +1305,7 @@ test("Mercari fee guidance and the maintenance helper do not describe processing
   assert.match(guide, /10% of the item price plus buyer-paid shipping/i);
   assert.match(guide, /does not apply a separate payment-processing fee to new or updated listings/i);
   assert.doesNotMatch(guide, /seller fee includes payment processing/i);
-  assert.match(guide, /dateModified":"2026-12-14"/);
+  assert.match(guide, /dateModified":"2026-12-22"/);
   const helper = readFileSync(join(root, "_build/update_fees.py"), "utf8");
   assert.match(helper, /no separate seller payment-processing fee applies/i);
   assert.match(helper, /no separate seller payment-processing fee\. Instant Pay costs an optional \$3/i);
@@ -1490,16 +1490,14 @@ test("reverse calculator exposes Mercari Instant Pay and Etsy gift wrap on both 
   assert.match(reverse, /Gift-wrap proceeds are included in Etsy reverse pricing/i);
 });
 
-test("Mercari vs Poshmark explains the Texas Seller Fee Tax base and keeps it outside calculator estimates", () => {
+test("Mercari vs Poshmark explains the December 2026 end of Texas tax on qualifying platform fees", () => {
   const html = readFileSync(join(root, "mercari-vs-poshmark.html"), "utf8");
-  assert.ok(html.includes("Texas Seller Fee Tax to 80% of its seller commission"));
-  assert.ok(html.includes("6.25% Texas state sales tax rate plus applicable local tax"));
-  assert.ok(html.includes("at an illustrative combined rate of 8.25%, the tax is $1.32"));
-  assert.ok(html.includes("not included in this calculator"));
-  assert.ok(html.includes("Texas Seller Fee Tax explanation"));
-  assert.ok(html.includes("How does the Texas Seller Fee Tax affect Poshmark sellers?"));
+  assert.ok(html.includes("stopped deducting the Texas Seller Fee Tax on applicable sales made on or after December 7, 2026"));
+  assert.ok(html.includes("The former tax was separate from buyer sales tax"));
+  assert.ok(html.includes("What changed for the former Texas Seller Fee Tax on Poshmark?"));
+  assert.ok(!html.includes("at an illustrative combined rate of 8.25%, the tax is $1.32"));
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/mercari-vs-poshmark</loc><lastmod>2026-12-13</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/mercari-vs-poshmark</loc><lastmod>2026-12-22</lastmod>"));
 });
 
 test("marketplace fee guide provides contextual next steps to fee changes and practical pricing", () => {
@@ -1539,7 +1537,8 @@ test("sitemap lastmod dates reflect the GSC-driven calculator content updates", 
   for (const slug of ["", "ebay-fee-calculator", "poshmark-fee-calculator", "mercari-fee-calculator", "depop-fee-calculator"]) {
     const url = "https://www.reseller-fee-calculator.com/" + slug;
     const escaped = url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    assert.match(sitemap, new RegExp("<loc>" + escaped + "</loc>\\s*<lastmod>2026-12-17</lastmod>"));
+    const expectedLastmod = slug === "poshmark-fee-calculator" ? "2026-12-22" : "2026-12-17";
+    assert.match(sitemap, new RegExp("<loc>" + escaped + "</loc>\\s*<lastmod>" + expectedLastmod + "</lastmod>"));
   }
 });
 
@@ -1554,7 +1553,7 @@ test("Whatnot pages explain the official January 2027 Sports and TCG transition"
   assert.ok(changes.includes(official));
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/whatnot-fee-calculator</loc><lastmod>2026-12-17</lastmod>"));
-  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/2026-marketplace-fee-changes</loc><lastmod>2026-12-14</lastmod>"));
+  assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/2026-marketplace-fee-changes</loc><lastmod>2026-12-22</lastmod>"));
 });
 
 
@@ -1651,7 +1650,7 @@ test("homepage and all marketplace calculators expose the seven-platform compari
     assert.match(html, /value="reverse">Find minimum listing price for target profit/, file + " reverse mode");
     assert.match(html, /Vinted is included only as a U\.S\. personal-sale payout reference/i, file + " Vinted restriction");
     if (file !== "index.html") {
-      assert.match(html, /Last verified: December 19, 2026/i, file + " verified note");
+      assert.match(html, file === "poshmark-fee-calculator.html" ? /Last verified: December 22, 2026/i : /Last verified: December 19, 2026/i, file + " verified note");
       assert.match(html, /"@type":"WebApplication"/, file + " WebApplication schema");
       assert.match(html, /"@type":"FAQPage"/, file + " FAQPage schema");
     }
@@ -1702,4 +1701,13 @@ test("reverse-pricing returns a cent-rounded minimum for every comparison platfo
       assert.ok(prior.profit < 25 + 1e-8, platform + " price should be the minimum cent");
     }
   }
+});
+
+
+test("calculator recalculates once per input event without duplicate change listeners", () => {
+  const app = readFileSync(join(root, "app.js"), "utf8");
+  assert.ok(app.includes('root.addEventListener("input", go);'));
+  assert.ok(app.includes('root.addEventListener("input", trackUse);'));
+  assert.ok(!app.includes('root.addEventListener("change", go)'));
+  assert.ok(!app.includes('root.addEventListener("change", trackUse)'));
 });

@@ -397,8 +397,10 @@
           }
         }
       };
-      root.addEventListener("input", go); root.addEventListener("change", go);
-      root.addEventListener("input", trackUse); root.addEventListener("change", trackUse);
+      // Modern browsers emit input for text fields, selects, and checkbox/radio controls.
+      // One delegated listener avoids a second full render when change fires on blur/commit.
+      root.addEventListener("input", go);
+      root.addEventListener("input", trackUse);
       go();
     });
     var btns = document.querySelectorAll("[data-mode-btn]");
