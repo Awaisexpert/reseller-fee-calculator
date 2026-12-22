@@ -313,6 +313,8 @@
       depopBoosted: readChecked(root, "boost"),
       depopUsesOwnShipping: read(root, "depop-shipping") === "own",
       mercariInstantPay: readChecked(root, "instantpay"),
+      poshmarkTexasSeller: readChecked(root, "poshmark-texas-compare"),
+      poshmarkTexasTaxRate: read(root, "poshmark-texas-compare-rate"),
       giftWrap: 0
     };
     var html = "";
