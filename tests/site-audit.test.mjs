@@ -844,7 +844,7 @@ test("priority marketplace calculators show dated official fee sources", () => {
   ];
   for (const [file, sourceUrl] of sources) {
     const html = readFileSync(join(root, file), "utf8");
-    assert.ok(html.includes("Fee details checked " + (file === "ebay-fee-calculator.html" ? "December 12, 2026" : file === "poshmark-fee-calculator.html" ? "December 9, 2026" : "December 8, 2026")), file + " fee review date");
+    assert.ok(html.includes("Fee details checked " + (file === "ebay-fee-calculator.html" ? "December 12, 2026" : file === "poshmark-fee-calculator.html" ? "December 22, 2026" : "December 8, 2026")), file + " fee review date");
     assert.ok(html.includes(sourceUrl), file + " official fee source");
   }
   const ebay = readFileSync(join(root, "ebay-fee-calculator.html"), "utf8");
@@ -1490,14 +1490,12 @@ test("reverse calculator exposes Mercari Instant Pay and Etsy gift wrap on both 
   assert.match(reverse, /Gift-wrap proceeds are included in Etsy reverse pricing/i);
 });
 
-test("Mercari vs Poshmark explains the Texas Seller Fee Tax base and keeps it outside calculator estimates", () => {
+test("Mercari vs Poshmark explains the December 2026 end of Texas tax on qualifying platform fees", () => {
   const html = readFileSync(join(root, "mercari-vs-poshmark.html"), "utf8");
-  assert.ok(html.includes("Texas Seller Fee Tax to 80% of its seller commission"));
-  assert.ok(html.includes("6.25% Texas state sales tax rate plus applicable local tax"));
-  assert.ok(html.includes("at an illustrative combined rate of 8.25%, the tax is $1.32"));
-  assert.ok(html.includes("not included in this calculator"));
-  assert.ok(html.includes("Texas Seller Fee Tax explanation"));
-  assert.ok(html.includes("How does the Texas Seller Fee Tax affect Poshmark sellers?"));
+  assert.ok(html.includes("stopped deducting the Texas Seller Fee Tax on applicable sales made on or after December 7, 2026"));
+  assert.ok(html.includes("former tax was separate from buyer sales tax"));
+  assert.ok(html.includes("What changed for the former Texas Seller Fee Tax on Poshmark?"));
+  assert.ok(!html.includes("at an illustrative combined rate of 8.25%, the tax is $1.32"));
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
   assert.ok(sitemap.includes("<loc>https://www.reseller-fee-calculator.com/mercari-vs-poshmark</loc><lastmod>2026-12-13</lastmod>"));
 });
@@ -1651,7 +1649,7 @@ test("homepage and all marketplace calculators expose the seven-platform compari
     assert.match(html, /value="reverse">Find minimum listing price for target profit/, file + " reverse mode");
     assert.match(html, /Vinted is included only as a U\.S\. personal-sale payout reference/i, file + " Vinted restriction");
     if (file !== "index.html") {
-      assert.match(html, /Last verified: December 19, 2026/i, file + " verified note");
+      assert.match(html, file === "poshmark-fee-calculator.html" ? /Last verified: December 22, 2026/i : /Last verified: December 19, 2026/i, file + " verified note");
       assert.match(html, /"@type":"WebApplication"/, file + " WebApplication schema");
       assert.match(html, /"@type":"FAQPage"/, file + " FAQPage schema");
     }
