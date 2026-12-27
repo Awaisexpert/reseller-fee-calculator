@@ -208,6 +208,7 @@ Observed differences:
 - [ ] Preserve all current extensionless canonicals and legacy redirects.
 - [ ] Preserve calculator math unless official fee verification justifies a change.
 - [ ] Keep useful visible FAQs; do not rely on FAQ rich results as an indexing tactic.
+- [x] Add a regression test that every public legacy `.html` page (excluding `index.html`) has exactly one permanent redirect to its clean path.
 - [ ] Add or update regression tests for each changed page, link, schema block, or formula.
 - [ ] Put all related changes in one feature branch and one PR.
 - [ ] Run `node --test tests/*.test.mjs` and review all CI checks.
@@ -240,6 +241,17 @@ Observed differences:
 
 
 
+## F. Official guidance applied to this investigation
+
+- Google says a sitemap helps it discover URLs but does not guarantee indexing or improve ranking by itself: https://developers.google.com/search/help/crawling-index-faq
+- Google says HTTP 200, crawl access, and indexable content make a page eligible, but do not guarantee indexing: https://developers.google.com/search/docs/essentials/technical
+- Google groups similar pages when selecting canonical URLs; not every crawled page is indexed: https://developers.google.com/search/docs/fundamentals/how-search-works
+- Google says recrawling can take days to weeks; repeated indexing requests for unchanged URLs do not make Google crawl them faster: https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl
+- Google notes that pages may be crawled but not shown if they lack sufficient value or user demand: https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors
+- Vercel documents that `permanent: true` creates a 308 redirect: https://vercel.com/docs/project-configuration/vercel-json
+
+These sources support the investigation approach; they do not establish the site's exact cause. The cause must be inferred from the site's own GSC, content, redirect, and traffic evidence.
+
 ## G. Additional workbook findings — full page-readiness and GEOAI tabs
 
 The 27 December workbook contains a second set of GEOAI-prefixed report tabs in addition to the standard GSC export. These are recorded separately here so they are not accidentally mixed with standard Web performance.
@@ -259,15 +271,21 @@ The 27 December workbook contains a second set of GEOAI-prefixed report tabs in 
 - [ ] Confirm the Apps Script's exact meaning of the `GEOAI`, `webMultimoda`, and `discover` labels before calling any of these “AI Overviews,” “AI Mode,” or generative-AI impressions. The tab names alone do not establish that mapping.
 - [ ] Keep these report families separate from standard GSC Web performance and from GA4 referrals.
 
-**Interpretation:** This additional collection does not show meaningful recent discovery in its separate web/multimodal/Discover views. It is not evidence that Google generative-AI surfaces have sent traffic, and it is not a cause of the 25 standard URL Inspection statuses.
+Additional current OpenSEO GSC API check for the connector's `scope=generativeAi` returned no rows for Web or Discover in the latest 28 days, and one WebMultimodal impression for the HTTP apex homepage. The workbook's `GEOAI` tab names alone do not prove that its `web` or `webMultimoda` tabs represent AI Overviews or AI Mode.
+
+**Interpretation:** The separate report shows very little activity. Keep ordinary Web, WebMultimodal, Discover, and the connector's generativeAi scope separate; do not report the 17 GA4 ChatGPT referral sessions as Google AI Overview traffic.
 
 ### G2. URL Inspection discovery fields need a data-quality check
 
-In the 27 December URL Inspection sheet, both `Sitemaps` and `Referring URLs` are blank for all 27 inspected URLs, including the indexed homepage. The sitemap report separately confirms that the www sitemap was submitted.
+In the 27 December URL Inspection sheet:
+- The `Sitemaps` field is blank for all 27 URLs.
+- The `Referring URLs` field is blank for 26 URLs; the reseller tax guide alone lists `https://www.reseller-fee-calculator.com/sitemap.xml`.
+- The GSC Sitemaps report separately confirms that the www sitemap was submitted and contains 27 URLs.
+- Prior review of the Bulk Inspector script shows it maps the API's `sitemap` and `referringUrls` fields; no obvious field-name mapping bug was found.
 
-- [ ] Check one indexed and two crawled-not-indexed URLs directly in the GSC URL Inspection UI and compare the displayed discovery/referring-page details with the spreadsheet.
-- [ ] Review the Apps Script mapping for the URL Inspection API response fields; confirm it preserves empty arrays, nulls, and omitted properties correctly.
-- [ ] Do not conclude that Google has no sitemap or referring-page discovery signal from these blank cells alone.
+- [ ] Compare one indexed URL and two crawled-not-indexed URLs in the GSC URL Inspection UI with the spreadsheet.
+- [ ] Check whether the UI reports sitemap discovery differently from the URL Inspection API response.
+- [ ] Do not conclude that Google has no sitemap or referring-page discovery signal from these fields alone.
 
 ### G3. Full 27-page readiness inventory
 
@@ -332,16 +350,16 @@ Therefore, some low Ahrefs inlink counts may have improved since the export. Do 
 
 ## H. Revised priority decision
 
-Based on the combined GSC, GA4, OpenSEO, Ahrefs, and repository evidence:
+Based on the current GSC page/query data, the priority order is:
 
-1. **First priority:** finish the 27-page semantic/intent matrix and decide which URLs deserve indexing. Do not treat About and Contact as equivalent to core calculator pages.
-2. **Second priority:** strengthen contextual internal links to the pages with only 2–8 incoming links, but only from relevant existing pages.
-3. **Third priority:** verify the GSC discovery-field blanks and the exact GA4 Page Not Found paths. These are data-quality/route checks, not assumed faults.
-4. **Fourth priority:** review original proof and trust signals (reproducible examples, primary fee sources, authorship/review process, and transparent limits), especially the unverified Facebook shipped-checkout scenario.
-5. **Fifth priority:** clean up the stale apex sitemap submission in GSC and monitor the www sitemap.
-6. **Parallel opportunity:** pursue genuine reseller-community references and measure new referring domains when Ahrefs data is available. Do not buy links.
+1. **Protect the pages already earning search impressions.** Keep the seven marketplace calculators and pair-comparison pages while improving their unique evidence, examples, and search intent. The US three-month report shows demand for eBay, Depop, Mercari, Poshmark, Etsy, Vinted, and selected comparisons.
+2. **Complete the URL migration loop.** The 26 legacy redirects are configured in production, but Google’s old-URL inspection snapshots predate the latest production deployment. Resubmit the www sitemap and monitor recrawling; do not rewrite redirect rules without a failed live test.
+3. **Review the real overlap candidates.** `/compare-reseller-fees` has no impressions in the latest three-month page report and overlaps the homepage table and fee guide. Decide whether to differentiate or consolidate it after a full content check. Do not consolidate platform calculators or pair comparisons merely because they share a template.
+4. **Improve target-market rankings, not just index counts.** US impressions are mostly at average positions around 60–90 and the latest 28-day US report shows only 21 homepage impressions and zero clicks. Stronger page usefulness, primary-source evidence, and legitimate off-site references are needed.
+5. **Recheck internal links with a fresh crawl.** The Ahrefs counts are from 13 December; current source/tests have changed since then. Do not add links based only on stale counts.
+6. **Resolve reporting gaps.** Confirm the blank URL Inspection sitemap/referring fields and retrieve exact GA4 Page Not Found paths.
 
-
+No new pages. No mass rewrites. No fee formula changes without official source verification.
 
 ## I. Full 27-page intent and overlap review — 27 December
 
@@ -377,27 +395,32 @@ All 27 sitemap pages have now had their page title, H1, main H2 structure, openi
 | About | Understand the site and its purpose | Mission, accuracy process, limits | Utility/trust page; not a priority indexing target. |
 | Contact | Send corrections or partnership inquiries | Contact details and correction instructions | Utility page; not a priority indexing target. |
 
-### I1. Strongest overlap finding
+### I1. Strongest overlap finding — qualified by GSC demand
 
-The homepage is not merely a landing page. Its main content contains:
-- A target-profit calculator.
-- A standard/forward-profit calculator.
-- A seven-platform comparison calculator.
-- A fee-comparison table and links to platform resources.
+The homepage contains a target-profit calculator, a standard/forward-profit calculator, a seven-platform comparison calculator, and a marketplace fee-comparison table. Dedicated pages repeat parts of these tasks:
+- `/reverse-price-calculator` overlaps the homepage target-profit mode.
+- `/reseller-profit-calculator` overlaps the homepage forward-profit mode.
+- `/compare-reseller-fees` overlaps the homepage comparison table and `/marketplace-fee-guide`.
 
-Separate pages then repeat substantial parts of those same tasks:
-- `/reverse-price-calculator` repeats the homepage target-profit/reverse task.
-- `/reseller-profit-calculator` repeats the homepage forward-profit task.
-- `/compare-reseller-fees` repeats the homepage's marketplace fee comparison table and overlaps with `/marketplace-fee-guide`.
+However, the three-month GSC data shows that the dedicated pages are not all disposable duplicates:
+- eBay calculator: 36 clean-URL impressions plus 92 legacy `.html` impressions overall.
+- Depop calculator: 47 clean-URL impressions.
+- Mercari calculator: 33 clean-URL impressions.
+- Poshmark calculator: 27 clean-URL impressions plus 10 legacy `.html` impressions.
+- Reverse-price calculator: 8 clean-URL impressions plus 19 legacy `.html` impressions; the legacy URL received one click.
+- Selected comparison pages also received impressions.
+- `/compare-reseller-fees` received no impressions in the three-month page report.
+- The query “reseller profit calculator” appeared once on the homepage (average position 29); the dedicated reseller-profit page had four page-level impressions overall but no query rows and no US page-level impressions in the filtered report.
 
-This is the strongest page-intent overlap found so far and aligns with the pattern that the homepage is indexed while most supporting tool pages are not. It does not prove Google's decision, but it is more actionable than changing meta descriptions or adding more generic text.
+**Decision:** Preserve platform calculators and comparison pages that have demonstrated search demand. Preserve the reverse-price calculator while the old URL redirect is reprocessed. Keep the reseller-profit calculator for now, but clarify its distinct task from the homepage. Treat `/compare-reseller-fees` as the strongest consolidation/differentiation candidate because it has no reported impressions and overlaps two existing destinations.
 
 **Proposed treatment for the consolidated implementation PR:**
 1. Keep the homepage as the main all-in-one entry point.
-2. Preserve dedicated calculator URLs only where they offer a clearly distinct search task, original worked examples, and supporting explanation beyond a duplicate embedded form.
-3. Decide whether `/compare-reseller-fees` should be differentiated into a genuinely deeper fee-base/eligibility comparison or consolidated into the best existing destination. Do not redirect it until its full content, incoming links, and destination relevance have been checked.
-4. On the seven individual platform calculator pages, assess whether the repeated “Compare profit across all 7 platforms” module should be replaced with a concise contextual link to the comparison hub. Keep the platform-specific calculator and its unique policy explanation.
-5. Do not consolidate the pair-comparison pages merely because they share a template. Their fee mechanics and user decisions differ.
+2. Keep the seven platform calculators and pair-comparison pages; improve their distinct, platform-specific evidence rather than removing their shared navigation.
+3. Keep the reverse-price calculator and verify that legacy impressions transfer to the clean URL after recrawl.
+4. Clarify the reseller-profit page's unique use case and worked example; do not redirect it based on four low-volume impressions alone.
+5. Decide whether `/compare-reseller-fees` should become a genuinely deeper fee-base/eligibility comparison or be consolidated into the marketplace fee guide. Verify all fee claims before changing the table.
+6. Review the repeated seven-platform comparison module on individual calculators, but do not remove it without confirming the UX and regression-test impact.
 
 ### I2. Test coverage gap
 
@@ -420,19 +443,20 @@ The tests do **not** currently measure:
 
 ### I3. Revised likely explanation
 
-The best-supported working explanation is a **combined site-wide selection problem**:
-- The homepage already satisfies multiple overlapping intents and is the only URL with meaningful GSC visibility.
-- Several supporting pages repeat the same calculator or comparison task already available on the homepage.
-- Many supporting pages have low incoming contextual links, and several utility pages are not essential search destinations.
-- The site has almost no demonstrated organic traction and current independent backlink metrics are unavailable.
-- The technical checks are passing, so repeated technical resubmissions are unlikely to solve this.
+The best-supported working explanation is a **combined selection, authority, and migration-timing problem**:
+- The site is young, and its US search positions are mostly low (often around 60–90); the latest 28-day US report shows only 21 impressions on the homepage and zero clicks.
+- The homepage and a few standalone tools overlap, but GSC confirms that platform calculators and comparison pages have received search impressions. They should not be mass-consolidated.
+- The most obvious low-demand overlap candidate is `/compare-reseller-fees`.
+- The legacy `.html` URLs generated many earlier impressions. Their last recorded Google crawls predate the December 21 production deployment containing the permanent redirects; GSC's current old-URL states are therefore stale snapshots.
+- The current 28-day query/page report maps all returned query rows to the homepage, while the three-month report shows wider but low-ranking page-level visibility.
+- Independent backlink data is unavailable; last saved Ahrefs DR 0.0 is not a Google ranking factor.
 
-The next implementation should reduce overlap and strengthen the best pages, not add more pages or inflate word counts.
+The next implementation should preserve pages with proven demand, consolidate only the low-demand redundant comparison hub if full content review supports it, and build legitimate authority. Do not add more pages or inflate word counts.
 ## F. Change and PR log
 
 | Date | Branch / PR | Scope | Status |
 |---|---|---|---|
 | 22 Dec 2026 | PR #97 | Poshmark Texas fee-tax correction and calculator event-listener regression | Merged; production READY |
-| 27 Dec 2026 | `audit/indexing-root-cause-checklist-2026-12-27` | Evidence-led indexing root-cause checklist | Checklist document committed; all 27 pages structurally reviewed; intent-overlap findings added |
+| 27 Dec 2026 | `audit/indexing-root-cause-checklist-2026-12-27` | GSC, GA4, OpenSEO, Ahrefs, page-intent, legacy-URL and redirect-test audit | Checklist and redirect regression test prepared; PR/CI pending |
 
-**Current code-change status:** No fee formulas, page content, canonicals, redirects, or production files have been changed as part of this investigation yet.
+**Current code-change status:** No fee formulas, page content, canonicals, or production redirect rules have been changed. One CI regression test is being added to guard the existing 26 legacy redirects.
