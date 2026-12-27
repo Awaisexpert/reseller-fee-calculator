@@ -174,7 +174,7 @@ Observed differences:
 |---|---|---|
 | Robots/noindex/canonical/HTTP block | GSC and OpenSEO show successful fetch, indexable pages, matching canonicals, HTTP 200 | **Ruled out for the 25 inspected URLs** |
 | Sitemap not refreshed | GSC download date behind repository lastmod; old apex sitemap also submitted | **Confirmed housekeeping issue; not sufficient to explain crawled-not-indexed** |
-| Weak contextual internal linking | Ahrefs export shows 2–8 inlinks for several useful pages | **Confirmed opportunity; causal impact unproven** |
+| Weak contextual internal linking | 13 Dec Ahrefs export shows 2–8 inlinks for several pages, but current main was updated 22 Dec and tests now assert homepage links to comparison pages and calculators | **Historical signal; current state unverified until a fresh crawl** |
 | Semantic duplication / same search intent | Shared page templates exist, but sampled pages have distinct sections and examples; no complete semantic matrix yet | **Open; must test page by page** |
 | Insufficient independent authority/reputation | Low organic clicks; last saved Ahrefs DR 0.0; fresh backlink data unavailable | **Plausible hypothesis; not proven and DR is not a Google factor** |
 | Low user engagement | GA4 average engagement 11.4 sec and very little organic traffic | **Signal for UX review; not proof of indexing cause** |
@@ -318,6 +318,17 @@ Additional audit observations:
 - Visible FAQ content can remain useful. FAQ rich-result eligibility is not a reason to keep or add FAQ markup, and FAQ markup is not an indexing fix.
 - [ ] Validate the complete JSON-LD graph on the priority pages after the content audit; preserve accurate WebApplication, Organization, BreadcrumbList, and Article information where appropriate.
 - [ ] Assess original visual evidence only where it explains a fee calculation, fee base, or comparison. Do not add decorative stock imagery.
+
+
+
+### I4. Internal-link count reconciliation
+
+The Ahrefs link export is dated 13 December, while current main includes changes through 22 December. Current repository tests include:
+- Homepage links directly to every published marketplace comparison page.
+- Indexed/public page navigation links contextually to the seven dedicated marketplace fee calculators.
+- Marketplace calculators link to relevant comparison and pricing resources.
+
+Therefore, some low Ahrefs inlink counts may have improved since the export. Do not add links based only on the old CSV. First obtain a fresh crawl or verify the current source-to-target graph. The current code-level link tests establish that links exist in source; they do not prove Google has recrawled or weighted them.
 
 ## H. Revised priority decision
 
