@@ -24,6 +24,20 @@ function loadCalculator() {
   return context.window.ResellerCalculator;
 }
 
+test("calculator landing pages state distinct user intents and link to the complementary tool", () => {
+  const reverse = readFileSync(root + "/reverse-price-calculator.html", "utf8");
+  const profit = readFileSync(root + "/reseller-profit-calculator.html", "utf8");
+  const comparison = readFileSync(root + "/compare-reseller-fees.html", "utf8");
+
+  assert.match(reverse, /when you know your target profit but have not chosen a listing price/);
+  assert.match(reverse, /href="\/reseller-profit-calculator"/);
+  assert.match(profit, /when you already have an expected sale price/);
+  assert.match(profit, /A payout is not profit/);
+  assert.match(profit, /href="\/reverse-price-calculator"/);
+  assert.match(comparison, /fee-rate snapshot, not a personalized profit estimate/);
+  assert.match(comparison, /href="\/marketplace-fee-guide"/);
+});
+
 test("reseller profit worked example matches the shared forward fee engine", () => {
   const calculator = loadCalculator();
   const inputs = { price: 50, cost: 10, sellerShipping: 5, buyerShipping: 5, buyerTax: 4 };
