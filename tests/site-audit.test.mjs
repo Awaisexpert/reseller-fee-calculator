@@ -134,6 +134,33 @@ test("Vercel keeps clean URLs and the apex-to-www permanent redirect", () => {
   assert.equal(redirect.destination, "https://www.reseller-fee-calculator.com/:path*");
 });
 
+test("every public legacy .html page has one permanent redirect to its clean URL", () => {
+  const config = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8"));
+  const legacyPages = publicHtmlFiles.filter((file) => file !== "index.html");
+  const legacyRedirects = (config.redirects || []).filter((item) =>
+    typeof item.source === "string" && /\.html$/i.test(item.source)
+  );
+
+  assert.equal(
+    legacyRedirects.length,
+    legacyPages.length,
+    "every public legacy .html page must have exactly one redirect"
+  );
+
+  for (const file of legacyPages) {
+    const source = "/" + file;
+    const matches = legacyRedirects.filter((item) => item.source === source);
+    assert.equal(matches.length, 1, source + " must have exactly one redirect");
+    assert.equal(
+      matches[0].destination,
+      "/" + file.replace(/\.html$/i, ""),
+      source + " must redirect to its matching extensionless URL"
+    );
+    assert.equal(matches[0].permanent, true, source + " must use a permanent redirect");
+    assert.equal(matches[0].statusCode, undefined, source + " must not override Vercel's permanent status");
+  }
+});
+
 test("public URLs consistently use clean paths without .html extensions", () => {
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
   assert.doesNotMatch(sitemap, /https:\/\/www\.reseller-fee-calculator\.com\/[^<]*\.html/i);
