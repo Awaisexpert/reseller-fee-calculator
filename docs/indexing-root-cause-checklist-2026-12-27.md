@@ -238,11 +238,103 @@ Observed differences:
 2. **Use the calculator as the proof, not generic article volume.** Each important page should make it easy to reproduce a fee estimate from stated inputs, see the fee base, and verify the official source.
 3. **Build real topical references.** A small number of genuine mentions from reseller education resources or seller communities may be more valuable than another round of low-impact metadata edits.
 
+
+
+## G. Additional workbook findings — full page-readiness and GEOAI tabs
+
+The 27 December workbook contains a second set of GEOAI-prefixed report tabs in addition to the standard GSC export. These are recorded separately here so they are not accidentally mixed with standard Web performance.
+
+### G1. GEOAI-prefixed collection run
+
+- [x] Final run status: **SUCCESS** (the summary contains an earlier intermediate RUNNING row followed by SUCCESS).
+- [x] 283 report rows returned.
+- [x] 19 API calls completed.
+- [x] 27 pages audited.
+- [x] Zero errors recorded.
+- The recorded date windows were 27 November–24 December (latest 28 days), 30 October–26 November (previous 28 days), and 26 September–24 December (90-day trend).
+- The `web` daily sheet contains 5 impressions and 0 clicks across the 90-day rows; its page comparison shows 0 current-period impressions versus 5 previous-period impressions.
+- The `webMultimoda` daily sheet contains 2 impressions and 0 clicks across the 90-day rows.
+- The `discover` daily sheet contains 0 impressions and 0 clicks; its page report explicitly says no rows were returned.
+- The `web` page comparison shows the five previous-period impressions distributed across two apex homepage URL variants, one legacy eBay `.html` URL, and canonical Etsy and Poshmark URLs. All show zero current-period impressions.
+- [ ] Confirm the Apps Script's exact meaning of the `GEOAI`, `webMultimoda`, and `discover` labels before calling any of these “AI Overviews,” “AI Mode,” or generative-AI impressions. The tab names alone do not establish that mapping.
+- [ ] Keep these report families separate from standard GSC Web performance and from GA4 referrals.
+
+**Interpretation:** This additional collection does not show meaningful recent discovery in its separate web/multimodal/Discover views. It is not evidence that Google generative-AI surfaces have sent traffic, and it is not a cause of the 25 standard URL Inspection statuses.
+
+### G2. URL Inspection discovery fields need a data-quality check
+
+In the 27 December URL Inspection sheet, both `Sitemaps` and `Referring URLs` are blank for all 27 inspected URLs, including the indexed homepage. The sitemap report separately confirms that the www sitemap was submitted.
+
+- [ ] Check one indexed and two crawled-not-indexed URLs directly in the GSC URL Inspection UI and compare the displayed discovery/referring-page details with the spreadsheet.
+- [ ] Review the Apps Script mapping for the URL Inspection API response fields; confirm it preserves empty arrays, nulls, and omitted properties correctly.
+- [ ] Do not conclude that Google has no sitemap or referring-page discovery signal from these blank cells alone.
+
+### G3. Full 27-page readiness inventory
+
+The following counts come from the workbook's page-readiness audit. “Internal links” and “External links” here are links **leaving each page**; they are not incoming-link counts. Incoming links are listed separately in section A6.
+
+| Canonical page | Visible words | Tables | Outgoing internal links | Outgoing external links |
+|---|---:|---:|---:|---:|
+| / | 1,249 | 0 | 68 | 0 |
+| /reverse-price-calculator | 1,049 | 1 | 33 | 7 |
+| /ebay-fee-calculator | 1,644 | 2 | 34 | 1 |
+| /poshmark-fee-calculator | 1,307 | 2 | 33 | 1 |
+| /mercari-fee-calculator | 1,253 | 2 | 31 | 1 |
+| /etsy-fee-calculator | 1,251 | 3 | 33 | 2 |
+| /depop-fee-calculator | 1,367 | 2 | 33 | 2 |
+| /vinted-fee-calculator | 1,444 | 3 | 42 | 7 |
+| /poshmark-vs-ebay | 869 | 1 | 30 | 4 |
+| /depop-vs-poshmark | 1,564 | 1 | 37 | 3 |
+| /mercari-vs-poshmark | 1,041 | 0 | 30 | 4 |
+| /reseller-profit-calculator | 863 | 1 | 31 | 6 |
+| /reseller-tax-guide | 1,828 | 1 | 33 | 17 |
+| /marketplace-fee-guide | 942 | 1 | 49 | 10 |
+| /methodology | 1,013 | 1 | 32 | 11 |
+| /reseller-fee-glossary | 1,255 | 0 | 35 | 8 |
+| /how-to-price-for-resale | 1,110 | 1 | 38 | 6 |
+| /about | 372 | 0 | 33 | 0 |
+| /whatnot-fee-calculator | 1,778 | 2 | 16 | 3 |
+| /contact | 273 | 0 | 8 | 0 |
+| /2026-marketplace-fee-changes | 1,652 | 1 | 19 | 9 |
+| /compare-reseller-fees | 763 | 1 | 25 | 8 |
+| /ebay-vs-mercari | 825 | 1 | 17 | 2 |
+| /etsy-vs-depop | 1,087 | 1 | 18 | 4 |
+| /whatnot-vs-ebay | 962 | 1 | 17 | 5 |
+| /vinted-vs-depop | 1,060 | 1 | 18 | 10 |
+| /facebook-marketplace-vs-ebay | 1,026 | 1 | 19 | 6 |
+
+Additional audit observations:
+- All 27 rows show HTTP 200, one H1, a passing canonical check, and no basic technical flags.
+- All 27 have zero detected HTML `img` tags in this audit; CSS/background images were not measured. This is an opportunity to assess whether original diagrams or calculator screenshots would help users, not a technical indexing error.
+- Contact (273 words) and About (372 words) are utility/trust pages; their counts should not be judged by the same editorial standard as a calculator landing page.
+- The 763–869 word range for some comparison/overview pages deserves manual usefulness review, but word count is not a ranking rule and must not trigger automatic expansion.
+- The Whatnot calculator has 1,778 visible words but only 16 outgoing internal links in this audit; the incoming-link export separately lists 5 links to it. Review whether its navigation and related links give it enough prominence.
+- The reseller tax guide has 17 outgoing external links, the highest in this inventory. Verify that each is a relevant, current primary source and that external citations do not replace original explanation.
+
+### G4. Schema and image notes
+
+- Calculator and comparison pages commonly include BreadcrumbList, WebApplication/Offer, and FAQPage/Question/Answer structured data.
+- Guide/resource pages use different schema types (Article, Organization, AboutPage, ContactPage, DefinedTermSet, etc.).
+- Visible FAQ content can remain useful. FAQ rich-result eligibility is not a reason to keep or add FAQ markup, and FAQ markup is not an indexing fix.
+- [ ] Validate the complete JSON-LD graph on the priority pages after the content audit; preserve accurate WebApplication, Organization, BreadcrumbList, and Article information where appropriate.
+- [ ] Assess original visual evidence only where it explains a fee calculation, fee base, or comparison. Do not add decorative stock imagery.
+
+## H. Revised priority decision
+
+Based on the combined GSC, GA4, OpenSEO, Ahrefs, and repository evidence:
+
+1. **First priority:** finish the 27-page semantic/intent matrix and decide which URLs deserve indexing. Do not treat About and Contact as equivalent to core calculator pages.
+2. **Second priority:** strengthen contextual internal links to the pages with only 2–8 incoming links, but only from relevant existing pages.
+3. **Third priority:** verify the GSC discovery-field blanks and the exact GA4 Page Not Found paths. These are data-quality/route checks, not assumed faults.
+4. **Fourth priority:** review original proof and trust signals (reproducible examples, primary fee sources, authorship/review process, and transparent limits), especially the unverified Facebook shipped-checkout scenario.
+5. **Fifth priority:** clean up the stale apex sitemap submission in GSC and monitor the www sitemap.
+6. **Parallel opportunity:** pursue genuine reseller-community references and measure new referring domains when Ahrefs data is available. Do not buy links.
+
 ## F. Change and PR log
 
 | Date | Branch / PR | Scope | Status |
 |---|---|---|---|
 | 22 Dec 2026 | PR #97 | Poshmark Texas fee-tax correction and calculator event-listener regression | Merged; production READY |
-| 27 Dec 2026 | `audit/indexing-root-cause-checklist-2026-12-27` | Evidence-led indexing root-cause checklist | Branch created; checklist documentation in progress |
+| 27 Dec 2026 | `audit/indexing-root-cause-checklist-2026-12-27` | Evidence-led indexing root-cause checklist | Checklist document committed; content audit in progress |
 
 **Current code-change status:** No fee formulas, page content, canonicals, redirects, or production files have been changed as part of this investigation yet.
