@@ -330,11 +330,98 @@ Based on the combined GSC, GA4, OpenSEO, Ahrefs, and repository evidence:
 5. **Fifth priority:** clean up the stale apex sitemap submission in GSC and monitor the www sitemap.
 6. **Parallel opportunity:** pursue genuine reseller-community references and measure new referring domains when Ahrefs data is available. Do not buy links.
 
+
+
+## I. Full 27-page intent and overlap review — 27 December
+
+All 27 sitemap pages have now had their page title, H1, main H2 structure, opening copy, and page-readiness metrics reviewed. This is a structural/editorial audit, not yet a sentence-by-sentence semantic similarity calculation.
+
+| Page / group | Primary user intent | Unique value observed | Overlap risk / decision |
+|---|---|---|---|
+| Homepage | All-in-one reseller fee and profit calculator | Target-profit mode, forward-profit mode, seven-platform comparison, resource links | Primary hub; already indexed. Several dedicated tool pages repeat parts of this functionality. |
+| Reverse Price Calculator | Work backward to a target profit or margin | Dedicated reverse form, formula explanation, worked $25-profit example, platform assumptions | **High overlap with homepage target-profit mode.** Keep only if its explanatory depth and search intent are clearly distinct. |
+| Reseller Profit Calculator | Calculate forward net payout and profit | Dedicated forward calculator, six-marketplace example, tax/shipping explanation | **High overlap with homepage standard-profit mode.** Needs a distinct task or a clear consolidation decision. |
+| Compare Reseller Fees | Quick static fee comparison | Standard-rate table, fee-base notes, best-for column | **High overlap with homepage comparison table and Marketplace Fee Guide.** Strongest candidate for consolidation or a more distinct fee-base matrix. |
+| Marketplace Fee Guide | Understand how fee bases and costs differ | Fee-base checklist, common pricing mistakes, platform-policy context | Moderate overlap with comparison hub, but distinct educational purpose; retain if its main content stays focused on fee mechanics. |
+| eBay calculator | Calculate eBay category-aware final value fees and profit | Category exceptions, high-value tiers, promoted listings, worked scenarios | Distinct platform calculator. Shared seven-platform comparison module appears on calculator pages and may be redundant. |
+| Poshmark calculator | Calculate commission and shipping-discount effects | $2.95 / 20% threshold, order-price fee base, worked scenarios | Distinct platform calculator. |
+| Mercari calculator | Calculate 10% seller fee and optional Instant Pay | Buyer-paid shipping fee base, buyer protection distinction, Instant Pay | Distinct platform calculator. |
+| Etsy calculator | Calculate listing, transaction, processing, and ad fees | Gift wrap, tax/processing bases, Offsite Ads, worked scenarios | Distinct platform calculator. |
+| Depop calculator | Calculate processing and optional Boosted Listing costs | 3.3% + $0.45 processing, 12% Boost, shipping-method distinction | Distinct platform calculator. |
+| Vinted calculator | Estimate eligible U.S. personal-sale payout | Explicit U.S. personal-use restriction, buyer-paid fee, no standard seller fee | Distinct but lower commercial relevance for professional U.S. resellers; keep caveat prominent. |
+| Whatnot calculator | Calculate category/tier commission and processing | Six category schedules, four-week sales tier, examples | Distinct platform calculator; incoming internal links are low (5 in Ahrefs export). |
+| Poshmark vs eBay | Compare threshold commission with eBay category/tax fee base | Specific worked example around Poshmark's $15 threshold | Pair-specific intent; retain if examples and recommendations remain unique. |
+| Depop vs Poshmark | Compare processing/Boost with Poshmark commission | Same-order example and shipping/Boost distinctions | Pair-specific intent; retain. |
+| Mercari vs Poshmark | Compare seller fee bases and buyer-paid shipping | Distinct fee-base and seller-vs-buyer cost explanation | Pair-specific intent; retain. |
+| eBay vs Mercari | Compare category-based eBay fees with Mercari 10% fee | Category/tier and Instant Pay considerations | Pair-specific intent; shorter than several other comparisons; review usefulness, not word count alone. |
+| Etsy vs Depop | Compare stacked Etsy charges with Depop processing/Boost | $50 worked example, Offsite Ads and Boost controls | Pair-specific intent; retain. |
+| Whatnot vs eBay | Compare tiered Whatnot commission with eBay category fees | Whatnot category/volume inputs and worked example | Pair-specific intent; retain. |
+| Vinted vs Depop | Compare personal-sale payout with Depop seller fees | U.S. Vinted account restriction and buyer-fee distinction | Pair-specific intent, but make personal-use scope unmistakable. |
+| Facebook Marketplace vs eBay | Compare local pickup and eligible shipped checkout with eBay | Local-versus-shipped method selector and worked example | Distinct intent, but shipped fee uses an explicitly unverified 10% + $0.80 scenario; trust/accuracy review is urgent. Google currently reports URL unknown. |
+| How to Price for Resale | Learn a practical resale pricing workflow | Five-step method, $10 COGS / $25 target example, common mistakes | Distinct guide; useful candidate for more contextual links (4 incoming links in Ahrefs export). |
+| 2026 Marketplace Fee Changes | Understand confirmed 2026 changes and upcoming 2027 transitions | Dated change log, confirmed vs unchanged fees, Jan 1 2027 Whatnot transition | Distinct time-sensitive guide; only 2 incoming links. Update date and scope when 2027 changes take effect. |
+| Reseller Tax Guide | Understand sales tax, 1099-K, income tax, COGS, records | Separate tax concepts and current IRS figures | Distinct high-value guide; maintain official-source accuracy. |
+| Methodology | Understand calculation assumptions and formulas | Fee-source verification process, formula, exclusions | Distinct trust/transparency resource; 8 incoming links. |
+| Reseller Fee Glossary | Understand fee and pricing terminology | Definitions grouped by fee, shipping, promotion, calculator terms | Distinct reference; 4 incoming links. |
+| About | Understand the site and its purpose | Mission, accuracy process, limits | Utility/trust page; not a priority indexing target. |
+| Contact | Send corrections or partnership inquiries | Contact details and correction instructions | Utility page; not a priority indexing target. |
+
+### I1. Strongest overlap finding
+
+The homepage is not merely a landing page. Its main content contains:
+- A target-profit calculator.
+- A standard/forward-profit calculator.
+- A seven-platform comparison calculator.
+- A fee-comparison table and links to platform resources.
+
+Separate pages then repeat substantial parts of those same tasks:
+- `/reverse-price-calculator` repeats the homepage target-profit/reverse task.
+- `/reseller-profit-calculator` repeats the homepage forward-profit task.
+- `/compare-reseller-fees` repeats the homepage's marketplace fee comparison table and overlaps with `/marketplace-fee-guide`.
+
+This is the strongest page-intent overlap found so far and aligns with the pattern that the homepage is indexed while most supporting tool pages are not. It does not prove Google's decision, but it is more actionable than changing meta descriptions or adding more generic text.
+
+**Proposed treatment for the consolidated implementation PR:**
+1. Keep the homepage as the main all-in-one entry point.
+2. Preserve dedicated calculator URLs only where they offer a clearly distinct search task, original worked examples, and supporting explanation beyond a duplicate embedded form.
+3. Decide whether `/compare-reseller-fees` should be differentiated into a genuinely deeper fee-base/eligibility comparison or consolidated into the best existing destination. Do not redirect it until its full content, incoming links, and destination relevance have been checked.
+4. On the seven individual platform calculator pages, assess whether the repeated “Compare profit across all 7 platforms” module should be replaced with a concise contextual link to the comparison hub. Keep the platform-specific calculator and its unique policy explanation.
+5. Do not consolidate the pair-comparison pages merely because they share a template. Their fee mechanics and user decisions differ.
+
+### I2. Test coverage gap
+
+The current `tests/site-audit.test.mjs` contains 118 tests, and `tests/content-examples.test.mjs` checks several worked examples and editorial-role distinctions. Existing tests strongly cover:
+- HTML metadata, one H1, JSON-LD validity, sitemap and clean URLs.
+- Internal link resolution and key page inclusion.
+- Calculator fee formulas, reverse/forward parity, rounding, and examples.
+- Selected page-specific fee disclosures and source links.
+
+The tests do **not** currently measure:
+- Main-content semantic overlap between pages.
+- Whether each page maps to a distinct search intent.
+- Whether shared comparison modules dominate multiple page bodies.
+- Minimum contextual incoming-link coverage for priority URLs.
+- Whether a page should remain a standalone indexable destination versus be consolidated.
+
+- [ ] Add a lightweight editorial inventory test or maintained manifest for page intent and primary unique section. Do not use arbitrary word-count thresholds as a substitute for editorial review.
+- [ ] Add a test that guards against accidental duplication of large shared page sections, where technically practical.
+- [ ] Add an incoming-link coverage check for selected priority URLs after internal-link changes.
+
+### I3. Revised likely explanation
+
+The best-supported working explanation is a **combined site-wide selection problem**:
+- The homepage already satisfies multiple overlapping intents and is the only URL with meaningful GSC visibility.
+- Several supporting pages repeat the same calculator or comparison task already available on the homepage.
+- Many supporting pages have low incoming contextual links, and several utility pages are not essential search destinations.
+- The site has almost no demonstrated organic traction and current independent backlink metrics are unavailable.
+- The technical checks are passing, so repeated technical resubmissions are unlikely to solve this.
+
+The next implementation should reduce overlap and strengthen the best pages, not add more pages or inflate word counts.
 ## F. Change and PR log
 
 | Date | Branch / PR | Scope | Status |
 |---|---|---|---|
 | 22 Dec 2026 | PR #97 | Poshmark Texas fee-tax correction and calculator event-listener regression | Merged; production READY |
-| 27 Dec 2026 | `audit/indexing-root-cause-checklist-2026-12-27` | Evidence-led indexing root-cause checklist | Checklist document committed; content audit in progress |
+| 27 Dec 2026 | `audit/indexing-root-cause-checklist-2026-12-27` | Evidence-led indexing root-cause checklist | Checklist document committed; all 27 pages structurally reviewed; intent-overlap findings added |
 
 **Current code-change status:** No fee formulas, page content, canonicals, redirects, or production files have been changed as part of this investigation yet.
