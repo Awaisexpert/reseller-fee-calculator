@@ -264,3 +264,47 @@ test("specialist marketplace pages keep their own calculator and link to the hom
     assert.match(html, /href="\/#cross-platform-comparison"/, path + " must link to the full comparison tool");
   }
 });
+
+
+test("eBay order-fee threshold example matches the standard fee engine", () => {
+  const calculator = loadCalculator();
+  assert.equal(Math.round(calculator.ebayFee("standard", 10) * 100) / 100, 1.66);
+  assert.equal(Math.round(calculator.ebayFee("standard", 10.01) * 100) / 100, 1.76);
+  const html = readFileSync(root + "/ebay-fee-calculator.html", "utf8");
+  assert.match(html, /Why eBay's \$10 order threshold matters/);
+  assert.match(html, /total order amount, not just the item price/);
+});
+
+test("Depop page explains the October 28, 2026 US shipping-method cutoff", () => {
+  const html = readFileSync(root + "/depop-fee-calculator.html", "utf8");
+  assert.match(html, /October 28, 2026/);
+  assert.match(html, /new listings use a Depop shipping label/);
+  assert.match(html, /qualifying legacy listings/);
+  assert.match(html, /new listings use Depop shipping labels/);
+  assert.match(html, /buyer views the boosted listing and purchases within 28 days/);
+  assert.match(html, /Depop Boost: why the shipping method changes the fee/);
+});
+
+test("Mercari Instant Pay is described as a withdrawal-level cost, not a per-order fee", () => {
+  const html = readFileSync(root + "/mercari-fee-calculator.html", "utf8");
+  assert.match(html, /\$3 per completed withdrawal/);
+  assert.match(html, /If one withdrawal covers several sales, divide the \$3 across those sales/);
+  assert.match(html, /not \$3 per order/);
+  assert.match(html, /If one withdrawal covers several sales, allocate the \$3 across those sales/);
+  const calculator = loadCalculator();
+  const one = calculator.forward("Mercari", 50, 15, 5, 5, 0, { mercariInstantPay: true });
+  assert.equal(one.payoutFee, 3);
+});
+
+test("Poshmark threshold table matches the exact under-$15 and $15 commission boundary", () => {
+  const calculator = loadCalculator();
+  const below = calculator.forward("Poshmark", 14.99, 0, 0, 0, 0);
+  const at = calculator.forward("Poshmark", 15, 0, 0, 0, 0);
+  assert.equal(below.fee, 2.95);
+  assert.equal(at.fee, 3);
+  assert.equal(Math.round((below.net - at.net) * 100) / 100, 0.04);
+  const html = readFileSync(root + "/poshmark-fee-calculator.html", "utf8");
+  assert.match(html, /final item price after any seller discount/);
+  assert.match(html, /one cent can change your proceeds/);
+  assert.match(html, /final item price after seller discounts/);
+});
