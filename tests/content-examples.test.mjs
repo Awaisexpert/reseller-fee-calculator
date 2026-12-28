@@ -160,3 +160,83 @@ test("methodology, fee guide, and glossary now have distinct editorial roles", (
   assert.match(glossary, /Payment processing fee/);
   assert.doesNotMatch(glossary, /eBay's percentage-based selling charge/);
 });
+
+
+test("Whatnot category schedules cover all seven sales tiers and exact boundaries", () => {
+  const calculator = loadCalculator();
+  const tiers = [0, 15000, 35000, 50000, 100000, 250000, 500000];
+  const schedules = {
+    sports: [0.08, 0.0775, 0.075, 0.0725, 0.07, 0.0675, 0.065],
+    tcg: [0.08, 0.0775, 0.075, 0.0725, 0.07, 0.0675, 0.065],
+    fashion: [0.08, 0.07, 0.065, 0.055, 0.05, 0.045, 0.045],
+    collectibles: [0.08, 0.0725, 0.065, 0.06, 0.05, 0.05, 0.05],
+    coins: [0.04, 0.039, 0.038, 0.037, 0.036, 0.0355, 0.035],
+    other: [0.08, 0.07, 0.065, 0.055, 0.04, 0.04, 0.04]
+  };
+  for (const [category, rates] of Object.entries(schedules)) {
+    assert.equal(Array.from(calculator.WHATNOT_RATES[category]).length, tiers.length, category + " tier count");
+    tiers.forEach((threshold, index) => {
+      assert.equal(calculator.whatnotRate(category, threshold), rates[index], category + " at $" + threshold);
+      if (index > 0) {
+        assert.equal(calculator.whatnotRate(category, threshold - 0.01), rates[index - 1], category + " immediately below $" + threshold);
+      }
+    });
+  }
+});
+
+test("eBay per-order fee changes immediately above $10 and sneaker rate starts at $150", () => {
+  const calculator = loadCalculator();
+  assert.ok(Math.abs(calculator.ebayFee("standard", 10) - 1.66) < 1e-10);
+  assert.ok(Math.abs(calculator.ebayFee("standard", 10.01) - (10.01 * 0.136 + 0.40)) < 1e-10);
+  assert.ok(Math.abs(calculator.ebayFee("sneakers", 149.99) - (149.99 * 0.136 + 0.40)) < 1e-10);
+  assert.ok(Math.abs(calculator.ebayFee("sneakers", 150) - 12) < 1e-10);
+  assert.ok(Math.abs(calculator.ebayFee("standard", 7500) - (7500 * 0.136 + 0.40)) < 1e-8);
+  assert.ok(Math.abs(calculator.ebayFee("standard", 7500.01) - (7500 * 0.136 + 0.01 * 0.0235 + 0.40)) < 1e-8);
+});
+
+test("Poshmark flat fee applies below $15 and 20% begins at exactly $15", () => {
+  const calculator = loadCalculator();
+  assert.equal(calculator.forward("Poshmark", 14.99, 0, 0, 0, 0).fee, 2.95);
+  assert.equal(calculator.forward("Poshmark", 15, 0, 0, 0, 0).fee, 3);
+});
+
+test("Etsy exposes its listing, transaction, and processing components without changing total fees", () => {
+  const calculator = loadCalculator();
+  const result = calculator.forward("Etsy", 50, 10, 0, 5, 4, { giftWrap: 2 });
+  assert.equal(Math.round(result.feeBreakdown.listing * 100) / 100, 0.20);
+  assert.equal(Math.round(result.feeBreakdown.transaction * 100) / 100, 3.71);
+  assert.equal(Math.round(result.feeBreakdown.processing * 100) / 100, 2.02);
+  assert.equal(Math.round(result.fee * 100) / 100, 5.93);
+  assert.equal(Math.round(result.fee * 100) / 100,
+    Math.round((result.feeBreakdown.listing + result.feeBreakdown.transaction + result.feeBreakdown.processing) * 100) / 100);
+});
+
+test("Depop Boost fee base differs correctly between platform-label and seller-arranged shipping", () => {
+  const calculator = loadCalculator();
+  const label = calculator.forward("Depop", 50, 0, 0, 5, 4, { depopBoosted: true, depopUsesOwnShipping: false });
+  const own = calculator.forward("Depop", 50, 0, 0, 5, 4, { depopBoosted: true, depopUsesOwnShipping: true });
+  assert.equal(Math.round(label.boostFee * 100) / 100, 6.00);
+  assert.equal(Math.round(own.boostFee * 100) / 100, 6.60);
+  assert.equal(Math.round((own.fee - label.fee) * 100) / 100, 0.60);
+});
+
+test("reverse-price margin estimates meet the target and the previous cent does not", () => {
+  const calculator = loadCalculator();
+  const options = { whatnotCategory: "fashion", whatnotVolume: 500000, giftWrap: 2, depopBoosted: true, depopUsesOwnShipping: true, mercariInstantPay: true };
+  for (const platform of ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Whatnot"]) {
+    const branches = calculator.reverse(platform, 12, 25, 4, "margin", 3, 2, options);
+    assert.ok(branches.length, platform + " should return a 25% margin branch");
+    const actual = calculator.minimumPriceForTarget(platform, branches[0], 12, 25, 4, "margin", 3, 2, options);
+    assert.ok(actual, platform + " should reach the target margin");
+    assert.ok(actual.margin + 1e-8 >= 25, platform + " target margin");
+    const previous = calculator.forward(platform, Math.round((actual.price - 0.01) * 100) / 100, 12, 4, 3, 2, options);
+    assert.ok(previous.margin + 1e-8 < 25, platform + " previous cent must be below target");
+  }
+});
+
+test("Etsy fee breakdown is rendered on the calculator and comparison results", () => {
+  const app = readFileSync(root + "/app.js", "utf8");
+  assert.match(app, /Fee breakdown: /);
+  assert.match(app, /feeBreakdownHtml\(r\.feeBreakdown\)/);
+  assert.match(app, /feeBreakdownHtml\(best\.result\.feeBreakdown\)/);
+});
