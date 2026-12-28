@@ -240,3 +240,27 @@ test("Etsy fee breakdown is rendered on the calculator and comparison results", 
   assert.match(app, /feeBreakdownHtml\(r\.feeBreakdown\)/);
   assert.match(app, /feeBreakdownHtml\(best\.result\.feeBreakdown\)/);
 });
+
+
+test("specialist marketplace pages keep their own calculator and link to the homepage comparison", () => {
+  const homepage = readFileSync(root + "/index.html", "utf8");
+  assert.match(homepage, /id="cross-platform-comparison"[^>]*data-calc="compare"/);
+
+  const specialistPages = [
+    ["ebay-fee-calculator.html", /data-calc="forward"/],
+    ["poshmark-fee-calculator.html", /data-calc="forward"/],
+    ["mercari-fee-calculator.html", /data-calc="forward"/],
+    ["etsy-fee-calculator.html", /data-calc="forward"/],
+    ["depop-fee-calculator.html", /data-calc="forward"/],
+    ["vinted-fee-calculator.html", /data-calc="vinted"/],
+    ["whatnot-fee-calculator.html", /whatnot-fee\.js/]
+  ];
+
+  for (const [path, calculatorPattern] of specialistPages) {
+    const html = readFileSync(root + "/" + path, "utf8");
+    assert.doesNotMatch(html, /id="cross-platform-comparison"/, path + " must not duplicate the full comparison widget");
+    assert.doesNotMatch(html, /data-calc="compare"/, path + " must not initialize the duplicate comparison calculator");
+    assert.match(html, calculatorPattern, path + " must retain its specialist calculator");
+    assert.match(html, /href="\/#cross-platform-comparison"/, path + " must link to the full comparison tool");
+  }
+});
