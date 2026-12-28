@@ -186,7 +186,7 @@ test("Whatnot category schedules cover all seven sales tiers and exact boundarie
 
 test("eBay per-order fee changes immediately above $10 and sneaker rate starts at $150", () => {
   const calculator = loadCalculator();
-  assert.equal(calculator.ebayFee("standard", 10), 1.66);
+  assert.ok(Math.abs(calculator.ebayFee("standard", 10) - 1.66) < 1e-10);
   assert.ok(Math.abs(calculator.ebayFee("standard", 10.01) - (10.01 * 0.136 + 0.40)) < 1e-10);
   assert.ok(Math.abs(calculator.ebayFee("sneakers", 149.99) - (149.99 * 0.136 + 0.40)) < 1e-10);
   assert.ok(Math.abs(calculator.ebayFee("sneakers", 150) - 12) < 1e-10);
@@ -235,7 +235,7 @@ test("reverse-price margin estimates meet the target and the previous cent does 
 });
 
 test("Etsy fee breakdown is rendered on the calculator and comparison results", () => {
-  const app = appR.result.content;
+  const app = readFileSync(root + "/app.js", "utf8");
   assert.match(app, /Fee breakdown: /);
   assert.match(app, /feeBreakdownHtml\(r\.feeBreakdown\)/);
   assert.match(app, /feeBreakdownHtml\(best\.result\.feeBreakdown\)/);
