@@ -1630,6 +1630,41 @@ test("contact and marketplace fee changes pages expose complete Open Graph image
 });
 
 
+test("Ahrefs-flagged pages retain complete X summary-card metadata", () => {
+  const files = [
+    "compare-reseller-fees.html",
+    "methodology.html",
+    "etsy-vs-depop.html",
+    "about.html",
+    "whatnot-fee-calculator.html",
+    "vinted-vs-depop.html",
+    "whatnot-vs-ebay.html",
+    "ebay-vs-mercari.html",
+    "how-to-price-for-resale.html",
+    "facebook-marketplace-vs-ebay.html",
+    "contact.html",
+    "2026-marketplace-fee-changes.html"
+  ];
+  for (const file of files) {
+    const html = readFileSync(join(root, file), "utf8");
+    const start = html.indexOf("<head");
+    const end = html.indexOf("</head>");
+    const head = start >= 0 && end >= 0 ? html.slice(start, end + 7) : "";
+    for (const name of ["twitter:card", "twitter:title", "twitter:description", "twitter:image"]) {
+      assert.match(head, new RegExp('<meta name="' + name + '" content="[^"]+">'), file + " " + name);
+      assert.equal((head.match(new RegExp('name="' + name + '"', "gi")) || []).length, 1, file + " must have one " + name);
+    }
+    assert.match(head, /<meta name="twitter:card" content="summary_large_image">/, file + " X card type");
+  }
+});
+
+test("Facebook Marketplace vs eBay title stays concise without changing its canonical URL", () => {
+  const html = readFileSync(join(root, "facebook-marketplace-vs-ebay.html"), "utf8");
+  const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || "";
+  assert.ok(title.length <= 60, "Facebook Marketplace vs eBay title should be 60 characters or fewer");
+  assert.ok(html.includes('<link rel="canonical" href="https://www.reseller-fee-calculator.com/facebook-marketplace-vs-ebay">'));
+});
+
 test("homepage links directly to every published marketplace comparison page", () => {
   const html = readFileSync(join(root, "index.html"), "utf8");
   for (const [slug, label] of [
