@@ -280,6 +280,8 @@ test("Depop page explains the October 28, 2026 US shipping-method cutoff", () =>
   assert.match(html, /October 28, 2026/);
   assert.match(html, /new listings use a Depop shipping label/);
   assert.match(html, /qualifying legacy listings/);
+  assert.match(html, /new listings use Depop shipping labels/);
+  assert.match(html, /buyer views the boosted listing and purchases within 28 days/);
   assert.match(html, /Depop Boost: why the shipping method changes the fee/);
 });
 
@@ -288,6 +290,7 @@ test("Mercari Instant Pay is described as a withdrawal-level cost, not a per-ord
   assert.match(html, /\$3 per completed withdrawal/);
   assert.match(html, /If one withdrawal covers several sales, divide the \$3 across those sales/);
   assert.match(html, /not \$3 per order/);
+  assert.match(html, /If one withdrawal covers several sales, allocate the \$3 across those sales/);
   const calculator = loadCalculator();
   const one = calculator.forward("Mercari", 50, 15, 5, 5, 0, { mercariInstantPay: true });
   assert.equal(one.payoutFee, 3);
@@ -303,4 +306,5 @@ test("Poshmark threshold table matches the exact under-$15 and $15 commission bo
   const html = readFileSync(root + "/poshmark-fee-calculator.html", "utf8");
   assert.match(html, /final item price after any seller discount/);
   assert.match(html, /one cent can change your proceeds/);
+  assert.match(html, /final item price after seller discounts/);
 });
