@@ -213,7 +213,7 @@
     options = options || {};
     var giftWrap = platform === "Etsy" ? clean(options.giftWrap) : 0;
     var proceedsBase = (platform === "Poshmark" || platform === "Vinted") ? price : price + buyerShipping + giftWrap;
-    var feeBase = proceedsBase, fee = 0, payoutFee = 0, promotedFee = 0, boostFee = 0;
+    var feeBase = proceedsBase, fee = 0, payoutFee = 0, promotedFee = 0, boostFee = 0, feeBreakdown = null;
     if (platform === "eBay") {
       feeBase += buyerTax;
       fee = ebayFee(options.ebayCategory, feeBase);
@@ -236,24 +236,35 @@
     } else if (platform === "Whatnot") {
       fee = price * whatnotRate(options.whatnotCategory, options.whatnotVolume) + (price + buyerShipping + buyerTax) * 0.029 + 0.30;
     } else if (platform === "Etsy") {
-      fee = (price + buyerShipping + giftWrap) * 0.065 + (price + buyerShipping + buyerTax) * 0.03 + FEES.Etsy.fixed;
+      feeBreakdown = {
+        listing: 0.20,
+        transaction: (price + buyerShipping + giftWrap) * 0.065,
+        processing: (price + buyerShipping + buyerTax) * 0.03 + 0.25
+      };
+      fee = feeBreakdown.listing + feeBreakdown.transaction + feeBreakdown.processing;
     } else {
       fee = feeBase * FEES[platform].rate + FEES[platform].fixed;
     }
     var net = proceedsBase - fee - payoutFee - shipping;
-    return { name: platform, fee: fee, payoutFee: payoutFee, promotedFee: promotedFee, boostFee: boostFee, net: net, profit: net - cost, margin: price ? ((net - cost) / price) * 100 : 0 };
+    return { name: platform, fee: fee, feeBreakdown: feeBreakdown, payoutFee: payoutFee, promotedFee: promotedFee, boostFee: boostFee, net: net, profit: net - cost, margin: price ? ((net - cost) / price) * 100 : 0 };
   }
 
   var read = function (root, key) { var el = root.querySelector('[data-in="' + key + '"]'); return el ? el.value : ""; };
   var readChecked = function (root, key) { var el = root.querySelector('[data-in="' + key + '"]'); return !!(el && el.checked); };
   var card = function (html, cls) { return '<article class="result-card' + (cls ? " " + cls : "") + '">' + html + "</article>"; };
+  function feeBreakdownHtml(breakdown) {
+    if (!breakdown) return "";
+    return "<p>Fee breakdown: " + money(round(breakdown.listing)) + " listing + " +
+      money(round(breakdown.transaction)) + " transaction + " +
+      money(round(breakdown.processing)) + " payment processing</p>";
+  }
 
   function minimumPriceForTarget(platform, branch, cost, target, shipping, type, buyerShipping, buyerTax, options) {
     var price = roundUpCent(branch.price), result = null;
     for (var i = 0; i < 10000; i++) {
       result = forward(platform, price, cost, shipping, buyerShipping, buyerTax, options);
       var achieved = type === "margin" ? result.margin + 1e-8 >= target : result.profit + 1e-8 >= target;
-      if (achieved) return { price: price, fee: result.fee, payoutFee: result.payoutFee || 0, promotedFee: result.promotedFee || 0, boostFee: result.boostFee || 0, profit: result.profit, margin: result.margin };
+      if (achieved) return { price: price, fee: result.fee, feeBreakdown: result.feeBreakdown || null, payoutFee: result.payoutFee || 0, promotedFee: result.promotedFee || 0, boostFee: result.boostFee || 0, profit: result.profit, margin: result.margin };
       price = round(price + 0.01);
     }
     return null;
@@ -269,7 +280,7 @@
       branches.forEach(function (b) {
         var actual = minimumPriceForTarget(p, b, cost, target, shipping, type, buyerShipping, buyerTax, options);
         if (!actual) { html += card("<h3>" + p + "</h3><p>This target is not achievable with the selected assumptions.</p>"); return; }
-        html += card("<h3>" + p + '</h3><p>Minimum listing price (rounded up to cents)</p><p class="value">' + money(actual.price) + "</p><p>Estimated fee: " + money(round(actual.fee)) + "</p>" + (actual.payoutFee ? "<p>Optional payout fee: " + money(actual.payoutFee) + "</p>" : "") + "<p>Estimated profit: " + money(round(actual.profit)) + "</p><p>Estimated margin: " + actual.margin.toFixed(1) + "%</p><p>" + b.label + "</p><p>" + (type === "margin" ? target + "% target margin" : money(target) + " target profit") + "</p>");
+        html += card("<h3>" + p + '</h3><p>Minimum listing price (rounded up to cents)</p><p class="value">' + money(actual.price) + "</p><p>Estimated fee: " + money(round(actual.fee)) + "</p>" + feeBreakdownHtml(actual.feeBreakdown) + (actual.payoutFee ? "<p>Optional payout fee: " + money(actual.payoutFee) + "</p>" : "") + "<p>Estimated profit: " + money(round(actual.profit)) + "</p><p>Estimated margin: " + actual.margin.toFixed(1) + "%</p><p>" + b.label + "</p><p>" + (type === "margin" ? target + "% target margin" : money(target) + " target profit") + "</p>");
       });
     });
     out.innerHTML = html;
@@ -282,7 +293,7 @@
     var rows = list.map(function (p) { return forward(p, read(root, "price"), read(root, "cost"), read(root, "ship"), read(root, "buyer"), read(root, "tax"), options); });
     if (rows.length > 1) rows.sort(function (a, b) { return b.profit - a.profit; });
     out.innerHTML = rows.map(function (r, i) {
-      return card("<h3>" + r.name + "</h3>" + (rows.length > 1 && i === 0 ? '<p class="badge">Best estimated profit</p>' : "") + "<p>Estimated fees: " + money(r.fee) + "</p>" + (r.payoutFee ? "<p>Optional payout fee: " + money(r.payoutFee) + "</p>" : "") +
+      return card("<h3>" + r.name + "</h3>" + (rows.length > 1 && i === 0 ? '<p class="badge">Best estimated profit</p>' : "") + "<p>Estimated fees: " + money(r.fee) + "</p>" + feeBreakdownHtml(r.feeBreakdown) + (r.payoutFee ? "<p>Optional payout fee: " + money(r.payoutFee) + "</p>" : "") +
           (r.promotedFee ? "<p>eBay Promoted Listings estimate: " + money(round(r.promotedFee)) + "</p>" : "") + "<p>Net payout: " + money(r.net) + '</p><p>Estimated profit: <strong>' + money(r.profit) + "</strong></p><p>Profit margin: " + r.margin.toFixed(1) + "%</p>", rows.length > 1 && i === 0 ? "result-card--best" : "");
     }).join("");
     if (reco && rows.length > 1) reco.innerHTML = "<p>Based on these assumptions, <strong>" + rows[0].name + "</strong> produces the highest estimated profit at <strong>" + money(rows[0].profit) + "</strong>.</p>";
@@ -319,6 +330,7 @@
           (i === 0 ? '<p class="badge">Highest estimated profit</p>' : "") +
           "<p>Sale price after offer discount: " + money(soldPrice) + "</p>" +
           "<p>Estimated marketplace fees: " + money(round(r.fee)) + "</p>" +
+          feeBreakdownHtml(r.feeBreakdown) +
           (r.payoutFee ? "<p>Optional payout fee: " + money(r.payoutFee) + "</p>" : "") +
           (r.promotedFee ? "<p>eBay Promoted Listings estimate: " + money(round(r.promotedFee)) + "</p>" : "") +
           (r.boostFee ? "<p>Depop Boost estimate: " + money(round(r.boostFee)) + "</p>" : "") +
@@ -361,6 +373,7 @@
           "<p>Minimum listing price before offer discount</p><p class='value'>" + money(best.grossPrice) + "</p>" +
           "<p>Estimated sale price after discount: " + money(best.effectivePrice) + "</p>" +
           "<p>Estimated fees: " + money(round(best.result.fee)) + "</p>" +
+          feeBreakdownHtml(best.result.feeBreakdown) +
           (best.result.payoutFee ? "<p>Optional payout fee: " + money(best.result.payoutFee) + "</p>" : "") +
           (best.result.promotedFee ? "<p>eBay Promoted Listings estimate: " + money(round(best.result.promotedFee)) + "</p>" : "") +
           (best.result.boostFee ? "<p>Depop Boost estimate: " + money(round(best.result.boostFee)) + "</p>" : "") +
