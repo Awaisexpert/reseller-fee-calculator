@@ -1670,18 +1670,34 @@ test("Vinted reverse pricing does not count buyer-paid shipping as seller procee
   assert.equal(calculator.forward("Vinted", 40, 10, 5, 99, 99, {}).profit, 25);
 });
 
-test("homepage and all marketplace calculators expose the seven-platform comparison and verified guide notes", () => {
-  for (const file of ["index.html", "ebay-fee-calculator.html", "poshmark-fee-calculator.html", "mercari-fee-calculator.html", "etsy-fee-calculator.html", "depop-fee-calculator.html", "vinted-fee-calculator.html", "whatnot-fee-calculator.html"]) {
+test("homepage retains the full comparison while specialist calculators stay focused", () => {
+  const homepage = readFileSync(join(root, "index.html"), "utf8");
+  assert.match(homepage, /data-calc="compare"/, "homepage comparison mode");
+  assert.match(homepage, /value="reverse">Find minimum listing price for target profit/, "homepage reverse mode");
+  assert.match(homepage, /Vinted is included only as a U\.S\. personal-sale payout reference/i, "homepage Vinted restriction");
+
+  const specialistPages = [
+    ["ebay-fee-calculator.html", /data-calc="forward"/],
+    ["poshmark-fee-calculator.html", /data-calc="forward"/],
+    ["mercari-fee-calculator.html", /data-calc="forward"/],
+    ["etsy-fee-calculator.html", /data-calc="forward"/],
+    ["depop-fee-calculator.html", /data-calc="forward"/],
+    ["vinted-fee-calculator.html", /data-calc="vinted"/],
+    ["whatnot-fee-calculator.html", /whatnot-fee\.js/]
+  ];
+
+  for (const [file, calculatorPattern] of specialistPages) {
     const html = readFileSync(join(root, file), "utf8");
-    assert.match(html, /data-calc="compare"/, file + " comparison mode");
-    assert.match(html, /value="reverse">Find minimum listing price for target profit/, file + " reverse mode");
-    assert.match(html, /Vinted is included only as a U\.S\. personal-sale payout reference/i, file + " Vinted restriction");
-    if (file !== "index.html") {
-      assert.match(html, file === "poshmark-fee-calculator.html" ? /Last verified: December 22, 2026/i : /Last verified: December 19, 2026/i, file + " verified note");
-      assert.match(html, /"@type":"WebApplication"/, file + " WebApplication schema");
-      assert.match(html, /"@type":"FAQPage"/, file + " FAQPage schema");
-    }
+    assert.doesNotMatch(html, /data-calc="compare"/, file + " must not duplicate the full comparison calculator");
+    assert.match(html, /href="\/#cross-platform-comparison"/, file + " must link to the homepage comparison");
+    assert.match(html, calculatorPattern, file + " specialist calculator");
+    assert.match(html, file === "poshmark-fee-calculator.html" ? /Last verified: December 22, 2026/i : /Last verified: December 19, 2026/i, file + " verified note");
+    assert.match(html, /"@type":"WebApplication"/, file + " WebApplication schema");
+    assert.match(html, /"@type":"FAQPage"/, file + " FAQPage schema");
   }
+
+  const vinted = readFileSync(join(root, "vinted-fee-calculator.html"), "utf8");
+  assert.match(vinted, /Important U\.S\. account restriction/i);
 });
 
 test("each marketplace calculator contains the three requested worked price tiers and edge cases", () => {
