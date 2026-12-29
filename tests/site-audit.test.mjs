@@ -1844,7 +1844,7 @@ test("homepage provides a PDF profit report for the current comparison results",
   assert.ok(app.includes("application/pdf"));
   assert.match(app, /calculator_pdf_exported/);
   assert.match(app, /data-export-pdf/);
-  assert.match(app, /reseller-platform-profit-report\\.pdf/);
+  assert.ok(app.includes("reseller-platform-profit-report.pdf"));
 });
 
 
