@@ -195,6 +195,20 @@ test("homepage exposes the unified seven-platform comparison with forward and re
   }
 });
 
+test("homepage comparison exposes share and CSV export actions with privacy-safe analytics", () => {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  const app = readFileSync(join(root, "app.js"), "utf8");
+  assert.match(html, /data-share-result/);
+  assert.match(html, /data-export-csv/);
+  assert.match(html, /data-share-status/);
+  assert.match(app, /calculator_result_shared/);
+  assert.match(app, /calculator_csv_exported/);
+  assert.match(app, /calculator_shared_result_opened/);
+  assert.match(app, /searchParams\\.set\\("share"/);
+  assert.match(app, /_comparisonExportRows/);
+  assert.doesNotMatch(app, /gtag\\([^;]*price|gtag\\([^;]*cost/i);
+});
+
 test("calculator engagement events record tool usage without sending entered values", () => {
   const app = readFileSync(join(root, "app.js"), "utf8");
   assert.ok(app.includes('"calculator_used"'));
