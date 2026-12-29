@@ -472,7 +472,11 @@
   function buildComparisonPdf(rows, mode, assumptions) {
     var title = mode === "max-buy" ? "Maximum inventory buy price report" : mode === "reverse" ? "Minimum listing price report" : "Marketplace profit comparison report";
     var subtitle = "Reseller Fee Calculator | Generated " + new Date().toISOString().slice(0, 10);
-    var entries = [{ text: "Assumptions: " + assumptions, kind: "assumptions" }, { text: "All figures are estimates based on the inputs and selected marketplace settings.", kind: "muted" }, { text: "", kind: "normal" }];
+    var profitKey = mode === "max-buy" ? "estimated_profit_at_max_buy" : mode === "reverse" ? "estimated_net_profit" : "estimated_profit";
+    var best = rows.filter(function (row) { return typeof row[profitKey] === "number"; }).sort(function (a, b) { return b[profitKey] - a[profitKey]; })[0];
+    var entries = [];
+    if (best) entries.push({ text: "TOP ESTIMATED RESULT", kind: "summary-label" }, { text: best.platform + " | Estimated profit: $" + Number(best[profitKey]).toFixed(2), kind: "summary" });
+    entries.push({ text: "Assumptions: " + assumptions, kind: "assumptions" }, { text: "All figures are estimates based on the inputs and selected marketplace settings.", kind: "muted" }, { text: "", kind: "normal" });
     rows.forEach(function (row) {
       entries.push({ text: String(row.platform || "Marketplace"), kind: "section" });
       Object.keys(row).forEach(function (key) {
@@ -502,7 +506,14 @@
       commands.push("q", "0.12 0.62 0.60 rg", "50 752 512 3 re", "f", "Q");
       var y = 730;
       pageEntries.forEach(function (entry) {
-        if (entry.kind === "section") {
+        if (entry.kind === "summary-label") {
+          commands.push("BT", "/F1 8 Tf", "0.12 0.62 0.60 rg", "50 " + y + " Td", "(" + pdfEscape(entry.text) + ") Tj", "ET");
+          y -= 12;
+        } else if (entry.kind === "summary") {
+          commands.push("q", "0.91 0.96 0.97 rg", "45 " + (y - 8) + " 522 27 re", "f", "Q");
+          commands.push("BT", "/F1 12 Tf", "0.08 0.30 0.48 rg", "56 " + y + " Td", "(" + pdfEscape(entry.text) + ") Tj", "ET");
+          y -= 35;
+        } else if (entry.kind === "section") {
           commands.push("BT", "/F1 11 Tf", "0.08 0.30 0.48 rg", "50 " + y + " Td", "(" + pdfEscape(entry.text) + ") Tj", "ET");
           y -= 17;
         } else if (entry.kind === "assumptions") {
@@ -516,6 +527,8 @@
           y -= 13;
         } else y -= 5;
       });
+      commands.push("q", "0.08 0.20 0.36 rg", "50 38 512 1 re", "f", "Q");
+      commands.push("BT", "/F1 8 Tf", "0.38 0.43 0.49 rg", "50 24 Td", "(reseller-fee-calculator.com) Tj", "ET");
       commands.push("BT", "/F1 8 Tf", "0.50 0.55 0.60 rg", "540 24 Td", "(" + (pageIndex + 1) + " / " + pages.length + ") Tj", "ET");
       var stream = commands.join("\n");
       objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 3 0 R >> >> /Contents " + contentObject + " 0 R >>");

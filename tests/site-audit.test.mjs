@@ -1856,3 +1856,12 @@ test("PDF profit report uses a centered colored title and marketplace section st
   assert.match(app, /kind: "section"/);
   assert.match(app, /pageIndex \+ 1/);
 });
+
+
+test("PDF report highlights the best estimated result and includes a branded footer", () => {
+  const app = readFileSync(join(root, "app.js"), "utf8");
+  assert.match(app, /TOP ESTIMATED RESULT/);
+  assert.match(app, /estimated_profit_at_max_buy/);
+  assert.match(app, /estimated_net_profit/);
+  assert.match(app, /reseller-fee-calculator\.com/);
+});
