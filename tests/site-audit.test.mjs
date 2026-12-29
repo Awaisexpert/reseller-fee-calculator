@@ -1834,3 +1834,15 @@ test("homepage offers maximum-buy-price mode and CSV success feedback", () => {
   assert.match(app, /is-downloaded/);
   assert.match(css, /\.button\.secondary\.is-downloaded/);
 });
+
+
+test("homepage provides a PDF profit report for the current comparison results", () => {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  const app = readFileSync(join(root, "app.js"), "utf8");
+  assert.match(html, /data-export-pdf>Download PDF report/);
+  assert.match(app, /function buildComparisonPdf\\(/);
+  assert.match(app, /application\\/pdf/);
+  assert.match(app, /calculator_pdf_exported/);
+  assert.match(app, /data-export-pdf/);
+  assert.match(app, /reseller-platform-profit-report\\.pdf/);
+});

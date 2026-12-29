@@ -464,6 +464,82 @@
     if (typeof window.gtag === "function") window.gtag("event", "calculator_csv_exported", { calculator_mode: root._comparisonMode || "forward", marketplace_count: rows.length });
     return true;
   }
+
+  function pdfEscape(value) {
+    return String(value === null || value === undefined ? "" : value)
+      .replace(/[^\\x20-\\x7E]/g, "?").replace(/\\\\/g, "\\\\\\\\").replace(/\\(/g, "\\\\(").replace(/\\)/g, "\\\\)");
+  }
+  function buildComparisonPdf(rows, mode, assumptions) {
+    var title = mode === "max-buy" ? "Maximum inventory buy price report" : mode === "reverse" ? "Minimum listing price report" : "Marketplace profit comparison report";
+    var lines = [title, "Reseller Fee Calculator | Generated " + new Date().toISOString().slice(0, 10), ""];
+    lines.push("Assumptions: " + assumptions);
+    lines.push("All figures are estimates based on the inputs and selected marketplace settings.");
+    lines.push("");
+    rows.forEach(function (row) {
+      lines.push(String(row.platform || "Marketplace"));
+      Object.keys(row).forEach(function (key) {
+        if (key === "platform") return;
+        lines.push("  " + key.replace(/_/g, " ") + ": " + row[key]);
+      });
+      lines.push("");
+    });
+    lines.push("Important: Fees, taxes, shipping, promotions and seller eligibility can vary. Confirm current terms with each marketplace.");
+    lines.push("Vinted is shown only as a U.S. personal-sale reference, not a professional resale recommendation.");
+    var commands = ["BT", "/F1 10 Tf", "50 790 Td", "14 TL"];
+    lines.forEach(function (line, index) {
+      if (index === 0) commands.push("/F1 16 Tf");
+      else if (index === 1) commands.push("/F1 9 Tf");
+      else commands.push("/F1 10 Tf");
+      commands.push("(" + pdfEscape(line) + ") Tj");
+      if (index < lines.length - 1) commands.push("T*");
+    });
+    commands.push("ET");
+    var stream = commands.join("\n");
+    var objects = [
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+      "<< /Length " + stream.length + " >>\\nstream\\n" + stream + "\\nendstream"
+    ];
+    var pdf = "%PDF-1.4\\n", offsets = [0];
+    objects.forEach(function (object, index) {
+      offsets.push(pdf.length);
+      pdf += (index + 1) + " 0 obj\\n" + object + "\\nendobj\\n";
+    });
+    var xref = pdf.length;
+    pdf += "xref\\n0 " + (objects.length + 1) + "\\n0000000000 65535 f \\n";
+    offsets.slice(1).forEach(function (offset) { pdf += String(offset).padStart(10, "0") + " 00000 n \\n"; });
+    pdf += "trailer\\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\\nstartxref\\n" + xref + "\\n%%EOF";
+    return pdf;
+  }
+  function downloadComparisonPdf(root) {
+    var rows = root._comparisonExportRows || [];
+    if (!rows.length) return false;
+    var assumptions = ["sale=" + read(root, "price"), "target=" + read(root, "target"), "target_type=" + read(root, "type"), "item_cost=" + read(root, "cost"), "seller_shipping=" + read(root, "ship"), "buyer_shipping=" + read(root, "buyer"), "buyer_tax=" + read(root, "tax"), "discount=" + read(root, "discount") + "%"].join("; ");
+    var pdf = buildComparisonPdf(rows, root._comparisonMode || "forward", assumptions);
+    var blob = new Blob([pdf], { type: "application/pdf" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "reseller-platform-profit-report.pdf";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    var button = root.querySelector("[data-export-pdf]");
+    if (button) {
+      button.classList.add("is-downloaded");
+      button.setAttribute("aria-label", "PDF report downloaded successfully");
+      window.setTimeout(function () {
+        button.classList.remove("is-downloaded");
+        button.removeAttribute("aria-label");
+      }, 1400);
+    }
+    if (typeof window.gtag === "function") window.gtag("event", "calculator_pdf_exported", { calculator_mode: root._comparisonMode || "forward", marketplace_count: rows.length });
+    return true;
+  }
+
   function shareComparison(root, status) {
     var state = {};
     root.querySelectorAll("[data-in]").forEach(function (el) {
@@ -543,9 +619,11 @@
       if (root.getAttribute("data-calc") === "compare") {
         var shareButton = root.querySelector("[data-share-result]");
         var csvButton = root.querySelector("[data-export-csv]");
+        var pdfButton = root.querySelector("[data-export-pdf]");
         var status = root.querySelector("[data-share-status]");
         if (shareButton) shareButton.addEventListener("click", function () { shareComparison(root, status); });
         if (csvButton) csvButton.addEventListener("click", function () { downloadComparisonCsv(root); });
+        if (pdfButton) pdfButton.addEventListener("click", function () { downloadComparisonPdf(root); });
       }
     });
     var btns = document.querySelectorAll("[data-mode-btn]");
