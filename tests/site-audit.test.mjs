@@ -1865,3 +1865,16 @@ test("PDF report highlights the best estimated result and includes a branded foo
   assert.match(app, /estimated_net_profit/);
   assert.match(app, /reseller-fee-calculator\.com/);
 });
+
+
+test("homepage explains U.S. seller-account fee assumptions to international visitors", () => {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  const schemas = [...html.matchAll(/<script type=[\"']application\\/ld\\+json[\"']>([\\s\\S]*?)<\\/script>/gi)].map(m => JSON.parse(m[1]));
+  const faq = schemas.flatMap(s => s["@graph"] || [s]).find(s => s["@type"] === "FAQPage");
+  const question = faq.mainEntity.find(item => item.name === "Can I use this calculator from outside the United States?");
+  assert.ok(html.includes("for sellers worldwide"));
+  assert.ok(html.includes("U.S. marketplace seller-account fee assumptions"));
+  assert.ok(html.includes("If your account is registered in another country"));
+  assert.ok(question, "international-use FAQ must be represented in FAQPage schema");
+  assert.ok(question.acceptedAnswer.text.includes("U.S. fee assumptions and U.S. dollars"));
+});
