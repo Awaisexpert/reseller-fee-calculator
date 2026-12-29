@@ -454,10 +454,18 @@
     var link = document.createElement("a");
     link.href = url;
     link.download = "reseller-platform-comparison.csv";
+    link.style.position = "fixed";
+    link.style.left = "-9999px";
     document.body.appendChild(link);
-    link.click();
+    try {
+      link.click();
+    } catch (error) {
+      if (typeof window.open === "function") window.open(url, "_blank", "noopener");
+      else throw error;
+    }
     link.remove();
-    URL.revokeObjectURL(url);
+    // Mobile browsers may process blob downloads asynchronously.
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
     var csvButton = root.querySelector("[data-export-csv]");
     if (csvButton) {
       csvButton.classList.add("is-downloaded");
@@ -562,10 +570,18 @@
     var link = document.createElement("a");
     link.href = url;
     link.download = "reseller-platform-profit-report.pdf";
+    link.style.position = "fixed";
+    link.style.left = "-9999px";
     document.body.appendChild(link);
-    link.click();
+    try {
+      link.click();
+    } catch (error) {
+      if (typeof window.open === "function") window.open(url, "_blank", "noopener");
+      else throw error;
+    }
     link.remove();
-    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    // Keep the object URL alive long enough for mobile download handlers.
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
     var button = root.querySelector("[data-export-pdf]");
     if (button) {
       button.classList.add("is-downloaded");
@@ -585,29 +601,78 @@
       state[key] = el.type === "checkbox" ? el.checked : el.value;
     });
     var url = new URL(window.location.href);
-    url.searchParams.set("share", encodeURIComponent(JSON.stringify(state)));
+    url.searchParams.set("share", JSON.stringify(state));
     var shareUrl = url.toString();
     var shareData = { title: "Reseller Fee Calculator results", text: "Compare estimated reseller profit across marketplaces:", url: shareUrl };
     var finish = function (method) {
       if (typeof window.gtag === "function") window.gtag("event", "calculator_result_shared", { share_method: method, calculator_mode: root._comparisonMode || "forward" });
       if (status) status.textContent = method === "copy" ? "Share link copied." : "Ready to share.";
     };
-    if (navigator.share) {
-      navigator.share(shareData).then(function () { finish("native"); }).catch(function (error) {
-        if (error && error.name === "AbortError") return;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(shareUrl).then(function () { finish("copy"); }).catch(function () { if (status) status.textContent = "Unable to copy automatically. Copy this page URL from your browser."; });
-        } else if (status) status.textContent = "Copy this page URL from your browser to share.";
-      });
-    } else if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(shareUrl).then(function () { finish("copy"); }).catch(function () { if (status) status.textContent = "Unable to copy automatically. Copy this page URL from your browser."; });
-    } else if (status) status.textContent = "Copy this page URL from your browser to share.";
+    var showManualLink = function (message) {
+      if (!status) return;
+      status.textContent = message + " Select and copy this link:";
+      var field = document.createElement("input");
+      field.type = "url";
+      field.readOnly = true;
+      field.value = shareUrl;
+      field.setAttribute("aria-label", "Shareable calculator result link");
+      field.style.display = "block";
+      field.style.width = "100%";
+      field.style.marginTop = "0.5rem";
+      field.addEventListener("focus", function () { field.select(); });
+      status.appendChild(field);
+      field.focus();
+      field.select();
+    };
+    var copyLink = function () {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(shareUrl).then(function () {
+          finish("copy");
+        }).catch(function () {
+          showManualLink("Automatic copying is unavailable.");
+        });
+      } else {
+        showManualLink("Automatic copying is not supported in this browser.");
+      }
+    };
+    var canUseNativeShare = typeof navigator.share === "function";
+    try {
+      if (canUseNativeShare && typeof navigator.canShare === "function") {
+        canUseNativeShare = navigator.canShare(shareData);
+      }
+    } catch (error) {
+      canUseNativeShare = false;
+    }
+    if (canUseNativeShare) {
+      try {
+        navigator.share(shareData).then(function () {
+          finish("native");
+        }).catch(function (error) {
+          if (error && error.name === "AbortError") {
+            if (status) status.textContent = "Sharing cancelled.";
+            return;
+          }
+          copyLink();
+        });
+      } catch (error) {
+        copyLink();
+      }
+    } else {
+      copyLink();
+    }
   }
   function restoreSharedComparison() {
     var encoded = new URL(window.location.href).searchParams.get("share");
     if (!encoded) return;
     try {
-      var state = JSON.parse(decodeURIComponent(encoded));
+      // URLSearchParams already decodes the query value. Also accept older
+      // links that stored an extra encoded JSON layer.
+      var state;
+      try {
+        state = JSON.parse(encoded);
+      } catch (parseError) {
+        state = JSON.parse(decodeURIComponent(encoded));
+      }
       var root = document.querySelector('[data-calc="compare"]');
       if (!root || !state || typeof state !== "object") return;
       root.querySelectorAll("[data-in]").forEach(function (el) {
@@ -655,13 +720,33 @@
       root.addEventListener("input", trackUse);
       go();
       if (root.getAttribute("data-calc") === "compare") {
-        var shareButton = root.querySelector("[data-share-result]");
-        var csvButton = root.querySelector("[data-export-csv]");
-        var pdfButton = root.querySelector("[data-export-pdf]");
         var status = root.querySelector("[data-share-status]");
-        if (shareButton) shareButton.addEventListener("click", function () { shareComparison(root, status); });
-        if (csvButton) csvButton.addEventListener("click", function () { downloadComparisonCsv(root); });
-        if (pdfButton) pdfButton.addEventListener("click", function () { downloadComparisonPdf(root); });
+        // Capture clicks at the calculator root so actions still work if result rendering
+        // or another UI update replaces an action button after initialization.
+        root.addEventListener("click", function (event) {
+          var target = event.target;
+          var button = target && target.closest ? target.closest("[data-share-result], [data-export-csv], [data-export-pdf]") : null;
+          if (!button || !root.contains(button)) return;
+          event.preventDefault();
+          if (button.hasAttribute("data-share-result")) {
+            if (status) status.textContent = "Preparing your share link…";
+            try { shareComparison(root, status); }
+            catch (error) {
+              if (status) status.textContent = "Sharing could not start. Please try again.";
+            }
+            return;
+          }
+          try {
+            var started = button.hasAttribute("data-export-csv")
+              ? downloadComparisonCsv(root)
+              : downloadComparisonPdf(root);
+            if (status) status.textContent = started
+              ? "Your download was requested. Check your browser's Downloads."
+              : "No comparison results are ready to export. Change an input and try again.";
+          } catch (error) {
+            if (status) status.textContent = "The download could not start. Please try again or use another browser.";
+          }
+        }, true);
       }
     });
     var btns = document.querySelectorAll("[data-mode-btn]");
