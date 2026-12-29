@@ -467,50 +467,53 @@
 
   function pdfEscape(value) {
     return String(value === null || value === undefined ? "" : value)
-      .replace(/[^\\x20-\\x7E]/g, "?").replace(/\\\\/g, "\\\\\\\\").replace(/\\(/g, "\\\\(").replace(/\\)/g, "\\\\)");
+      .replace(/[^\x20-\x7E]/g, "?").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
   }
   function buildComparisonPdf(rows, mode, assumptions) {
     var title = mode === "max-buy" ? "Maximum inventory buy price report" : mode === "reverse" ? "Minimum listing price report" : "Marketplace profit comparison report";
-    var lines = [title, "Reseller Fee Calculator | Generated " + new Date().toISOString().slice(0, 10), ""];
-    lines.push("Assumptions: " + assumptions);
-    lines.push("All figures are estimates based on the inputs and selected marketplace settings.");
-    lines.push("");
+    var lines = [title, "Reseller Fee Calculator | Generated " + new Date().toISOString().slice(0, 10), "", "Assumptions: " + assumptions, "All figures are estimates based on the inputs and selected marketplace settings.", ""];
     rows.forEach(function (row) {
       lines.push(String(row.platform || "Marketplace"));
       Object.keys(row).forEach(function (key) {
-        if (key === "platform") return;
-        lines.push("  " + key.replace(/_/g, " ") + ": " + row[key]);
+        if (key !== "platform") lines.push("  " + key.replace(/_/g, " ") + ": " + row[key]);
       });
       lines.push("");
     });
     lines.push("Important: Fees, taxes, shipping, promotions and seller eligibility can vary. Confirm current terms with each marketplace.");
     lines.push("Vinted is shown only as a U.S. personal-sale reference, not a professional resale recommendation.");
-    var commands = ["BT", "/F1 10 Tf", "50 790 Td", "14 TL"];
-    lines.forEach(function (line, index) {
-      if (index === 0) commands.push("/F1 16 Tf");
-      else if (index === 1) commands.push("/F1 9 Tf");
-      else commands.push("/F1 10 Tf");
-      commands.push("(" + pdfEscape(line) + ") Tj");
-      if (index < lines.length - 1) commands.push("T*");
-    });
-    commands.push("ET");
-    var stream = commands.join("\n");
+    var pages = [];
+    for (var i = 0; i < lines.length; i += 48) pages.push(lines.slice(i, i + 48));
     var objects = [
       "<< /Type /Catalog /Pages 2 0 R >>",
-      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
-      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-      "<< /Length " + stream.length + " >>\\nstream\\n" + stream + "\\nendstream"
+      "",
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"
     ];
-    var pdf = "%PDF-1.4\\n", offsets = [0];
+    var pageRefs = [];
+    pages.forEach(function (pageLines, pageIndex) {
+      var pageObject = objects.length + 1;
+      var contentObject = pageObject + 1;
+      pageRefs.push(pageObject + " 0 R");
+      var commands = ["BT", "/F1 10 Tf", "50 790 Td", "14 TL"];
+      pageLines.forEach(function (line, lineIndex) {
+        commands.push(lineIndex === 0 && pageIndex === 0 ? "/F1 16 Tf" : "/F1 10 Tf");
+        commands.push("(" + pdfEscape(line) + ") Tj");
+        if (lineIndex < pageLines.length - 1) commands.push("T*");
+      });
+      commands.push("ET");
+      var stream = commands.join("\n");
+      objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 3 0 R >> >> /Contents " + contentObject + " 0 R >>");
+      objects.push("<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream");
+    });
+    objects[1] = "<< /Type /Pages /Kids [" + pageRefs.join(" ") + "] /Count " + pages.length + " >>";
+    var pdf = "%PDF-1.4\n", offsets = [0];
     objects.forEach(function (object, index) {
       offsets.push(pdf.length);
-      pdf += (index + 1) + " 0 obj\\n" + object + "\\nendobj\\n";
+      pdf += (index + 1) + " 0 obj\n" + object + "\nendobj\n";
     });
     var xref = pdf.length;
-    pdf += "xref\\n0 " + (objects.length + 1) + "\\n0000000000 65535 f \\n";
-    offsets.slice(1).forEach(function (offset) { pdf += String(offset).padStart(10, "0") + " 00000 n \\n"; });
-    pdf += "trailer\\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\\nstartxref\\n" + xref + "\\n%%EOF";
+    pdf += "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
+    offsets.slice(1).forEach(function (offset) { pdf += String(offset).padStart(10, "0") + " 00000 n \n"; });
+    pdf += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
     return pdf;
   }
   function downloadComparisonPdf(root) {
@@ -539,7 +542,6 @@
     if (typeof window.gtag === "function") window.gtag("event", "calculator_pdf_exported", { calculator_mode: root._comparisonMode || "forward", marketplace_count: rows.length });
     return true;
   }
-
   function shareComparison(root, status) {
     var state = {};
     root.querySelectorAll("[data-in]").forEach(function (el) {
