@@ -5,8 +5,10 @@
   // Keep preview deployments out of production GA4 reports.
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
-  var isProductionAnalyticsHost = location.hostname === "www.reseller-fee-calculator.com"
-    || location.hostname === "reseller-fee-calculator.com";
+  var isProductionAnalyticsHost = typeof location !== "undefined" && (
+    location.hostname === "www.reseller-fee-calculator.com"
+    || location.hostname === "reseller-fee-calculator.com"
+  );
   if (isProductionAnalyticsHost) {
     window.gtag("js", new Date());
     window.gtag("config", "G-26QJXYLK0V");
