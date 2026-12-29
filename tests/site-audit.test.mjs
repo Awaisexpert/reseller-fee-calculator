@@ -887,7 +887,7 @@ test("priority marketplace calculators show dated official fee sources", () => {
 test("sitemap lastmod matches the dates of fee and comparison page updates", () => {
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
   const expected = [
-    ["depop-fee-calculator", "2026-12-17"],
+    ["depop-fee-calculator", "2026-12-28"],
     ["reseller-fee-glossary", "2026-12-14"]
   ];
   for (const [slug, lastmod] of expected) {
@@ -1564,7 +1564,7 @@ test("sitemap lastmod dates reflect the GSC-driven calculator content updates", 
   for (const slug of ["", "ebay-fee-calculator", "poshmark-fee-calculator", "mercari-fee-calculator", "depop-fee-calculator"]) {
     const url = "https://www.reseller-fee-calculator.com/" + slug;
     const escaped = url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const expectedLastmod = slug === "poshmark-fee-calculator" ? "2026-12-22" : "2026-12-17";
+    const expectedLastmod = ["ebay-fee-calculator", "poshmark-fee-calculator", "mercari-fee-calculator", "depop-fee-calculator"].includes(slug) ? "2026-12-28" : "2026-12-17";
     assert.match(sitemap, new RegExp("<loc>" + escaped + "</loc>\\s*<lastmod>" + expectedLastmod + "</lastmod>"));
   }
 });
