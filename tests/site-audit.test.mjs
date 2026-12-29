@@ -204,9 +204,9 @@ test("homepage comparison exposes share and CSV export actions with privacy-safe
   assert.match(app, /calculator_result_shared/);
   assert.match(app, /calculator_csv_exported/);
   assert.match(app, /calculator_shared_result_opened/);
-  assert.match(app, /searchParams\\.set\\("share"/);
+  assert.ok(app.includes('searchParams.set("share"'));
   assert.match(app, /_comparisonExportRows/);
-  assert.doesNotMatch(app, /gtag\\([^;]*price|gtag\\([^;]*cost/i);
+  assert.ok(!/gtag\([^;]*(?:price|cost)/i.test(app));
 });
 
 test("calculator engagement events record tool usage without sending entered values", () => {
