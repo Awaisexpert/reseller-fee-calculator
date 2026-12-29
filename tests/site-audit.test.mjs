@@ -1803,3 +1803,34 @@ test("calculator recalculates once per input event without duplicate change list
   assert.ok(!app.includes('root.addEventListener("change", go)'));
   assert.ok(!app.includes('root.addEventListener("change", trackUse)'));
 });
+
+
+test("maximum-buy-price helper protects target profit across all seven comparison rows", () => {
+  const calculator = loadCalculator();
+  const options = { ebayCategory: "standard", ebayPromotedRate: 0.02, whatnotCategory: "fashion", whatnotVolume: 0, depopBoosted: true, depopUsesOwnShipping: true, mercariInstantPay: true };
+  for (const platform of calculator.COMPARE_PLATFORMS) {
+    for (const type of ["amount", "margin"]) {
+      const target = type === "amount" ? 12 : 20;
+      const result = calculator.maximumBuyPrice(platform, 75, target, 5, type, 4, 2, options);
+      assert.ok(result);
+      if (result.feasible) {
+        const actual = calculator.forward(platform, 75, result.maximumBuyPrice, 5, 4, 2, options);
+        assert.ok(type === "amount" ? actual.profit >= target - 1e-8 : actual.margin >= target - 1e-8, platform + " must preserve target");
+        const nextCent = calculator.forward(platform, 75, result.maximumBuyPrice + 0.01, 5, 4, 2, options);
+        assert.ok(type === "amount" ? nextCent.profit < target + 1e-8 : nextCent.margin < target + 1e-8, platform + " cap must be the highest cent");
+      }
+    }
+  }
+  assert.equal(calculator.maximumBuyPrice("eBay", 75, 100, 5, "margin", 4, 2, options), null);
+});
+
+test("homepage offers maximum-buy-price mode and CSV success feedback", () => {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  const app = readFileSync(join(root, "app.js"), "utf8");
+  const css = readFileSync(join(root, "styles.css"), "utf8");
+  assert.match(html, /value="max-buy">Find maximum inventory buy price/);
+  assert.match(app, /function maximumBuyPrice\(/);
+  assert.match(app, /calculator_mode: root\._comparisonMode/);
+  assert.match(app, /is-downloaded/);
+  assert.match(css, /\.button\.secondary\.is-downloaded/);
+});
