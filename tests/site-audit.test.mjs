@@ -885,7 +885,7 @@ test("priority marketplace calculators show dated official fee sources", () => {
   ];
   for (const [file, sourceUrl] of sources) {
     const html = readFileSync(join(root, file), "utf8");
-    assert.ok(html.includes("Fee details checked " + (file === "ebay-fee-calculator.html" ? "December 12, 2026" : file === "poshmark-fee-calculator.html" ? "December 22, 2026" : "December 8, 2026")), file + " fee review date");
+    assert.ok(html.includes("Fee details checked " + (file === "ebay-fee-calculator.html" ? "December 12, 2026" : file === "poshmark-fee-calculator.html" ? "December 22, 2026" : "December 29, 2026")), file + " fee review date");
     assert.ok(html.includes(sourceUrl), file + " official fee source");
   }
   const ebay = readFileSync(join(root, "ebay-fee-calculator.html"), "utf8");
@@ -1879,4 +1879,29 @@ test("homepage explains U.S. seller-account fee assumptions to international vis
   assert.ok(html.includes("If your account is registered in another country"));
   assert.ok(question, "international-use FAQ must be represented in FAQPage schema");
   assert.ok(question.acceptedAnswer.text.includes("U.S. fee assumptions and U.S. dollars"));
+});
+
+test("Google Analytics loads only on the production domains, not Vercel previews", () => {
+  const app = readFileSync(join(root, "app.js"), "utf8");
+  assert.ok(app.includes('var isProductionAnalyticsHost = location.hostname === "www.reseller-fee-calculator.com"'));
+  assert.ok(app.includes('|| location.hostname === "reseller-fee-calculator.com"'));
+  const guardStart = app.indexOf("if (isProductionAnalyticsHost) {");
+  const guardEnd = app.indexOf("\n  }", guardStart);
+  assert.ok(guardStart >= 0 && guardEnd > guardStart, "GA4 loading must be inside the production-host guard");
+  const guardedBlock = app.slice(guardStart, guardEnd);
+  assert.ok(guardedBlock.includes('window.gtag("config", "G-26QJXYLK0V")'));
+  assert.ok(guardedBlock.includes("document.head.appendChild(googleTag)"));
+});
+
+test("Depop bundle guidance explains order totals and mixed Boost estimates", () => {
+  const html = readFileSync(join(root, "depop-fee-calculator.html"), "utf8");
+  const schemaStart = html.indexOf('<script type="application/ld+json">');
+  const schemaEnd = html.indexOf("</script>", schemaStart);
+  const schema = JSON.parse(html.slice(schemaStart + '<script type="application/ld+json">'.length, schemaEnd));
+  const faq = schema["@graph"].find(item => item["@type"] === "FAQPage");
+  const question = faq.mainEntity.find(item => item.name === "Can I estimate a Depop bundle order?");
+  assert.ok(html.includes("enter the combined item sale amount and combined item cost"));
+  assert.ok(html.includes("estimate the boosted portion separately"));
+  assert.ok(question, "bundle guidance must be represented in FAQPage schema");
+  assert.ok(question.acceptedAnswer.text.includes("one $0.45 fixed processing component per transaction"));
 });
