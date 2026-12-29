@@ -1869,8 +1869,10 @@ test("PDF report highlights the best estimated result and includes a branded foo
 
 test("homepage explains U.S. seller-account fee assumptions to international visitors", () => {
   const html = readFileSync(join(root, "index.html"), "utf8");
-  const schemas = [...html.matchAll(/<script type=[\"']application\\/ld\\+json[\"']>([\\s\\S]*?)<\\/script>/gi)].map(m => JSON.parse(m[1]));
-  const faq = schemas.flatMap(s => s["@graph"] || [s]).find(s => s["@type"] === "FAQPage");
+  const schemaStart = html.indexOf('<script type="application/ld+json">');
+  const schemaEnd = html.indexOf("</script>", schemaStart);
+  const schema = JSON.parse(html.slice(schemaStart + '<script type="application/ld+json">'.length, schemaEnd));
+  const faq = schema["@graph"].find(item => item["@type"] === "FAQPage");
   const question = faq.mainEntity.find(item => item.name === "Can I use this calculator from outside the United States?");
   assert.ok(html.includes("for sellers worldwide"));
   assert.ok(html.includes("U.S. marketplace seller-account fee assumptions"));
