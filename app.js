@@ -301,6 +301,7 @@
 
 
   function renderCompare(root) {
+    root._comparisonExportRows = [];
     var out = root.querySelector("[data-out]");
     var mode = read(root, "compare-mode") || "forward";
     var discount = Math.min(90, clean(read(root, "discount")));
