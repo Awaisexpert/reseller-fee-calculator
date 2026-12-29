@@ -635,7 +635,15 @@
         showManualLink("Automatic copying is not supported in this browser.");
       }
     };
-    if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
+    var canUseNativeShare = typeof navigator.share === "function";
+    try {
+      if (canUseNativeShare && typeof navigator.canShare === "function") {
+        canUseNativeShare = navigator.canShare(shareData);
+      }
+    } catch (error) {
+      canUseNativeShare = false;
+    }
+    if (canUseNativeShare) {
       try {
         navigator.share(shareData).then(function () {
           finish("native");
@@ -657,7 +665,14 @@
     var encoded = new URL(window.location.href).searchParams.get("share");
     if (!encoded) return;
     try {
-      var state = JSON.parse(decodeURIComponent(encoded));
+      // URLSearchParams already decodes the query value. Also accept older
+      // links that stored an extra encoded JSON layer.
+      var state;
+      try {
+        state = JSON.parse(encoded);
+      } catch (parseError) {
+        state = JSON.parse(decodeURIComponent(encoded));
+      }
       var root = document.querySelector('[data-calc="compare"]');
       if (!root || !state || typeof state !== "object") return;
       root.querySelectorAll("[data-in]").forEach(function (el) {
