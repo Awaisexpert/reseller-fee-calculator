@@ -325,6 +325,9 @@
       var soldPrice = round(gross * factor);
       var rows = COMPARE_ALL.map(function (p) { return forward(p, soldPrice, cost, shipping, buyerShipping, buyerTax, options); });
       rows.sort(function (a, b) { return b.profit - a.profit; });
+      var exportRows = rows.map(function (r) {
+        return { platform: r.name, sale_price: soldPrice, estimated_fees: round(r.fee), payout_fee: round(r.payoutFee || 0), net_payout: round(r.net), estimated_profit: round(r.profit), profit_margin_percent: round(r.margin) };
+      });
       rows.forEach(function (r, i) {
         html += card("<h3>" + r.name + (r.name === "Vinted" ? " · personal-sale reference" : "") + "</h3>" +
           (i === 0 ? '<p class="badge">Highest estimated profit</p>' : "") +
@@ -346,6 +349,7 @@
         out.innerHTML = "<p>Enter a target margin below 100%.</p>";
         return;
       }
+      var exportRows = [];
       COMPARE_ALL.forEach(function (p) {
         var branches = reverse(p, cost, target, shipping, type, buyerShipping, buyerTax, options);
         if (!branches.length) {
@@ -369,6 +373,7 @@
           html += card("<h3>" + p + "</h3><p>This target cannot be reached with the selected assumptions.</p>");
           return;
         }
+        exportRows.push({ platform: p, minimum_listing_price: round(best.grossPrice), sale_price_after_discount: round(best.effectivePrice), estimated_fees: round(best.result.fee), payout_fee: round(best.result.payoutFee || 0), estimated_net_profit: round(best.result.profit), profit_margin_percent: round(best.result.margin), status: "estimate" });
         html += card("<h3>" + p + (p === "Vinted" ? " · personal-sale reference" : "") + "</h3>" +
           "<p>Minimum listing price before offer discount</p><p class='value'>" + money(best.grossPrice) + "</p>" +
           "<p>Estimated sale price after discount: " + money(best.effectivePrice) + "</p>" +
@@ -385,6 +390,75 @@
     }
     html += "<p class='fine-print'>Vinted is shown only as a U.S. personal-sale payout reference. Vinted's U.S. standard accounts prohibit professional sourcing and resale for profit; do not use this row as a business-reseller recommendation.</p>";
     out.innerHTML = html;
+    root._comparisonExportRows = exportRows;
+    root._comparisonMode = mode;
+  }
+
+  function csvCell(value) {
+    var text = value === null || value === undefined ? "" : String(value);
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+  function downloadComparisonCsv(root) {
+    var rows = root._comparisonExportRows || [];
+    if (!rows.length) return false;
+    var headers = Object.keys(rows[0]);
+    var csv = [headers.map(csvCell).join(",")].concat(rows.map(function (row) {
+      return headers.map(function (key) { return csvCell(row[key]); }).join(",");
+    })).join("\r\n");
+    var blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "reseller-platform-comparison.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    if (typeof window.gtag === "function") window.gtag("event", "calculator_csv_exported", { calculator_mode: root._comparisonMode || "forward", marketplace_count: rows.length });
+    return true;
+  }
+  function shareComparison(root, status) {
+    var state = {};
+    root.querySelectorAll("[data-in]").forEach(function (el) {
+      var key = el.getAttribute("data-in");
+      state[key] = el.type === "checkbox" ? el.checked : el.value;
+    });
+    var url = new URL(window.location.href);
+    url.searchParams.set("share", encodeURIComponent(JSON.stringify(state)));
+    var shareUrl = url.toString();
+    var shareData = { title: "Reseller Fee Calculator results", text: "Compare estimated reseller profit across marketplaces:", url: shareUrl };
+    var finish = function (method) {
+      if (typeof window.gtag === "function") window.gtag("event", "calculator_result_shared", { share_method: method, calculator_mode: root._comparisonMode || "forward" });
+      if (status) status.textContent = method === "copy" ? "Share link copied." : "Ready to share.";
+    };
+    if (navigator.share) {
+      navigator.share(shareData).then(function () { finish("native"); }).catch(function (error) {
+        if (error && error.name === "AbortError") return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).then(function () { finish("copy"); }).catch(function () { if (status) status.textContent = "Unable to copy automatically. Copy this page URL from your browser."; });
+        } else if (status) status.textContent = "Copy this page URL from your browser to share.";
+      });
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(function () { finish("copy"); }).catch(function () { if (status) status.textContent = "Unable to copy automatically. Copy this page URL from your browser."; });
+    } else if (status) status.textContent = "Copy this page URL from your browser to share.";
+  }
+  function restoreSharedComparison() {
+    var encoded = new URL(window.location.href).searchParams.get("share");
+    if (!encoded) return;
+    try {
+      var state = JSON.parse(decodeURIComponent(encoded));
+      var root = document.querySelector('[data-calc="compare"]');
+      if (!root || !state || typeof state !== "object") return;
+      root.querySelectorAll("[data-in]").forEach(function (el) {
+        var key = el.getAttribute("data-in");
+        if (!Object.prototype.hasOwnProperty.call(state, key)) return;
+        if (el.type === "checkbox") el.checked = state[key] === true || state[key] === "true";
+        else el.value = String(state[key]);
+      });
+      if (typeof window.gtag === "function") window.gtag("event", "calculator_shared_result_opened");
+    } catch (error) {
+      // Ignore malformed or manually edited share parameters.
+    }
   }
 
   function renderVinted(root) {
@@ -394,6 +468,7 @@
 
   var RENDER = { reverse: renderReverse, forward: renderForward, vinted: renderVinted, compare: renderCompare };
   function initCalcs() {
+    restoreSharedComparison();
     document.querySelectorAll("[data-calc]").forEach(function (root) {
       var fn = RENDER[root.getAttribute("data-calc")];
       if (!fn) return;
@@ -415,6 +490,13 @@
       root.addEventListener("input", go);
       root.addEventListener("input", trackUse);
       go();
+      if (root.getAttribute("data-calc") === "compare") {
+        var shareButton = root.querySelector("[data-share-result]");
+        var csvButton = root.querySelector("[data-export-csv]");
+        var status = root.querySelector("[data-share-status]");
+        if (shareButton) shareButton.addEventListener("click", function () { shareComparison(root, status); });
+        if (csvButton) csvButton.addEventListener("click", function () { downloadComparisonCsv(root); });
+      }
     });
     var btns = document.querySelectorAll("[data-mode-btn]");
     btns.forEach(function (b) {
