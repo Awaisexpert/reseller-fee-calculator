@@ -901,7 +901,7 @@ test("priority marketplace calculators show dated official fee sources", () => {
 test("sitemap lastmod matches the dates of fee and comparison page updates", () => {
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
   const expected = [
-    ["depop-fee-calculator", "2026-12-28"],
+    ["depop-fee-calculator", "2026-12-29"],
     ["reseller-fee-glossary", "2026-12-14"]
   ];
   for (const [slug, lastmod] of expected) {
@@ -1578,7 +1578,7 @@ test("sitemap lastmod dates reflect the GSC-driven calculator content updates", 
   for (const slug of ["", "ebay-fee-calculator", "poshmark-fee-calculator", "mercari-fee-calculator", "depop-fee-calculator"]) {
     const url = "https://www.reseller-fee-calculator.com/" + slug;
     const escaped = url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const expectedLastmod = ["ebay-fee-calculator", "poshmark-fee-calculator", "mercari-fee-calculator", "depop-fee-calculator"].includes(slug) ? "2026-12-28" : "2026-12-17";
+    const expectedLastmod = ["ebay-fee-calculator", "poshmark-fee-calculator", "mercari-fee-calculator", "depop-fee-calculator"].includes(slug) ? (slug === "depop-fee-calculator" ? "2026-12-29" : "2026-12-28") : "2026-12-17";
     assert.match(sitemap, new RegExp("<loc>" + escaped + "</loc>\\s*<lastmod>" + expectedLastmod + "</lastmod>"));
   }
 });
@@ -1740,7 +1740,7 @@ test("homepage retains the full comparison while specialist calculators stay foc
     assert.doesNotMatch(html, /data-calc="compare"/, file + " must not duplicate the full comparison calculator");
     assert.match(html, /href="\/#cross-platform-comparison"/, file + " must link to the homepage comparison");
     assert.match(html, calculatorPattern, file + " specialist calculator");
-    assert.match(html, file === "poshmark-fee-calculator.html" ? /Last verified: December 22, 2026/i : /Last verified: December 19, 2026/i, file + " verified note");
+    assert.match(html, file === "poshmark-fee-calculator.html" ? /Last verified: December 22, 2026/i : file === "depop-fee-calculator.html" ? /Fee details checked December 29, 2026/i : /Last verified: December 19, 2026/i, file + " verified note");
     assert.match(html, /"@type":"WebApplication"/, file + " WebApplication schema");
     assert.match(html, /"@type":"FAQPage"/, file + " FAQPage schema");
   }
