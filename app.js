@@ -2,15 +2,21 @@
 (function () {
   "use strict";
 
-  // Load Google Analytics on every page that includes this shared script.
+  // Keep preview deployments out of production GA4 reports.
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
-  window.gtag("js", new Date());
-  window.gtag("config", "G-26QJXYLK0V");
-  var googleTag = document.createElement("script");
-  googleTag.async = true;
-  googleTag.src = "https://www.googletagmanager.com/gtag/js?id=G-26QJXYLK0V";
-  document.head.appendChild(googleTag);
+  var isProductionAnalyticsHost = typeof location !== "undefined" && (
+    location.hostname === "www.reseller-fee-calculator.com"
+    || location.hostname === "reseller-fee-calculator.com"
+  );
+  if (isProductionAnalyticsHost) {
+    window.gtag("js", new Date());
+    window.gtag("config", "G-26QJXYLK0V");
+    var googleTag = document.createElement("script");
+    googleTag.async = true;
+    googleTag.src = "https://www.googletagmanager.com/gtag/js?id=G-26QJXYLK0V";
+    document.head.appendChild(googleTag);
+  }
 
   var FEES = {
     eBay: { rate: 0.136, fixed: 0.40 },
