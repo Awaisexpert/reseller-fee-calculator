@@ -1846,3 +1846,13 @@ test("homepage provides a PDF profit report for the current comparison results",
   assert.match(app, /data-export-pdf/);
   assert.match(app, /reseller-platform-profit-report\\.pdf/);
 });
+
+
+test("PDF profit report uses a centered colored title and marketplace section styling", () => {
+  const app = readFileSync(join(root, "app.js"), "utf8");
+  assert.match(app, /612 - titleWidth/);
+  assert.match(app, /0\.08 0\.20 0\.36 rg/);
+  assert.match(app, /0\.12 0\.62 0\.60 rg/);
+  assert.match(app, /kind: "section"/);
+  assert.match(app, /pageIndex \+ 1/);
+});

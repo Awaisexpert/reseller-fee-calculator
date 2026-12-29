@@ -471,35 +471,52 @@
   }
   function buildComparisonPdf(rows, mode, assumptions) {
     var title = mode === "max-buy" ? "Maximum inventory buy price report" : mode === "reverse" ? "Minimum listing price report" : "Marketplace profit comparison report";
-    var lines = [title, "Reseller Fee Calculator | Generated " + new Date().toISOString().slice(0, 10), "", "Assumptions: " + assumptions, "All figures are estimates based on the inputs and selected marketplace settings.", ""];
+    var subtitle = "Reseller Fee Calculator | Generated " + new Date().toISOString().slice(0, 10);
+    var entries = [{ text: "Assumptions: " + assumptions, kind: "assumptions" }, { text: "All figures are estimates based on the inputs and selected marketplace settings.", kind: "muted" }, { text: "", kind: "normal" }];
     rows.forEach(function (row) {
-      lines.push(String(row.platform || "Marketplace"));
+      entries.push({ text: String(row.platform || "Marketplace"), kind: "section" });
       Object.keys(row).forEach(function (key) {
-        if (key !== "platform") lines.push("  " + key.replace(/_/g, " ") + ": " + row[key]);
+        if (key !== "platform") entries.push({ text: "  " + key.replace(/_/g, " ") + ": " + row[key], kind: "normal" });
       });
-      lines.push("");
+      entries.push({ text: "", kind: "normal" });
     });
-    lines.push("Important: Fees, taxes, shipping, promotions and seller eligibility can vary. Confirm current terms with each marketplace.");
-    lines.push("Vinted is shown only as a U.S. personal-sale reference, not a professional resale recommendation.");
-    var pages = [];
-    for (var i = 0; i < lines.length; i += 48) pages.push(lines.slice(i, i + 48));
-    var objects = [
-      "<< /Type /Catalog /Pages 2 0 R >>",
-      "",
-      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"
-    ];
+    entries.push({ text: "Important: Fees, taxes, shipping, promotions and seller eligibility can vary. Confirm current terms with each marketplace.", kind: "note" });
+    entries.push({ text: "Vinted is shown only as a U.S. personal-sale reference, not a professional resale recommendation.", kind: "note" });
+    var pages = [], page = [], capacity = 43;
+    entries.forEach(function (entry) {
+      if (page.length >= capacity) { pages.push(page); page = []; capacity = 48; }
+      page.push(entry);
+    });
+    if (page.length) pages.push(page);
+    var objects = ["<< /Type /Catalog /Pages 2 0 R >>", "", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"];
     var pageRefs = [];
-    pages.forEach(function (pageLines, pageIndex) {
-      var pageObject = objects.length + 1;
-      var contentObject = pageObject + 1;
+    pages.forEach(function (pageEntries, pageIndex) {
+      var pageObject = objects.length + 1, contentObject = pageObject + 1;
       pageRefs.push(pageObject + " 0 R");
-      var commands = ["BT", "/F1 10 Tf", "50 790 Td", "14 TL"];
-      pageLines.forEach(function (line, lineIndex) {
-        commands.push(lineIndex === 0 && pageIndex === 0 ? "/F1 16 Tf" : "/F1 10 Tf");
-        commands.push("(" + pdfEscape(line) + ") Tj");
-        if (lineIndex < pageLines.length - 1) commands.push("T*");
+      var commands = ["q", "0.08 0.20 0.36 rg", "0 752 612 90 re", "f", "Q", "BT", "/F1 17 Tf", "1 1 1 rg"];
+      var titleWidth = title.length * 8.2;
+      commands.push(((612 - titleWidth) / 2).toFixed(2) + " 803 Td", "(" + pdfEscape(title) + ") Tj", "ET");
+      commands.push("BT", "/F1 9 Tf", "0.88 0.93 0.98 rg");
+      var subtitleWidth = subtitle.length * 4.7;
+      commands.push(((612 - subtitleWidth) / 2).toFixed(2) + " 780 Td", "(" + pdfEscape(subtitle) + ") Tj", "ET");
+      commands.push("q", "0.12 0.62 0.60 rg", "50 752 512 3 re", "f", "Q");
+      var y = 730;
+      pageEntries.forEach(function (entry) {
+        if (entry.kind === "section") {
+          commands.push("BT", "/F1 11 Tf", "0.08 0.30 0.48 rg", "50 " + y + " Td", "(" + pdfEscape(entry.text) + ") Tj", "ET");
+          y -= 17;
+        } else if (entry.kind === "assumptions") {
+          commands.push("BT", "/F1 8 Tf", "0.18 0.28 0.38 rg", "50 " + y + " Td", "(" + pdfEscape(entry.text) + ") Tj", "ET");
+          y -= 15;
+        } else if (entry.kind === "note") {
+          commands.push("BT", "/F1 8 Tf", "0.38 0.42 0.48 rg", "50 " + y + " Td", "(" + pdfEscape(entry.text) + ") Tj", "ET");
+          y -= 13;
+        } else if (entry.text) {
+          commands.push("BT", "/F1 9 Tf", "0.16 0.19 0.23 rg", "58 " + y + " Td", "(" + pdfEscape(entry.text) + ") Tj", "ET");
+          y -= 13;
+        } else y -= 5;
       });
-      commands.push("ET");
+      commands.push("BT", "/F1 8 Tf", "0.50 0.55 0.60 rg", "540 24 Td", "(" + (pageIndex + 1) + " / " + pages.length + ") Tj", "ET");
       var stream = commands.join("\n");
       objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 3 0 R >> >> /Contents " + contentObject + " 0 R >>");
       objects.push("<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream");
