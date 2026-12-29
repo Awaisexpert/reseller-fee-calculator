@@ -1884,6 +1884,7 @@ test("homepage explains U.S. seller-account fee assumptions to international vis
 test("Google Analytics loads only on the production domains, not Vercel previews", () => {
   const app = readFileSync(join(root, "app.js"), "utf8");
   assert.ok(app.includes('var isProductionAnalyticsHost = typeof location !== "undefined" && ('));
+  assert.ok(app.includes('typeof location !== "undefined"'));
   assert.ok(app.includes('location.hostname === "www.reseller-fee-calculator.com"'));
   assert.ok(app.includes('|| location.hostname === "reseller-fee-calculator.com"'));
   const guardStart = app.indexOf("if (isProductionAnalyticsHost) {");
