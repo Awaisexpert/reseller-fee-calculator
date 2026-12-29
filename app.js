@@ -300,6 +300,16 @@
   }
 
 
+  function maximumBuyPrice(platform, salePrice, target, shipping, type, buyerShipping, buyerTax, options) {
+    salePrice = clean(salePrice);
+    target = clean(target);
+    if (type === "margin" && target >= 100) return null;
+    var estimated = forward(platform, salePrice, 0, shipping, buyerShipping, buyerTax, options);
+    var requiredProfit = type === "margin" ? salePrice * target / 100 : target;
+    var cap = Math.floor((estimated.profit - requiredProfit + 1e-9) * 100) / 100;
+    return { maximumBuyPrice: Math.max(0, cap), feasible: cap >= 0, estimatedFees: estimated.fee, payoutFee: estimated.payoutFee || 0, netBeforeInventory: estimated.profit, requiredProfit: requiredProfit };
+  }
+
   function renderCompare(root) {
     root._comparisonExportRows = [];
     var out = root.querySelector("[data-out]");
@@ -343,6 +353,33 @@
           "<p>Profit margin: " + r.margin.toFixed(1) + "%</p>", i === 0 ? "result-card--best" : "");
       });
       html = "<p class='fine-print'>Offer discount applied: " + discount.toFixed(1) + "%. Packaging/sourcing and seller-paid shipping adjustments are included in costs.</p>" + html;
+    } else if (mode === "max-buy") {
+      var target = clean(read(root, "target"));
+      var type = read(root, "type") || "amount";
+      var gross = clean(read(root, "price"));
+      var salePrice = round(gross * factor);
+      if (type === "margin" && target >= 100) {
+        out.innerHTML = "<p>Enter a target margin below 100%.</p>";
+        return;
+      }
+      if (salePrice <= 0) {
+        out.innerHTML = "<p>Enter an expected sale price greater than $0.00.</p>";
+        return;
+      }
+      var exportRows = [];
+      COMPARE_ALL.forEach(function (p) {
+        var result = maximumBuyPrice(p, salePrice, target, shipping, type, buyerShipping, buyerTax, options);
+        exportRows.push({ platform: p, sale_price_after_discount: salePrice, estimated_fees: round(result.estimatedFees), payout_fee: round(result.payoutFee), maximum_buy_price: result.feasible ? result.maximumBuyPrice : 0, target_profit: round(result.requiredProfit), estimated_profit_at_max_buy: result.feasible ? round(result.netBeforeInventory - result.maximumBuyPrice) : round(result.netBeforeInventory), status: result.feasible ? "within target" : "target not achievable at zero inventory cost" });
+        html += card("<h3>" + p + (p === "Vinted" ? " · personal-sale reference" : "") + "</h3>" +
+          "<p>Maximum item purchase price</p><p class='value'>" + (result.feasible ? money(result.maximumBuyPrice) : "$0.00") + "</p>" +
+          "<p>Estimated marketplace fees: " + money(round(result.estimatedFees)) + "</p>" +
+          (result.payoutFee ? "<p>Optional payout fee: " + money(result.payoutFee) + "</p>" : "") +
+          "<p>Estimated profit at this buy price: " + money(result.feasible ? round(result.netBeforeInventory - result.maximumBuyPrice) : round(result.netBeforeInventory)) + "</p>" +
+          "<p>" + (type === "margin" ? target + "% target margin" : money(target) + " target profit") + "</p>" +
+          (result.feasible ? "<p>Purchase cap leaves the selected profit target intact.</p>" : "<p>Even a $0 inventory cost does not meet this target.</p>") +
+          (p === "Vinted" ? "<p>U.S. personal-sale reference only; not for professional resale.</p>" : ""));
+      });
+      html = "<p class='fine-print'>Maximum inventory cost is rounded down to the cent. Offer discount and seller-paid shipping are included. Sales tax is included only in platform fee bases where applicable.</p>" + html;
     } else {
       var target = clean(read(root, "target"));
       var type = read(root, "type") || "amount";
@@ -415,6 +452,15 @@
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
+    var csvButton = root.querySelector("[data-export-csv]");
+    if (csvButton) {
+      csvButton.classList.add("is-downloaded");
+      csvButton.setAttribute("aria-label", "CSV downloaded successfully");
+      window.setTimeout(function () {
+        csvButton.classList.remove("is-downloaded");
+        csvButton.removeAttribute("aria-label");
+      }, 1400);
+    }
     if (typeof window.gtag === "function") window.gtag("event", "calculator_csv_exported", { calculator_mode: root._comparisonMode || "forward", marketplace_count: rows.length });
     return true;
   }
@@ -534,6 +580,6 @@
     document.body.appendChild(s);
   }
 
-  window.ResellerCalculator = { FEES: FEES, WHATNOT_RATES: WHATNOT_RATES, EBAY_CATEGORIES: EBAY_CATEGORIES, COMPARE_PLATFORMS: COMPARE_ALL, ebayFee: ebayFee, whatnotTier: whatnotTier, whatnotRate: whatnotRate, money: money, round: round, roundUpCent: roundUpCent, minimumPriceForTarget: minimumPriceForTarget, reverse: reverse, forward: forward };
+  window.ResellerCalculator = { maximumBuyPrice: maximumBuyPrice, FEES: FEES, WHATNOT_RATES: WHATNOT_RATES, EBAY_CATEGORIES: EBAY_CATEGORIES, COMPARE_PLATFORMS: COMPARE_ALL, ebayFee: ebayFee, whatnotTier: whatnotTier, whatnotRate: whatnotRate, money: money, round: round, roundUpCent: roundUpCent, minimumPriceForTarget: minimumPriceForTarget, reverse: reverse, forward: forward };
   document.addEventListener("DOMContentLoaded", function () { initCalcs(); initMenu(); injectSpeedInsights(); });
 })();
