@@ -300,7 +300,18 @@
   }
 
 
+  function maximumBuyPrice(platform, salePrice, target, shipping, type, buyerShipping, buyerTax, options) {
+    salePrice = clean(salePrice);
+    target = clean(target);
+    if (type === "margin" && target >= 100) return null;
+    var estimated = forward(platform, salePrice, 0, shipping, buyerShipping, buyerTax, options);
+    var requiredProfit = type === "margin" ? salePrice * target / 100 : target;
+    var cap = Math.floor((estimated.profit - requiredProfit + 1e-9) * 100) / 100;
+    return { maximumBuyPrice: Math.max(0, cap), feasible: cap >= 0, estimatedFees: estimated.fee, payoutFee: estimated.payoutFee || 0, netBeforeInventory: estimated.profit, requiredProfit: requiredProfit };
+  }
+
   function renderCompare(root) {
+    root._comparisonExportRows = [];
     var out = root.querySelector("[data-out]");
     var mode = read(root, "compare-mode") || "forward";
     var discount = Math.min(90, clean(read(root, "discount")));
@@ -325,6 +336,9 @@
       var soldPrice = round(gross * factor);
       var rows = COMPARE_ALL.map(function (p) { return forward(p, soldPrice, cost, shipping, buyerShipping, buyerTax, options); });
       rows.sort(function (a, b) { return b.profit - a.profit; });
+      var exportRows = rows.map(function (r) {
+        return { platform: r.name, sale_price: soldPrice, estimated_fees: round(r.fee), payout_fee: round(r.payoutFee || 0), net_payout: round(r.net), estimated_profit: round(r.profit), profit_margin_percent: round(r.margin) };
+      });
       rows.forEach(function (r, i) {
         html += card("<h3>" + r.name + (r.name === "Vinted" ? " · personal-sale reference" : "") + "</h3>" +
           (i === 0 ? '<p class="badge">Highest estimated profit</p>' : "") +
@@ -339,6 +353,33 @@
           "<p>Profit margin: " + r.margin.toFixed(1) + "%</p>", i === 0 ? "result-card--best" : "");
       });
       html = "<p class='fine-print'>Offer discount applied: " + discount.toFixed(1) + "%. Packaging/sourcing and seller-paid shipping adjustments are included in costs.</p>" + html;
+    } else if (mode === "max-buy") {
+      var target = clean(read(root, "target"));
+      var type = read(root, "type") || "amount";
+      var gross = clean(read(root, "price"));
+      var salePrice = round(gross * factor);
+      if (type === "margin" && target >= 100) {
+        out.innerHTML = "<p>Enter a target margin below 100%.</p>";
+        return;
+      }
+      if (salePrice <= 0) {
+        out.innerHTML = "<p>Enter an expected sale price greater than $0.00.</p>";
+        return;
+      }
+      var exportRows = [];
+      COMPARE_ALL.forEach(function (p) {
+        var result = maximumBuyPrice(p, salePrice, target, shipping, type, buyerShipping, buyerTax, options);
+        exportRows.push({ platform: p, sale_price_after_discount: salePrice, estimated_fees: round(result.estimatedFees), payout_fee: round(result.payoutFee), maximum_buy_price: result.feasible ? result.maximumBuyPrice : 0, target_profit: round(result.requiredProfit), estimated_profit_at_max_buy: result.feasible ? round(result.netBeforeInventory - result.maximumBuyPrice) : round(result.netBeforeInventory), status: result.feasible ? "within target" : "target not achievable at zero inventory cost" });
+        html += card("<h3>" + p + (p === "Vinted" ? " · personal-sale reference" : "") + "</h3>" +
+          "<p>Maximum item purchase price</p><p class='value'>" + (result.feasible ? money(result.maximumBuyPrice) : "$0.00") + "</p>" +
+          "<p>Estimated marketplace fees: " + money(round(result.estimatedFees)) + "</p>" +
+          (result.payoutFee ? "<p>Optional payout fee: " + money(result.payoutFee) + "</p>" : "") +
+          "<p>Estimated profit at this buy price: " + money(result.feasible ? round(result.netBeforeInventory - result.maximumBuyPrice) : round(result.netBeforeInventory)) + "</p>" +
+          "<p>" + (type === "margin" ? target + "% target margin" : money(target) + " target profit") + "</p>" +
+          (result.feasible ? "<p>Purchase cap leaves the selected profit target intact.</p>" : "<p>Even a $0 inventory cost does not meet this target.</p>") +
+          (p === "Vinted" ? "<p>U.S. personal-sale reference only; not for professional resale.</p>" : ""));
+      });
+      html = "<p class='fine-print'>Maximum inventory cost is rounded down to the cent. Offer discount and seller-paid shipping are included. Sales tax is included only in platform fee bases where applicable.</p>" + html;
     } else {
       var target = clean(read(root, "target"));
       var type = read(root, "type") || "amount";
@@ -346,6 +387,7 @@
         out.innerHTML = "<p>Enter a target margin below 100%.</p>";
         return;
       }
+      var exportRows = [];
       COMPARE_ALL.forEach(function (p) {
         var branches = reverse(p, cost, target, shipping, type, buyerShipping, buyerTax, options);
         if (!branches.length) {
@@ -369,6 +411,7 @@
           html += card("<h3>" + p + "</h3><p>This target cannot be reached with the selected assumptions.</p>");
           return;
         }
+        exportRows.push({ platform: p, minimum_listing_price: round(best.grossPrice), sale_price_after_discount: round(best.effectivePrice), estimated_fees: round(best.result.fee), payout_fee: round(best.result.payoutFee || 0), estimated_net_profit: round(best.result.profit), profit_margin_percent: round(best.result.margin), status: "estimate" });
         html += card("<h3>" + p + (p === "Vinted" ? " · personal-sale reference" : "") + "</h3>" +
           "<p>Minimum listing price before offer discount</p><p class='value'>" + money(best.grossPrice) + "</p>" +
           "<p>Estimated sale price after discount: " + money(best.effectivePrice) + "</p>" +
@@ -385,6 +428,192 @@
     }
     html += "<p class='fine-print'>Vinted is shown only as a U.S. personal-sale payout reference. Vinted's U.S. standard accounts prohibit professional sourcing and resale for profit; do not use this row as a business-reseller recommendation.</p>";
     out.innerHTML = html;
+    root._comparisonExportRows = exportRows;
+    root._comparisonMode = mode;
+  }
+
+  function csvCell(value) {
+    var text = value === null || value === undefined ? "" : String(value);
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+  function downloadComparisonCsv(root) {
+    var rows = root._comparisonExportRows || [];
+    if (!rows.length) return false;
+    var headers = Object.keys(rows[0]);
+    var csv = [headers.map(csvCell).join(",")].concat(rows.map(function (row) {
+      return headers.map(function (key) { return csvCell(row[key]); }).join(",");
+    })).join("\r\n");
+    var blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "reseller-platform-comparison.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    var csvButton = root.querySelector("[data-export-csv]");
+    if (csvButton) {
+      csvButton.classList.add("is-downloaded");
+      csvButton.setAttribute("aria-label", "CSV downloaded successfully");
+      window.setTimeout(function () {
+        csvButton.classList.remove("is-downloaded");
+        csvButton.removeAttribute("aria-label");
+      }, 1400);
+    }
+    if (typeof window.gtag === "function") window.gtag("event", "calculator_csv_exported", { calculator_mode: root._comparisonMode || "forward", marketplace_count: rows.length });
+    return true;
+  }
+
+  function pdfEscape(value) {
+    return String(value === null || value === undefined ? "" : value)
+      .replace(/[^\x20-\x7E]/g, "?").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  }
+  function buildComparisonPdf(rows, mode, assumptions) {
+    var title = mode === "max-buy" ? "Maximum inventory buy price report" : mode === "reverse" ? "Minimum listing price report" : "Marketplace profit comparison report";
+    var subtitle = "Reseller Fee Calculator | Generated " + new Date().toISOString().slice(0, 10);
+    var profitKey = mode === "max-buy" ? "estimated_profit_at_max_buy" : mode === "reverse" ? "estimated_net_profit" : "estimated_profit";
+    var best = rows.filter(function (row) { return typeof row[profitKey] === "number"; }).sort(function (a, b) { return b[profitKey] - a[profitKey]; })[0];
+    var entries = [];
+    if (best) entries.push({ text: "TOP ESTIMATED RESULT", kind: "summary-label" }, { text: best.platform + " | Estimated profit: $" + Number(best[profitKey]).toFixed(2), kind: "summary" });
+    entries.push({ text: "Assumptions: " + assumptions, kind: "assumptions" }, { text: "All figures are estimates based on the inputs and selected marketplace settings.", kind: "muted" }, { text: "", kind: "normal" });
+    rows.forEach(function (row) {
+      entries.push({ text: String(row.platform || "Marketplace"), kind: "section" });
+      Object.keys(row).forEach(function (key) {
+        if (key !== "platform") entries.push({ text: "  " + key.replace(/_/g, " ") + ": " + row[key], kind: "normal" });
+      });
+      entries.push({ text: "", kind: "normal" });
+    });
+    entries.push({ text: "Important: Fees, taxes, shipping, promotions and seller eligibility can vary. Confirm current terms with each marketplace.", kind: "note" });
+    entries.push({ text: "Vinted is shown only as a U.S. personal-sale reference, not a professional resale recommendation.", kind: "note" });
+    var pages = [], page = [], capacity = 43;
+    entries.forEach(function (entry) {
+      if (page.length >= capacity) { pages.push(page); page = []; capacity = 48; }
+      page.push(entry);
+    });
+    if (page.length) pages.push(page);
+    var objects = ["<< /Type /Catalog /Pages 2 0 R >>", "", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"];
+    var pageRefs = [];
+    pages.forEach(function (pageEntries, pageIndex) {
+      var pageObject = objects.length + 1, contentObject = pageObject + 1;
+      pageRefs.push(pageObject + " 0 R");
+      var commands = ["q", "0.08 0.20 0.36 rg", "0 752 612 90 re", "f", "Q", "BT", "/F1 17 Tf", "1 1 1 rg"];
+      var titleWidth = title.length * 8.2;
+      commands.push(((612 - titleWidth) / 2).toFixed(2) + " 803 Td", "(" + pdfEscape(title) + ") Tj", "ET");
+      commands.push("BT", "/F1 9 Tf", "0.88 0.93 0.98 rg");
+      var subtitleWidth = subtitle.length * 4.7;
+      commands.push(((612 - subtitleWidth) / 2).toFixed(2) + " 780 Td", "(" + pdfEscape(subtitle) + ") Tj", "ET");
+      commands.push("q", "0.12 0.62 0.60 rg", "50 752 512 3 re", "f", "Q");
+      var y = 730;
+      pageEntries.forEach(function (entry) {
+        if (entry.kind === "summary-label") {
+          commands.push("BT", "/F1 8 Tf", "0.12 0.62 0.60 rg", "50 " + y + " Td", "(" + pdfEscape(entry.text) + ") Tj", "ET");
+          y -= 12;
+        } else if (entry.kind === "summary") {
+          commands.push("q", "0.91 0.96 0.97 rg", "45 " + (y - 8) + " 522 27 re", "f", "Q");
+          commands.push("BT", "/F1 12 Tf", "0.08 0.30 0.48 rg", "56 " + y + " Td", "(" + pdfEscape(entry.text) + ") Tj", "ET");
+          y -= 35;
+        } else if (entry.kind === "section") {
+          commands.push("BT", "/F1 11 Tf", "0.08 0.30 0.48 rg", "50 " + y + " Td", "(" + pdfEscape(entry.text) + ") Tj", "ET");
+          y -= 17;
+        } else if (entry.kind === "assumptions") {
+          commands.push("BT", "/F1 8 Tf", "0.18 0.28 0.38 rg", "50 " + y + " Td", "(" + pdfEscape(entry.text) + ") Tj", "ET");
+          y -= 15;
+        } else if (entry.kind === "note") {
+          commands.push("BT", "/F1 8 Tf", "0.38 0.42 0.48 rg", "50 " + y + " Td", "(" + pdfEscape(entry.text) + ") Tj", "ET");
+          y -= 13;
+        } else if (entry.text) {
+          commands.push("BT", "/F1 9 Tf", "0.16 0.19 0.23 rg", "58 " + y + " Td", "(" + pdfEscape(entry.text) + ") Tj", "ET");
+          y -= 13;
+        } else y -= 5;
+      });
+      commands.push("q", "0.08 0.20 0.36 rg", "50 38 512 1 re", "f", "Q");
+      commands.push("BT", "/F1 8 Tf", "0.38 0.43 0.49 rg", "50 24 Td", "(reseller-fee-calculator.com) Tj", "ET");
+      commands.push("BT", "/F1 8 Tf", "0.50 0.55 0.60 rg", "540 24 Td", "(" + (pageIndex + 1) + " / " + pages.length + ") Tj", "ET");
+      var stream = commands.join("\n");
+      objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 3 0 R >> >> /Contents " + contentObject + " 0 R >>");
+      objects.push("<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream");
+    });
+    objects[1] = "<< /Type /Pages /Kids [" + pageRefs.join(" ") + "] /Count " + pages.length + " >>";
+    var pdf = "%PDF-1.4\n", offsets = [0];
+    objects.forEach(function (object, index) {
+      offsets.push(pdf.length);
+      pdf += (index + 1) + " 0 obj\n" + object + "\nendobj\n";
+    });
+    var xref = pdf.length;
+    pdf += "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
+    offsets.slice(1).forEach(function (offset) { pdf += String(offset).padStart(10, "0") + " 00000 n \n"; });
+    pdf += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+    return pdf;
+  }
+  function downloadComparisonPdf(root) {
+    var rows = root._comparisonExportRows || [];
+    if (!rows.length) return false;
+    var assumptions = ["sale=" + read(root, "price"), "target=" + read(root, "target"), "target_type=" + read(root, "type"), "item_cost=" + read(root, "cost"), "seller_shipping=" + read(root, "ship"), "buyer_shipping=" + read(root, "buyer"), "buyer_tax=" + read(root, "tax"), "discount=" + read(root, "discount") + "%"].join("; ");
+    var pdf = buildComparisonPdf(rows, root._comparisonMode || "forward", assumptions);
+    var blob = new Blob([pdf], { type: "application/pdf" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "reseller-platform-profit-report.pdf";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    var button = root.querySelector("[data-export-pdf]");
+    if (button) {
+      button.classList.add("is-downloaded");
+      button.setAttribute("aria-label", "PDF report downloaded successfully");
+      window.setTimeout(function () {
+        button.classList.remove("is-downloaded");
+        button.removeAttribute("aria-label");
+      }, 1400);
+    }
+    if (typeof window.gtag === "function") window.gtag("event", "calculator_pdf_exported", { calculator_mode: root._comparisonMode || "forward", marketplace_count: rows.length });
+    return true;
+  }
+  function shareComparison(root, status) {
+    var state = {};
+    root.querySelectorAll("[data-in]").forEach(function (el) {
+      var key = el.getAttribute("data-in");
+      state[key] = el.type === "checkbox" ? el.checked : el.value;
+    });
+    var url = new URL(window.location.href);
+    url.searchParams.set("share", encodeURIComponent(JSON.stringify(state)));
+    var shareUrl = url.toString();
+    var shareData = { title: "Reseller Fee Calculator results", text: "Compare estimated reseller profit across marketplaces:", url: shareUrl };
+    var finish = function (method) {
+      if (typeof window.gtag === "function") window.gtag("event", "calculator_result_shared", { share_method: method, calculator_mode: root._comparisonMode || "forward" });
+      if (status) status.textContent = method === "copy" ? "Share link copied." : "Ready to share.";
+    };
+    if (navigator.share) {
+      navigator.share(shareData).then(function () { finish("native"); }).catch(function (error) {
+        if (error && error.name === "AbortError") return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).then(function () { finish("copy"); }).catch(function () { if (status) status.textContent = "Unable to copy automatically. Copy this page URL from your browser."; });
+        } else if (status) status.textContent = "Copy this page URL from your browser to share.";
+      });
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(function () { finish("copy"); }).catch(function () { if (status) status.textContent = "Unable to copy automatically. Copy this page URL from your browser."; });
+    } else if (status) status.textContent = "Copy this page URL from your browser to share.";
+  }
+  function restoreSharedComparison() {
+    var encoded = new URL(window.location.href).searchParams.get("share");
+    if (!encoded) return;
+    try {
+      var state = JSON.parse(decodeURIComponent(encoded));
+      var root = document.querySelector('[data-calc="compare"]');
+      if (!root || !state || typeof state !== "object") return;
+      root.querySelectorAll("[data-in]").forEach(function (el) {
+        var key = el.getAttribute("data-in");
+        if (!Object.prototype.hasOwnProperty.call(state, key)) return;
+        if (el.type === "checkbox") el.checked = state[key] === true || state[key] === "true";
+        else el.value = String(state[key]);
+      });
+      if (typeof window.gtag === "function") window.gtag("event", "calculator_shared_result_opened");
+    } catch (error) {
+      // Ignore malformed or manually edited share parameters.
+    }
   }
 
   function renderVinted(root) {
@@ -394,6 +623,7 @@
 
   var RENDER = { reverse: renderReverse, forward: renderForward, vinted: renderVinted, compare: renderCompare };
   function initCalcs() {
+    restoreSharedComparison();
     document.querySelectorAll("[data-calc]").forEach(function (root) {
       var fn = RENDER[root.getAttribute("data-calc")];
       if (!fn) return;
@@ -403,6 +633,9 @@
         root.setAttribute("data-analytics-tracked", "true");
         if (typeof window.gtag === "function") {
           window.gtag("event", "calculator_used", {
+            calculator_type: root.getAttribute("data-calc") || "calculator"
+          });
+          window.gtag("event", "calculator_result_generated", {
             calculator_type: root.getAttribute("data-calc") || "calculator"
           });
           if (root.getAttribute("data-calc") === "compare") {
@@ -415,6 +648,15 @@
       root.addEventListener("input", go);
       root.addEventListener("input", trackUse);
       go();
+      if (root.getAttribute("data-calc") === "compare") {
+        var shareButton = root.querySelector("[data-share-result]");
+        var csvButton = root.querySelector("[data-export-csv]");
+        var pdfButton = root.querySelector("[data-export-pdf]");
+        var status = root.querySelector("[data-share-status]");
+        if (shareButton) shareButton.addEventListener("click", function () { shareComparison(root, status); });
+        if (csvButton) csvButton.addEventListener("click", function () { downloadComparisonCsv(root); });
+        if (pdfButton) pdfButton.addEventListener("click", function () { downloadComparisonPdf(root); });
+      }
     });
     var btns = document.querySelectorAll("[data-mode-btn]");
     btns.forEach(function (b) {
@@ -448,6 +690,6 @@
     document.body.appendChild(s);
   }
 
-  window.ResellerCalculator = { FEES: FEES, WHATNOT_RATES: WHATNOT_RATES, EBAY_CATEGORIES: EBAY_CATEGORIES, COMPARE_PLATFORMS: COMPARE_ALL, ebayFee: ebayFee, whatnotTier: whatnotTier, whatnotRate: whatnotRate, money: money, round: round, roundUpCent: roundUpCent, minimumPriceForTarget: minimumPriceForTarget, reverse: reverse, forward: forward };
+  window.ResellerCalculator = { maximumBuyPrice: maximumBuyPrice, FEES: FEES, WHATNOT_RATES: WHATNOT_RATES, EBAY_CATEGORIES: EBAY_CATEGORIES, COMPARE_PLATFORMS: COMPARE_ALL, ebayFee: ebayFee, whatnotTier: whatnotTier, whatnotRate: whatnotRate, money: money, round: round, roundUpCent: roundUpCent, minimumPriceForTarget: minimumPriceForTarget, reverse: reverse, forward: forward };
   document.addEventListener("DOMContentLoaded", function () { initCalcs(); initMenu(); injectSpeedInsights(); });
 })();

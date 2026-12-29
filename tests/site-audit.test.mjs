@@ -195,6 +195,20 @@ test("homepage exposes the unified seven-platform comparison with forward and re
   }
 });
 
+test("homepage comparison exposes share and CSV export actions with privacy-safe analytics", () => {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  const app = readFileSync(join(root, "app.js"), "utf8");
+  assert.match(html, /data-share-result/);
+  assert.match(html, /data-export-csv/);
+  assert.match(html, /data-share-status/);
+  assert.match(app, /calculator_result_shared/);
+  assert.match(app, /calculator_csv_exported/);
+  assert.match(app, /calculator_shared_result_opened/);
+  assert.ok(app.includes('searchParams.set("share"'));
+  assert.match(app, /_comparisonExportRows/);
+  assert.ok(!/gtag\([^;]*(?:price|cost)/i.test(app));
+});
+
 test("calculator engagement events record tool usage without sending entered values", () => {
   const app = readFileSync(join(root, "app.js"), "utf8");
   assert.ok(app.includes('"calculator_used"'));
@@ -1788,4 +1802,66 @@ test("calculator recalculates once per input event without duplicate change list
   assert.ok(app.includes('root.addEventListener("input", trackUse);'));
   assert.ok(!app.includes('root.addEventListener("change", go)'));
   assert.ok(!app.includes('root.addEventListener("change", trackUse)'));
+});
+
+
+test("maximum-buy-price helper protects target profit across all seven comparison rows", () => {
+  const calculator = loadCalculator();
+  const options = { ebayCategory: "standard", ebayPromotedRate: 0.02, whatnotCategory: "fashion", whatnotVolume: 0, depopBoosted: true, depopUsesOwnShipping: true, mercariInstantPay: true };
+  for (const platform of calculator.COMPARE_PLATFORMS) {
+    for (const type of ["amount", "margin"]) {
+      const target = type === "amount" ? 12 : 20;
+      const result = calculator.maximumBuyPrice(platform, 75, target, 5, type, 4, 2, options);
+      assert.ok(result);
+      if (result.feasible) {
+        const actual = calculator.forward(platform, 75, result.maximumBuyPrice, 5, 4, 2, options);
+        assert.ok(type === "amount" ? actual.profit >= target - 1e-8 : actual.margin >= target - 1e-8, platform + " must preserve target");
+        const nextCent = calculator.forward(platform, 75, result.maximumBuyPrice + 0.01, 5, 4, 2, options);
+        assert.ok(type === "amount" ? nextCent.profit < target + 1e-8 : nextCent.margin < target + 1e-8, platform + " cap must be the highest cent");
+      }
+    }
+  }
+  assert.equal(calculator.maximumBuyPrice("eBay", 75, 100, 5, "margin", 4, 2, options), null);
+});
+
+test("homepage offers maximum-buy-price mode and CSV success feedback", () => {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  const app = readFileSync(join(root, "app.js"), "utf8");
+  const css = readFileSync(join(root, "styles.css"), "utf8");
+  assert.match(html, /value="max-buy">Find maximum inventory buy price/);
+  assert.match(app, /function maximumBuyPrice\(/);
+  assert.match(app, /calculator_mode: root\._comparisonMode/);
+  assert.match(app, /is-downloaded/);
+  assert.match(css, /\.button\.secondary\.is-downloaded/);
+});
+
+
+test("homepage provides a PDF profit report for the current comparison results", () => {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  const app = readFileSync(join(root, "app.js"), "utf8");
+  assert.match(html, /data-export-pdf>Download PDF report/);
+  assert.ok(app.includes("function buildComparisonPdf("));
+  assert.ok(app.includes("application/pdf"));
+  assert.match(app, /calculator_pdf_exported/);
+  assert.match(app, /data-export-pdf/);
+  assert.ok(app.includes("reseller-platform-profit-report.pdf"));
+});
+
+
+test("PDF profit report uses a centered colored title and marketplace section styling", () => {
+  const app = readFileSync(join(root, "app.js"), "utf8");
+  assert.match(app, /612 - titleWidth/);
+  assert.match(app, /0\.08 0\.20 0\.36 rg/);
+  assert.match(app, /0\.12 0\.62 0\.60 rg/);
+  assert.match(app, /kind: "section"/);
+  assert.match(app, /pageIndex \+ 1/);
+});
+
+
+test("PDF report highlights the best estimated result and includes a branded footer", () => {
+  const app = readFileSync(join(root, "app.js"), "utf8");
+  assert.match(app, /TOP ESTIMATED RESULT/);
+  assert.match(app, /estimated_profit_at_max_buy/);
+  assert.match(app, /estimated_net_profit/);
+  assert.match(app, /reseller-fee-calculator\.com/);
 });
