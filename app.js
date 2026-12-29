@@ -720,13 +720,33 @@
       root.addEventListener("input", trackUse);
       go();
       if (root.getAttribute("data-calc") === "compare") {
-        var shareButton = root.querySelector("[data-share-result]");
-        var csvButton = root.querySelector("[data-export-csv]");
-        var pdfButton = root.querySelector("[data-export-pdf]");
         var status = root.querySelector("[data-share-status]");
-        if (shareButton) shareButton.addEventListener("click", function () { shareComparison(root, status); });
-        if (csvButton) csvButton.addEventListener("click", function () { downloadComparisonCsv(root); });
-        if (pdfButton) pdfButton.addEventListener("click", function () { downloadComparisonPdf(root); });
+        // Capture clicks at the calculator root so actions still work if result rendering
+        // or another UI update replaces an action button after initialization.
+        root.addEventListener("click", function (event) {
+          var target = event.target;
+          var button = target && target.closest ? target.closest("[data-share-result], [data-export-csv], [data-export-pdf]") : null;
+          if (!button || !root.contains(button)) return;
+          event.preventDefault();
+          if (button.hasAttribute("data-share-result")) {
+            if (status) status.textContent = "Preparing your share link…";
+            try { shareComparison(root, status); }
+            catch (error) {
+              if (status) status.textContent = "Sharing could not start. Please try again.";
+            }
+            return;
+          }
+          try {
+            var started = button.hasAttribute("data-export-csv")
+              ? downloadComparisonCsv(root)
+              : downloadComparisonPdf(root);
+            if (status) status.textContent = started
+              ? "Your download was requested. Check your browser's Downloads."
+              : "No comparison results are ready to export. Change an input and try again.";
+          } catch (error) {
+            if (status) status.textContent = "The download could not start. Please try again or use another browser.";
+          }
+        }, true);
       }
     });
     var btns = document.querySelectorAll("[data-mode-btn]");
