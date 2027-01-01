@@ -279,6 +279,7 @@
   function renderReverse(root) {
     var out = root.querySelector("[data-out]"), type = read(root, "type") || "amount", target = clean(read(root, "target")), html = "";
     var cost = read(root, "cost"), shipping = read(root, "ship"), buyerShipping = read(root, "buyer"), buyerTax = read(root, "tax");
+    var exportRows = [];
     var options = { depopBoosted: readChecked(root, "boost"), depopUsesOwnShipping: read(root, "depop-shipping") === "own", whatnotCategory: read(root, "whatnot-category"), whatnotVolume: read(root, "whatnot-volume"), giftWrap: read(root, "giftwrap"), mercariInstantPay: readChecked(root, "instantpay"), ebayCategory: read(root, "ebay-category") || "standard", ebayPromotedRate: clean(read(root, "promoted")) / 100 };
     ALL.forEach(function (p) {
       var branches = reverse(p, cost, target, shipping, type, buyerShipping, buyerTax, options);
@@ -286,10 +287,14 @@
       branches.forEach(function (b) {
         var actual = minimumPriceForTarget(p, b, cost, target, shipping, type, buyerShipping, buyerTax, options);
         if (!actual) { html += card("<h3>" + p + "</h3><p>This target is not achievable with the selected assumptions.</p>"); return; }
+        var breakdown = actual.feeBreakdown ? "listing: " + round(actual.feeBreakdown.listing) + "; transaction: " + round(actual.feeBreakdown.transaction) + "; processing: " + round(actual.feeBreakdown.processing) : "";
+        exportRows.push({ platform: p, pricing_branch: b.label, minimum_listing_price: round(actual.price), estimated_fees: round(actual.fee), fee_breakdown: breakdown, optional_payout_fee: round(actual.payoutFee || 0), promoted_fee: round(actual.promotedFee || 0), boost_fee: round(actual.boostFee || 0), estimated_net_profit: round(actual.profit), profit_margin_percent: round(actual.margin), target_type: type, target_value: target });
         html += card("<h3>" + p + '</h3><p>Minimum listing price (rounded up to cents)</p><p class="value">' + money(actual.price) + "</p><p>Estimated fee: " + money(round(actual.fee)) + "</p>" + feeBreakdownHtml(actual.feeBreakdown) + (actual.payoutFee ? "<p>Optional payout fee: " + money(actual.payoutFee) + "</p>" : "") + "<p>Estimated profit: " + money(round(actual.profit)) + "</p><p>Estimated margin: " + actual.margin.toFixed(1) + "%</p><p>" + b.label + "</p><p>" + (type === "margin" ? target + "% target margin" : money(target) + " target profit") + "</p>");
       });
     });
     out.innerHTML = html;
+    root._comparisonExportRows = exportRows;
+    root._comparisonMode = "reverse";
   }
 
   function renderForward(root) {
@@ -453,7 +458,7 @@
     var url = URL.createObjectURL(blob);
     var link = document.createElement("a");
     link.href = url;
-    link.download = "reseller-platform-comparison.csv";
+    link.download = root._comparisonMode === "reverse" ? "reseller-minimum-listing-prices.csv" : "reseller-platform-comparison.csv";
     link.style.position = "fixed";
     link.style.left = "-9999px";
     document.body.appendChild(link);
@@ -487,9 +492,11 @@
     var title = mode === "max-buy" ? "Maximum inventory buy price report" : mode === "reverse" ? "Minimum listing price report" : "Marketplace profit comparison report";
     var subtitle = "Reseller Fee Calculator | Generated " + new Date().toISOString().slice(0, 10);
     var profitKey = mode === "max-buy" ? "estimated_profit_at_max_buy" : mode === "reverse" ? "estimated_net_profit" : "estimated_profit";
-    var best = rows.filter(function (row) { return typeof row[profitKey] === "number"; }).sort(function (a, b) { return b[profitKey] - a[profitKey]; })[0];
+    var best = mode === "reverse"
+      ? rows.filter(function (row) { return typeof row.minimum_listing_price === "number"; }).sort(function (a, b) { return a.minimum_listing_price - b.minimum_listing_price; })[0]
+      : rows.filter(function (row) { return typeof row[profitKey] === "number"; }).sort(function (a, b) { return b[profitKey] - a[profitKey]; })[0];
     var entries = [];
-    if (best) entries.push({ text: "TOP ESTIMATED RESULT", kind: "summary-label" }, { text: best.platform + " | Estimated profit: $" + Number(best[profitKey]).toFixed(2), kind: "summary" });
+    if (best) entries.push({ text: mode === "reverse" ? "LOWEST REQUIRED LISTING PRICE" : "TOP ESTIMATED RESULT", kind: "summary-label" }, { text: mode === "reverse" ? best.platform + " | Minimum listing price: $" + Number(best.minimum_listing_price).toFixed(2) : best.platform + " | Estimated profit: $" + Number(best[profitKey]).toFixed(2), kind: "summary" });
     entries.push({ text: "Assumptions: " + assumptions, kind: "assumptions" }, { text: "All figures are estimates based on the inputs and selected marketplace settings.", kind: "muted" }, { text: "", kind: "normal" });
     rows.forEach(function (row) {
       entries.push({ text: String(row.platform || "Marketplace"), kind: "section" });
@@ -569,7 +576,7 @@
     var url = URL.createObjectURL(blob);
     var link = document.createElement("a");
     link.href = url;
-    link.download = "reseller-platform-profit-report.pdf";
+    link.download = root._comparisonMode === "reverse" ? "reseller-minimum-listing-prices.pdf" : "reseller-platform-profit-report.pdf";
     link.style.position = "fixed";
     link.style.left = "-9999px";
     document.body.appendChild(link);
@@ -601,9 +608,13 @@
       state[key] = el.type === "checkbox" ? el.checked : el.value;
     });
     var url = new URL(window.location.href);
+    var calculatorType = root.getAttribute("data-calc") === "reverse" ? "reverse" : "compare";
+    url.searchParams.set("calculator", calculatorType);
     url.searchParams.set("share", JSON.stringify(state));
     var shareUrl = url.toString();
-    var shareData = { title: "Reseller Fee Calculator results", text: "Compare estimated reseller profit across marketplaces:", url: shareUrl };
+    var shareData = calculatorType === "reverse"
+      ? { title: "Reverse pricing results", text: "Compare minimum listing prices for your target profit:", url: shareUrl }
+      : { title: "Reseller Fee Calculator results", text: "Compare estimated reseller profit across marketplaces:", url: shareUrl };
     var finish = function (method) {
       if (typeof window.gtag === "function") window.gtag("event", "calculator_result_shared", { share_method: method, calculator_mode: root._comparisonMode || "forward" });
       if (status) status.textContent = method === "copy" ? "Share link copied." : "Ready to share.";
@@ -662,7 +673,8 @@
     }
   }
   function restoreSharedComparison() {
-    var encoded = new URL(window.location.href).searchParams.get("share");
+    var currentUrl = new URL(window.location.href);
+    var encoded = currentUrl.searchParams.get("share");
     if (!encoded) return;
     try {
       // URLSearchParams already decodes the query value. Also accept older
@@ -673,7 +685,8 @@
       } catch (parseError) {
         state = JSON.parse(decodeURIComponent(encoded));
       }
-      var root = document.querySelector('[data-calc="compare"]');
+      var calculatorType = currentUrl.searchParams.get("calculator") === "reverse" ? "reverse" : "compare";
+      var root = document.querySelector('[data-calc="' + calculatorType + '"]');
       if (!root || !state || typeof state !== "object") return;
       root.querySelectorAll("[data-in]").forEach(function (el) {
         var key = el.getAttribute("data-in");
@@ -719,7 +732,7 @@
       root.addEventListener("input", go);
       root.addEventListener("input", trackUse);
       go();
-      if (root.getAttribute("data-calc") === "compare") {
+      if (root.querySelector("[data-share-result], [data-export-csv], [data-export-pdf]")) {
         var status = root.querySelector("[data-share-status]");
         // Capture clicks at the calculator root so actions still work if result rendering
         // or another UI update replaces an action button after initialization.
