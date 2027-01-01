@@ -1907,3 +1907,22 @@ test("Depop bundle guidance explains order totals and mixed Boost estimates", ()
   assert.ok(question, "bundle guidance must be represented in FAQPage schema");
   assert.ok(question.acceptedAnswer.text.includes("one $0.45 fixed processing component per transaction"));
 });
+
+test("dedicated reverse pricing calculator supports shareable results and downloadable reports", () => {
+  const html = readFileSync(join(root, "reverse-price-calculator.html"), "utf8");
+  const app = readFileSync(join(root, "app.js"), "utf8");
+  assert.match(html, /data-share-result/);
+  assert.match(html, /data-export-csv/);
+  assert.match(html, /data-export-pdf/);
+  assert.match(html, /data-share-status/);
+  assert.match(app, /root._comparisonMode = "reverse"/);
+  assert.match(app, /minimum_listing_price/);
+  assert.match(app, /LOWEST REQUIRED LISTING PRICE/);
+  assert.match(app, /reseller-minimum-listing-prices\\.csv/);
+  assert.match(app, /reseller-minimum-listing-prices\\.pdf/);
+  assert.match(app, /searchParams.set\("calculator", calculatorType\)/);
+  assert.match(app, /currentUrl.searchParams.get\("calculator"\) === "reverse"/);
+  assert.match(app, /calculator_result_shared/);
+  assert.match(app, /calculator_csv_exported/);
+  assert.match(app, /calculator_pdf_exported/);
+});
