@@ -287,7 +287,7 @@ test("reverse calculator exposes Depop Boosted Listing controls on the homepage 
   for (const html of [home, reverse]) {
     assert.match(html, /data-in="boost"/);
     assert.match(html, /data-in="depop-shipping"/);
-    assert.match(html, /app\.js\?v=20261217-1/);
+    assert.match(html, /app\.js\?v=20270101-1/);
   }
   assert.match(reverse, /Depop Boosted Listing adds 12%/);
 });
@@ -1578,7 +1578,7 @@ test("sitemap lastmod dates reflect the GSC-driven calculator content updates", 
   for (const slug of ["", "ebay-fee-calculator", "poshmark-fee-calculator", "mercari-fee-calculator", "depop-fee-calculator"]) {
     const url = "https://www.reseller-fee-calculator.com/" + slug;
     const escaped = url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const expectedLastmod = ["ebay-fee-calculator", "poshmark-fee-calculator", "mercari-fee-calculator", "depop-fee-calculator"].includes(slug) ? (slug === "depop-fee-calculator" ? "2026-12-29" : "2026-12-28") : "2026-12-17";
+    const expectedLastmod = ["ebay-fee-calculator", "poshmark-fee-calculator", "mercari-fee-calculator", "depop-fee-calculator"].includes(slug) ? (slug === "depop-fee-calculator" ? "2026-12-29" : "2026-12-28") : "2027-01-01";
     assert.match(sitemap, new RegExp("<loc>" + escaped + "</loc>\\s*<lastmod>" + expectedLastmod + "</lastmod>"));
   }
 });
@@ -1918,8 +1918,8 @@ test("dedicated reverse pricing calculator supports shareable results and downlo
   assert.match(app, /root._comparisonMode = "reverse"/);
   assert.match(app, /minimum_listing_price/);
   assert.match(app, /LOWEST REQUIRED LISTING PRICE/);
-  assert.match(app, /reseller-minimum-listing-prices\\.csv/);
-  assert.match(app, /reseller-minimum-listing-prices\\.pdf/);
+  assert.match(app, /reseller-minimum-listing-prices\.csv/);
+  assert.match(app, /reseller-minimum-listing-prices\.pdf/);
   assert.match(app, /searchParams.set\("calculator", calculatorType\)/);
   assert.match(app, /currentUrl.searchParams.get\("calculator"\) === "reverse"/);
   assert.match(app, /calculator_result_shared/);
