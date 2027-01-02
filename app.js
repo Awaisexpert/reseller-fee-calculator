@@ -339,7 +339,7 @@
       depopBoosted: readChecked(root, "boost"),
       depopUsesOwnShipping: read(root, "depop-shipping") === "own",
       mercariInstantPay: readChecked(root, "instantpay"),
-      giftWrap: 0
+      giftWrap: clean(read(root, "giftwrap"))
     };
     var html = "";
     if (mode === "forward") {
