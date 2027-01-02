@@ -886,7 +886,7 @@ test("priority marketplace calculators show dated official fee sources", () => {
   ];
   for (const [file, sourceUrl] of sources) {
     const html = readFileSync(join(root, file), "utf8");
-    assert.ok(html.includes("Fee details checked " + (file === "ebay-fee-calculator.html" ? "December 12, 2026" : file === "poshmark-fee-calculator.html" ? "December 22, 2026" : "December 29, 2026")), file + " fee review date");
+    assert.ok(html.includes("Fee details checked " + (file === "ebay-fee-calculator.html" ? "December 12, 2026" : file === "poshmark-fee-calculator.html" ? "December 22, 2026" : "January 2, 2027")), file + " fee review date");
     assert.ok(html.includes(sourceUrl), file + " official fee source");
   }
   const ebay = readFileSync(join(root, "ebay-fee-calculator.html"), "utf8");
@@ -902,7 +902,7 @@ test("priority marketplace calculators show dated official fee sources", () => {
 test("sitemap lastmod matches the dates of fee and comparison page updates", () => {
   const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
   const expected = [
-    ["depop-fee-calculator", "2026-12-29"],
+    ["depop-fee-calculator", "2027-01-02"],
     ["reseller-fee-glossary", "2026-12-14"]
   ];
   for (const [slug, lastmod] of expected) {
