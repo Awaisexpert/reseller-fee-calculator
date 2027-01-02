@@ -1586,7 +1586,7 @@ test("sitemap lastmod dates reflect the GSC-driven calculator content updates", 
   for (const slug of ["", "ebay-fee-calculator", "poshmark-fee-calculator", "mercari-fee-calculator", "depop-fee-calculator"]) {
     const url = "https://www.reseller-fee-calculator.com/" + slug;
     const escaped = url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const expectedLastmod = ["ebay-fee-calculator", "poshmark-fee-calculator", "mercari-fee-calculator", "depop-fee-calculator"].includes(slug) ? (slug === "depop-fee-calculator" ? "2026-12-29" : "2026-12-28") : "2027-01-02";
+    const expectedLastmod = ["ebay-fee-calculator", "poshmark-fee-calculator", "mercari-fee-calculator", "depop-fee-calculator"].includes(slug) ? (slug === "depop-fee-calculator" ? "2027-01-02" : "2026-12-28") : "2027-01-02";
     assert.match(sitemap, new RegExp("<loc>" + escaped + "</loc>\\s*<lastmod>" + expectedLastmod + "</lastmod>"));
   }
 });
@@ -1748,7 +1748,7 @@ test("homepage retains the full comparison while specialist calculators stay foc
     assert.doesNotMatch(html, /data-calc="compare"/, file + " must not duplicate the full comparison calculator");
     assert.match(html, /href="\/#cross-platform-comparison"/, file + " must link to the homepage comparison");
     assert.match(html, calculatorPattern, file + " specialist calculator");
-    assert.match(html, file === "poshmark-fee-calculator.html" ? /Last verified: December 22, 2026/i : file === "depop-fee-calculator.html" ? /Fee details checked December 29, 2026/i : /Last verified: December 19, 2026/i, file + " verified note");
+    assert.match(html, file === "poshmark-fee-calculator.html" ? /Last verified: December 22, 2026/i : file === "depop-fee-calculator.html" ? /Fee details checked January 2, 2027/i : /Last verified: December 19, 2026/i, file + " verified note");
     assert.match(html, /"@type":"WebApplication"/, file + " WebApplication schema");
     assert.match(html, /"@type":"FAQPage"/, file + " FAQPage schema");
   }
@@ -1914,6 +1914,10 @@ test("Depop bundle guidance explains order totals and mixed Boost estimates", ()
   assert.ok(html.includes("estimate the boosted portion separately"));
   assert.ok(question, "bundle guidance must be represented in FAQPage schema");
   assert.ok(question.acceptedAnswer.text.includes("one $0.45 fixed processing component per transaction"));
+  const international = faq.mainEntity.find(item => item.name === "Does this U.S. Depop calculator work for sellers based outside the U.S.?");
+  assert.ok(html.includes("This calculator follows U.S. seller-account fees, not your visitor location."));
+  assert.ok(international, "international seller-account warning must be represented in FAQPage schema");
+  assert.ok(international.acceptedAnswer.text.includes("10% selling fee"));
 });
 
 test("dedicated reverse pricing calculator supports shareable results and downloadable reports", () => {
