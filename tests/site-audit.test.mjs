@@ -287,8 +287,9 @@ test("reverse calculator exposes Depop Boosted Listing controls on the homepage 
   for (const html of [home, reverse]) {
     assert.match(html, /data-in="boost"/);
     assert.match(html, /data-in="depop-shipping"/);
-    assert.match(html, /app\.js\?v=20270101-1/);
   }
+  assert.match(home, /app\.js\?v=20270102-1/);
+  assert.match(reverse, /app\.js\?v=20270101-1/);
   assert.match(reverse, /Depop Boosted Listing adds 12%/);
 });
 
@@ -1585,7 +1586,7 @@ test("sitemap lastmod dates reflect the GSC-driven calculator content updates", 
   for (const slug of ["", "ebay-fee-calculator", "poshmark-fee-calculator", "mercari-fee-calculator", "depop-fee-calculator"]) {
     const url = "https://www.reseller-fee-calculator.com/" + slug;
     const escaped = url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const expectedLastmod = ["ebay-fee-calculator", "poshmark-fee-calculator", "mercari-fee-calculator", "depop-fee-calculator"].includes(slug) ? (slug === "depop-fee-calculator" ? "2026-12-29" : "2026-12-28") : "2027-01-01";
+    const expectedLastmod = ["ebay-fee-calculator", "poshmark-fee-calculator", "mercari-fee-calculator", "depop-fee-calculator"].includes(slug) ? (slug === "depop-fee-calculator" ? "2026-12-29" : "2026-12-28") : "2027-01-02";
     assert.match(sitemap, new RegExp("<loc>" + escaped + "</loc>\\s*<lastmod>" + expectedLastmod + "</lastmod>"));
   }
 });
