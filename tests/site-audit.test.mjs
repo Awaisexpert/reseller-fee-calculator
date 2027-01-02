@@ -965,7 +965,18 @@ test("About page accurately distinguishes the six calculators from additional co
 
 test("resale pricing guide uses current platform-specific fee bases and avoids universal margin claims", () => {
   const html = readFileSync(join(root, "how-to-price-for-resale.html"), "utf8");
-  assert.match(html, /fee assumptions reviewed December 8, 2026/i);
+  assert.match(html, /U\.S\. fee assumptions reviewed December 8, 2026; Whatnot fee bases reviewed January 2, 2027/i);
+  assert.match(html, /Whatnot commission is based on the item sale price/i);
+  assert.match(html, /2\.9% \+ \$0\.30/i);
+  assert.match(html, /previous four-week period/i);
+  assert.match(html, /Depop and Whatnot include buyer-paid shipping in payment processing/i);
+  const schemaStart = html.indexOf('<script type="application/ld+json">');
+  const schemaEnd = html.indexOf("</script>", schemaStart);
+  const schema = JSON.parse(html.slice(schemaStart + '<script type="application/ld+json">'.length, schemaEnd));
+  const faq = schema["@graph"].find(item => item["@type"] === "FAQPage");
+  const question = faq.mainEntity.find(item => item.name === "How does Whatnot calculate commission and payment processing?");
+  assert.ok(question, "Whatnot fee explanation must be represented in FAQPage schema");
+  assert.ok(question.acceptedAnswer.text.includes("2.9% + $0.30"));
   assert.match(html, /13\.6% on the total sale amount/i);
   assert.match(html, /10% seller fee on item price plus buyer-paid shipping/i);
   assert.match(html, /There is no reliable margin target/i);
