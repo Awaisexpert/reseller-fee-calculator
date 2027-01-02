@@ -187,7 +187,7 @@ test("homepage exposes the unified seven-platform comparison with forward and re
   assert.ok(html.includes('data-in="target"'));
   assert.ok(html.includes('data-in="packaging"'));
   assert.ok(html.includes('data-in="promoted"'));
-  assert.ok(html.includes("Compare profit across all 7 platforms"));
+  assert.ok(html.includes("Compare six marketplaces, plus a Vinted reference"));
   assert.ok(!html.includes("data-comparison-form"));
   assert.ok(!html.includes("comparison.js?v="));
   for (const platform of ["eBay", "Poshmark", "Mercari", "Etsy", "Depop", "Vinted", "Whatnot"]) {
@@ -1308,6 +1308,13 @@ test("Etsy gift-wrap fee basis is consistent across dedicated and comparison cal
     const html = readFileSync(join(root, file), "utf8");
     assert.match(html, /data-in="giftwrap"/, file + " must expose the Etsy gift-wrap input");
   }
+  const homepage = readFileSync(join(root, "index.html"), "utf8");
+  const comparisonStart = homepage.indexOf('data-calc="compare"');
+  const comparisonEnd = homepage.indexOf("</section>", comparisonStart);
+  assert.ok(comparisonStart >= 0 && comparisonEnd > comparisonStart, "homepage comparison section should exist");
+  assert.match(homepage.slice(comparisonStart, comparisonEnd), /data-in="giftwrap"/, "homepage comparison must expose Etsy gift wrap");
+  const appSource = readFileSync(join(root, "app.js"), "utf8");
+  assert.match(appSource, /giftWrap:\s*clean\(read\(root, "giftwrap"\)\)/, "homepage comparison must pass gift wrap into the existing fee calculation");
   const source = readFileSync(join(root, "etsy-depop.js"), "utf8");
   const context = { window: {}, document: { querySelector: () => null } };
   vm.runInNewContext(source, context);
